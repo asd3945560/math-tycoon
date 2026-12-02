@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>[우진쌤]수학 왕국 땅따먹기 타이쿤</title>
+    <title>우진쌤 수학 왕국 땅따먹기 타이쿤</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Jua & Noto Sans KR -->
@@ -141,6 +141,51 @@
         /* 스크롤바 숨기기 */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 교과서형 세로 분수 표시 스타일 */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 3px;
+            line-height: 1.05;
+            font-size: 0.9em;
+            font-weight: 800;
+        }
+        .frac-num {
+            border-bottom: 2px solid currentColor;
+            padding: 0 4px 2px;
+            min-width: 1.25em;
+            text-align: center;
+        }
+        .frac-den {
+            padding: 2px 4px 0;
+            min-width: 1.25em;
+            text-align: center;
+        }
+        .mixed-frac {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .mixed-whole {
+            font-size: 1.05em;
+            font-weight: 800;
+        }
+        .math-q-box {
+            line-height: 1.75;
+        }
+        .math-choice-btn {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
     </style>
 </head>
 <body id="page-body" class="min-h-screen flex justify-center items-center sm:p-2 bg-gradient-to-br from-emerald-400 to-teal-600">
@@ -304,10 +349,10 @@
                 <div class="p-4">
                     <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 mb-3 min-h-[105px] flex flex-col items-center justify-center text-center">
                         <span id="math-tag" class="text-[11px] font-bold text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1.5">2학년 · 구구단</span>
-                        <div id="math-question" class="font-jua text-2xl sm:text-[26px] text-slate-800 leading-snug break-keep">7 × 8 = ?</div>
+                        <div id="math-question" class="math-q-box font-jua text-2xl sm:text-[26px] text-slate-800 break-keep">7 × 8 = ?</div>
                     </div>
 
-                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold break-keep"></div>
+                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold break-keep leading-relaxed"></div>
 
                     <div id="math-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
 
@@ -394,10 +439,10 @@
                 <div class="p-4">
                     <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 mb-3 min-h-[96px] flex flex-col items-center justify-center text-center">
                         <span id="boss-q-tag" class="text-[11px] font-bold text-rose-600 bg-rose-100 px-2.5 py-0.5 rounded-full mb-1">보스 공격 문제</span>
-                        <div id="boss-question" class="font-jua text-2xl text-slate-800 leading-snug break-keep">8 × 7 = ?</div>
+                        <div id="boss-question" class="math-q-box font-jua text-2xl text-slate-800 break-keep">8 × 7 = ?</div>
                     </div>
 
-                    <div id="boss-feedback" class="hidden mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold break-keep"></div>
+                    <div id="boss-feedback" class="hidden mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold break-keep leading-relaxed"></div>
 
                     <div id="boss-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
 
@@ -1053,6 +1098,19 @@
         function fmtDec(num, maxDigits = 2) {
             const f = Math.pow(10, maxDigits);
             return String(Math.round(num * f) / f);
+        }
+
+        // 수학 문제·보기·힌트 전용 세로 분수 변환 헬퍼 (원본 정답 비교 문자열은 변경하지 않음)
+        function formatMathHTML(text) {
+            let safe = escapeHtml(String(text ?? ''));
+            // 1) 대분수 (예: "2 1/3") 변환
+            safe = safe.replace(/(^|[^\d])(\d+)\s+(\d+|□|\?)\/(\d+|□|\?)/g,
+                '$1<span class="mixed-frac"><span class="mixed-whole">$2</span><span class="frac"><span class="frac-num">$3</span><span class="frac-den">$4</span></span></span>');
+            // 2) 일반 분수 및 빈칸 분수 (예: "5/6", "5/12", "□/5", "?/4") 변환
+            safe = safe.replace(/(\d+|□|\?)\/(\d+|□|\?)/g,
+                '<span class="frac"><span class="frac-num">$1</span><span class="frac-den">$2</span></span>');
+            // 3) 줄바꿈 보존
+            return safe.replace(/\n/g, '<br>');
         }
 
         function shuffle(arr) {
@@ -1711,9 +1769,10 @@
                     const den = d1 * d2;
                     const ans = fmtFrac(num, den);
                     const cd = lcm(d1, d2);
+                    const fracNote = ans.includes('/') ? '\n(기약분수로)' : '';
                     return {
                         tag: `5학년 · 이분모 ${op === '+' ? '덧셈' : '뺄셈'}`,
-                        question: `${n1}/${d1} ${op} ${n2}/${d2} = ?\n(기약분수로)`,
+                        question: `${n1}/${d1} ${op} ${n2}/${d2} = ?${fracNote}`,
                         answer: ans,
                         hint: `분모를 ${cd}(으)로 통분한 뒤 분자끼리 ${op === '+' ? '더하고' : '빼고'} 약분해요!`,
                         choices: makeCustomChoices(ans, [fmtFrac(num + 1, den), fmtFrac(Math.max(1, num - 1), den), fmtFrac(num + 2, den), `${n1 + n2}/${d1 + d2}`])
@@ -1723,9 +1782,10 @@
                     const [n1, d1, n2, d2] = pick(pairs);
                     const num = n1 * n2, den = d1 * d2;
                     const ans = fmtFrac(num, den);
+                    const fracNote = ans.includes('/') ? '\n(기약분수로)' : '';
                     return {
                         tag: '5학년 · 분수의 곱셈',
-                        question: `${n1}/${d1} × ${n2}/${d2} = ?\n(기약분수로)`,
+                        question: `${n1}/${d1} × ${n2}/${d2} = ?${fracNote}`,
                         answer: ans,
                         hint: '분자는 분자끼리, 분모는 분모끼리 곱한 뒤 약분해요!',
                         choices: makeCustomChoices(ans, [fmtFrac(num + 1, den), fmtFrac(Math.max(1, num - 1), den), fmtFrac(n1 + n2, den), `${n1}/${d2}`])
@@ -1787,11 +1847,12 @@
                     const [n1, d1, n2, d2] = pick(pairs);
                     const num = n1 * d2, den = d1 * n2;
                     const ans = fmtFrac(num, den);
+                    const fracNote = ans.includes('/') ? '\n(기약분수로)' : '';
                     return {
                         tag: '6학년 · 분수 나눗셈',
-                        question: `${n1}/${d1} ÷ ${n2}/${d2} = ?\n(기약분수로)`,
+                        question: `${n1}/${d1} ÷ ${n2}/${d2} = ?${fracNote}`,
                         answer: ans,
-                        hint: `나누는 분수를 뒤집어 ${n1}/${d1} × ${d2}/${n2}로 계산하고 약분해요!`,
+                        hint: `나누는 분수를 뒤집어 ${n1}/${d1} × ${d2}/${d2 === n2 ? d2 : n2}로 계산하고 약분해요!`,
                         choices: makeCustomChoices(ans, [fmtFrac(n1 * n2, d1 * d2), fmtFrac(num + 1, den), fmtFrac(den, num), fmtFrac(num + den, den)])
                     };
                 } else {
@@ -2396,7 +2457,7 @@
 
             document.getElementById('math-combo').textContent = `🔥 ${state.combo}콤보`;
             document.getElementById('math-tag').textContent = currentProblem.tag;
-            document.getElementById('math-question').innerHTML = currentProblem.question.replace(/\n/g, '<br>');
+            document.getElementById('math-question').innerHTML = formatMathHTML(currentProblem.question);
             document.getElementById('math-feedback').classList.add('hidden');
             document.getElementById('math-hint-cnt').textContent = state.items.hint;
             document.getElementById('btn-math-hint').disabled = state.items.hint <= 0;
@@ -2408,8 +2469,8 @@
                 const b = document.createElement('button');
                 b.dataset.val = String(val);
                 const textSize = String(val).length >= 7 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
-                b.className = `btn-3d py-3.5 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
-                b.textContent = val;
+                b.className = `btn-3d math-choice-btn py-2.5 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
+                b.innerHTML = formatMathHTML(val);
                 b.onclick = () => submitMathAnswer(String(val));
                 box.appendChild(b);
             });
@@ -2456,8 +2517,8 @@
                 saveGame();
 
                 card.classList.remove('animate-shake'); void card.offsetWidth; card.classList.add('animate-shake');
-                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300';
-                fb.innerHTML = `아쉬워요! 정답은 <b>${currentProblem.answer}</b>!<br>💡 ${currentProblem.hint}`;
+                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300 leading-relaxed';
+                fb.innerHTML = `아쉬워요! 정답은 <b>${formatMathHTML(currentProblem.answer)}</b>!<br>💡 ${formatMathHTML(currentProblem.hint)}`;
                 fb.classList.remove('hidden');
 
                 setTimeout(() => loadMathProblem(), 1700);
@@ -2528,8 +2589,8 @@
 
             // 힌트 돋보기 사용 시 수학 풀이 힌트도 즉시 표시
             const fb = document.getElementById('math-feedback');
-            fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
-            fb.textContent = `🔍 힌트: ${currentProblem.hint}`;
+            fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 leading-relaxed';
+            fb.innerHTML = `🔍 힌트: ${formatMathHTML(currentProblem.hint)}`;
             fb.classList.remove('hidden');
 
             document.getElementById('math-hint-cnt').textContent = state.items.hint;
@@ -2613,7 +2674,7 @@
             bossState.problem = generateMathProblem();
             bossState.answering = false;
             document.getElementById('boss-q-tag').textContent = bossState.problem.tag;
-            document.getElementById('boss-question').innerHTML = bossState.problem.question.replace(/\n/g, '<br>');
+            document.getElementById('boss-question').innerHTML = formatMathHTML(bossState.problem.question);
             document.getElementById('boss-feedback').classList.add('hidden');
 
             const box = document.getElementById('boss-choices');
@@ -2623,8 +2684,8 @@
                 const b = document.createElement('button');
                 b.dataset.val = String(val);
                 const textSize = String(val).length >= 7 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
-                b.className = `btn-3d py-3 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
-                b.textContent = val;
+                b.className = `btn-3d math-choice-btn py-2.5 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
+                b.innerHTML = formatMathHTML(val);
                 b.onclick = () => submitBossAnswer(String(val));
                 box.appendChild(b);
             });
@@ -2669,8 +2730,8 @@
                 const dmg = getBossBaseDamage() * (isCrit ? 2 : 1);
                 fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-emerald-100 text-emerald-700';
                 fb.textContent = isCrit
-                    ? `🔥 크리티컬! 보스에게 ${dmg} 데미지 공격!`
-                    : `⚔️ 명중! 보스에게 ${dmg} 데미지!`;
+                fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-rose-100 text-rose-700 leading-relaxed';
+                fb.innerHTML = `보스의 반격! 정답은 <b>${formatMathHTML(bossState.problem.answer)}</b>!<br>💡 ${formatMathHTML(bossState.problem.hint)}`;
                 fb.classList.remove('hidden');
                 saveGame();
                 dealBossDamage(dmg, isCrit);
@@ -2713,8 +2774,8 @@
             });
 
             const fb = document.getElementById('boss-feedback');
-            fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-amber-100 text-amber-900';
-            fb.textContent = `🔍 힌트: ${bossState.problem.hint}`;
+            fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-amber-100 text-amber-900 leading-relaxed';
+            fb.innerHTML = `🔍 힌트: ${formatMathHTML(bossState.problem.hint)}`;
             fb.classList.remove('hidden');
 
             document.getElementById('btn-boss-hint').disabled = true;
