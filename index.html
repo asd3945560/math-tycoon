@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>수학 왕국 땅따먹기 타이쿤 v3</title>
+    <title>수학 왕국 땅따먹기 타이쿤 v4 (클라우드 저장)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Jua & Noto Sans KR -->
@@ -183,6 +183,17 @@
                     <span title="만능 방패">🛡️<span id="inv-shield">1</span></span>
                     <span title="힌트 돋보기">🔍<span id="inv-hint">1</span></span>
                 </div>
+            </div>
+
+            <!-- 클라우드 계정 상태 바 -->
+            <div class="mt-1.5 flex items-center justify-between gap-1.5">
+                <button id="btn-cloud-account" onclick="openCloudModal('account')" class="btn-3d flex-1 bg-white/20 hover:bg-white/30 text-white rounded-xl px-2.5 py-1 border-b-2 border-black/20 text-xs font-bold flex items-center justify-between">
+                    <span id="cloud-btn-label" class="truncate">☁️ 클라우드 로그인</span>
+                    <span id="cloud-status-dot" class="text-[11px] shrink-0 ml-1">미연동</span>
+                </button>
+                <button onclick="openCloudModal('leaderboard')" class="btn-3d bg-amber-400/90 hover:bg-amber-400 text-amber-950 rounded-xl px-2.5 py-1 border-b-2 border-amber-700/60 text-xs font-jua shrink-0">
+                    🏆 명예의 전당
+                </button>
             </div>
         </header>
 
@@ -579,9 +590,123 @@
             </div>
         </div>
 
+        <!-- 11. 클라우드 저장 & 명예의 전당 모달 -->
+        <div id="modal-cloud" class="hidden fixed sm:absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-40 flex items-center justify-center p-3">
+            <div class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-sky-400 shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-sky-500 to-indigo-600 px-4 py-3 text-white flex justify-between items-center">
+                    <h2 class="font-jua text-lg">☁️ 왕국 클라우드 저장소</h2>
+                    <button onclick="closeModal('modal-cloud')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+                </div>
+
+                <!-- 모달 탭 -->
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1.5 border-b border-slate-200">
+                    <button id="tab-cloud-account" onclick="switchCloudTab('account')" class="py-2 rounded-xl font-jua text-sm bg-white text-indigo-600 shadow">🔑 내 클라우드</button>
+                    <button id="tab-cloud-rank" onclick="switchCloudTab('leaderboard')" class="py-2 rounded-xl font-jua text-sm text-slate-500">🏆 명예의 전당</button>
+                </div>
+
+                <div class="p-4 max-h-[72vh] overflow-y-auto no-scrollbar">
+                    <!-- 탭 1: 계정 (미로그인 / 로그인 상태) -->
+                    <div id="panel-cloud-account" class="space-y-3">
+                        <!-- 미로그인 화면 -->
+                        <div id="cloud-logged-out-view" class="space-y-3">
+                            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                                <button id="btn-mode-login" onclick="setCloudAuthMode('login')" class="py-1.5 rounded-lg font-jua text-xs bg-indigo-500 text-white shadow">🔑 이어하기 (로그인)</button>
+                                <button id="btn-mode-register" onclick="setCloudAuthMode('register')" class="py-1.5 rounded-lg font-jua text-xs text-slate-600">✨ 새 왕국 등록</button>
+                            </div>
+
+                            <p id="cloud-auth-desc" class="text-[11px] font-bold text-slate-500 bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                                등록한 닉네임과 비밀번호를 입력하면 다른 기기에서 하던 왕국을 바로 불러와요!
+                            </p>
+
+                            <div class="space-y-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">왕국 닉네임</label>
+                                    <input id="input-cloud-nick" type="text" maxlength="16" placeholder="예: 수학왕민수" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (숫자 4자리 권장)</label>
+                                    <div class="relative">
+                                        <input id="input-cloud-pw" type="password" maxlength="16" placeholder="비밀번호 입력" class="w-full px-3 py-2.5 pr-12 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
+                                        <button type="button" onclick="toggleCloudPwVisibility()" id="btn-toggle-pw" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">보기</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="cloud-auth-msg" class="hidden text-xs font-bold rounded-xl px-3 py-2 text-center"></div>
+
+                            <button id="btn-cloud-submit" onclick="cloudAuthSubmit()" class="btn-3d w-full py-3 rounded-2xl font-jua text-lg bg-gradient-to-r from-indigo-500 to-sky-500 text-white border-b-4 border-indigo-800 shadow">
+                                🔑 클라우드 이어하기
+                            </button>
+                            <button onclick="closeModal('modal-cloud')" class="w-full py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">
+                                로그인 없이 바로 플레이
+                            </button>
+                        </div>
+
+                        <!-- 로그인 상태 화면 -->
+                        <div id="cloud-logged-in-view" class="hidden space-y-3">
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">
+                                <div class="text-xs font-bold text-emerald-700">클라우드 연동 중</div>
+                                <div id="cloud-profile-nick" class="font-jua text-2xl text-slate-800 mt-0.5">수학왕</div>
+                                <div id="cloud-last-saved" class="text-[11px] font-bold text-slate-500 mt-1">최근 저장: 아직 없음</div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <button onclick="cloudSaveNow(false)" class="btn-3d w-full py-2.5 rounded-2xl font-jua text-base bg-emerald-500 hover:bg-emerald-400 text-white border-b-4 border-emerald-700">
+                                    ☁️ 지금 바로 클라우드 저장
+                                </button>
+                                <button onclick="cloudReloadFromServer()" class="btn-3d w-full py-2.5 rounded-2xl font-jua text-base bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300">
+                                    📥 클라우드에서 다시 불러오기
+                                </button>
+                                <button onclick="cloudLogout()" class="btn-3d w-full py-2 rounded-2xl font-jua text-sm bg-rose-100 hover:bg-rose-200 text-rose-700 border-b-4 border-rose-300">
+                                    🚪 로그아웃
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 하단 접이식 서버 주소 설정 -->
+                        <details id="cloud-url-details" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
+                            <summary class="font-bold text-slate-600 cursor-pointer select-none">⚙️ 서버 주소 설정 (Apps Script 웹 앱 URL)</summary>
+                            <div class="mt-2.5 space-y-2">
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    기본 클라우드 서버가 이미 연결되어 있습니다. 다른 서버를 쓰려면 아래 주소를 변경하고, 원래대로 돌리려면 [기본 주소 복원]을 눌러주세요.
+                                </p>
+                                <input id="input-cloud-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button onclick="saveCloudUrlInput()" class="btn-3d py-2 rounded-xl bg-slate-700 text-white font-bold text-xs border-b-2 border-slate-900">
+                                        💾 주소 저장
+                                    </button>
+                                    <button onclick="resetCloudUrlToDefault()" class="btn-3d py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs border-b-2 border-slate-400">
+                                        🔄 기본 주소 복원
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- 탭 2: 명예의 전당 -->
+                    <div id="panel-cloud-rank" class="hidden space-y-2.5">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-500">스테이지 · 왕관 · 푼 문제 · 골드 순</span>
+                            <button onclick="loadCloudLeaderboard()" class="btn-3d px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs border-b-2 border-amber-300">🔄 새로고침</button>
+                        </div>
+                        <div id="leaderboard-list" class="space-y-1.5 text-center py-4 text-xs font-bold text-slate-500">
+                            명예의 전당을 불러오는 중...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
+        /* =========================================================================
+           0. 구글 스프레드시트(Apps Script) 클라우드 서버 설정
+        ========================================================================= */
+        const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbx7G1mS5V9AjuL-yyw2eUNAST5wsfIEOXqilAoAoPpP-Tbhv2WpQyMISAz40baPRUUEDw/exec";
+        const CLOUD_URL_KEY = 'math_tycoon_cloud_url';
+        const CLOUD_SESSION_KEY = 'math_tycoon_cloud_session';
+
         /* =========================================================================
            1. 게임 상수: 대륙 테마(5개+무한), 보스, 건물(9종), 업적
         ========================================================================= */
@@ -723,6 +848,18 @@
         // 보스전 런타임 상태
         let bossState = null; // { hp, maxHp, hearts, combo, earnedGold, problem }
 
+        // 클라우드 연동 상태
+        let cloudAuthMode = 'login'; // 'login' | 'register'
+        let cloudState = {
+            loggedIn: false,
+            nickname: '',
+            password: '',
+            status: 'idle', // 'idle' | 'saving' | 'saved' | 'error'
+            lastSavedAt: '',
+            dirty: false,
+            debounceTimer: null
+        };
+
         function getStageInfo(stageNum = state.stage) {
             if (stageNum <= 5) return STAGES[stageNum - 1];
             const base = STAGES[4];
@@ -781,20 +918,32 @@
         }
 
         function loadGame() {
-            try {
-                const raw = localStorage.getItem(SAVE_KEY);
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    if (p && Array.isArray(p.tiles) && p.tiles.length === 25) {
-                        state = Object.assign(createDefaultState(), p);
-                        state.items = Object.assign(createDefaultState().items, p.items || {});
-                        state.stats = Object.assign(createDefaultState().stats, p.stats || {});
-                        SoundFX.enabled = state.sound;
-                        return;
+            const keys = [SAVE_KEY, 'math_kingdom_tycoon_v2', 'math_kingdom_tycoon_v1'];
+            for (const k of keys) {
+                try {
+                    const raw = localStorage.getItem(k);
+                    if (raw) {
+                        const p = JSON.parse(raw);
+                        if (p && Array.isArray(p.tiles) && p.tiles.length === 25) {
+                            state = mergeWithDefaultState(p);
+                            SoundFX.enabled = state.sound;
+                            return;
+                        }
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
             state = createDefaultState();
+        }
+
+        function mergeWithDefaultState(p) {
+            const def = createDefaultState();
+            const merged = Object.assign(def, p);
+            merged.items = Object.assign(def.items, p.items || {});
+            merged.stats = Object.assign(def.stats, p.stats || {});
+            if (!Array.isArray(merged.crowns)) merged.crowns = [];
+            if (!Array.isArray(merged.claimedAchievements)) merged.claimedAchievements = [];
+            if (!Array.isArray(merged.tiles) || merged.tiles.length !== 25) merged.tiles = createTilesForStage();
+            return merged;
         }
 
         function saveGame() {
@@ -978,7 +1127,7 @@
         }
 
         function isAnyModalOpen() {
-            const ids = ['modal-math', 'modal-boss-intro', 'modal-boss-battle', 'modal-boss-victory', 'modal-build', 'modal-upgrade', 'modal-shop', 'modal-roulette', 'modal-codex', 'modal-settings'];
+            const ids = ['modal-math', 'modal-boss-intro', 'modal-boss-battle', 'modal-boss-victory', 'modal-build', 'modal-upgrade', 'modal-shop', 'modal-roulette', 'modal-codex', 'modal-settings', 'modal-cloud'];
             return ids.some(id => !document.getElementById(id).classList.contains('hidden'));
         }
 
@@ -1041,6 +1190,8 @@
             const app = document.getElementById('app-container');
             if (feverRemaining > 0) app.classList.add('fever-active');
             else app.classList.remove('fever-active');
+
+            updateCloudHeaderUI();
         }
 
         function renderUnitBar() {
@@ -1465,6 +1616,7 @@
                 SoundFX.build();
                 showToast(`🚩 정복 성공! +${reward}G 획득!`);
                 spawnFloat(activeTileIdx, `+${reward}G 🎉`);
+                scheduleCloudSave();
 
                 if (getConqueredCount() >= 25 && !state.bossIntroShown) {
                     state.bossIntroShown = true;
@@ -1478,6 +1630,7 @@
                 renderAll();
                 SoundFX.victory();
                 showToast(`🛡️ 침략 방어 성공! +${reward}G 획득!`);
+                scheduleCloudSave();
             } else if (mathMode === 'chest') {
                 chest = null;
                 const reward = Math.round(250 * stageMult) + bonus;
@@ -1491,6 +1644,7 @@
                 saveGame();
                 renderAll();
                 SoundFX.coin();
+                scheduleCloudSave();
             }
         }
 
@@ -1683,6 +1837,7 @@
             state.stats.bossesDefeated++;
             if (!state.crowns.includes(st.boss.crown)) state.crowns.push(st.boss.crown);
             saveGame();
+            scheduleCloudSave();
 
             document.getElementById('boss-win-gold').textContent = `+${totalGold.toLocaleString()}G`;
             document.getElementById('boss-win-crown').textContent = st.boss.crown;
@@ -1712,6 +1867,7 @@
             renderAll();
             const st = getStageInfo();
             showToast(`🚀 Stage ${st.id} ${st.name}에 도착했어요!`);
+            scheduleCloudSave();
         }
 
         /* =========================================================================
@@ -1758,6 +1914,7 @@
             closeModal('modal-build');
             renderAll();
             showToast(`${b.icon} ${b.name} 건설 완료!`);
+            scheduleCloudSave();
         }
 
         function openUpgradeModal(idx) {
@@ -1809,6 +1966,7 @@
             renderAll();
             openUpgradeModal(activeTileIdx);
             showToast(`⬆️ Lv.${b.level} 업그레이드 완료!`);
+            scheduleCloudSave();
         }
 
         function demolishSelectedBuilding() {
@@ -1821,6 +1979,7 @@
             closeModal('modal-upgrade');
             renderAll();
             showToast(`🔨 건물을 부수고 +${refund.toLocaleString()}G를 돌려받았어요!`);
+            scheduleCloudSave();
         }
 
         /* =========================================================================
@@ -1843,6 +2002,7 @@
             updateHeaderUI();
             openShopModal();
             showToast('🛒 아이템을 구매했어요!');
+            scheduleCloudSave();
         }
 
         function openRouletteModal() {
@@ -1891,6 +2051,7 @@
                     SoundFX.victory();
                     saveGame();
                     renderAll();
+                    scheduleCloudSave();
                     isSpinning = false;
                 }
             }, 90);
@@ -1944,6 +2105,7 @@
             addGold(a.reward);
             openCodexModal();
             showToast(`🏆 업적 보상 +${a.reward}G 획득!`);
+            scheduleCloudSave();
         }
 
         function selectUnit(u) {
@@ -1998,6 +2160,355 @@
         function closeModal(id) { SoundFX.tap(); document.getElementById(id).classList.add('hidden'); }
 
         /* =========================================================================
+           11-2. 구글 스프레드시트(Apps Script) 클라우드 저장 & 명예의 전당
+        ========================================================================= */
+        function getCloudApiUrl() {
+            const customUrl = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
+            return customUrl || DEFAULT_CLOUD_API_URL;
+        }
+
+        function buildCloudSummary() {
+            return {
+                stage: state.stage,
+                crowns: state.crowns.length,
+                solved: state.stats.totalSolved,
+                gold: state.gold
+            };
+        }
+
+        async function callCloudApi(payload) {
+            const apiUrl = getCloudApiUrl();
+            if (!apiUrl) throw new Error('서버 주소가 설정되지 않았습니다. 하단 [서버 주소 설정]에 웹 앱 URL을 입력해 주세요.');
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
+            return await res.json();
+        }
+
+        function updateCloudHeaderUI() {
+            const lbl = document.getElementById('cloud-btn-label');
+            const dot = document.getElementById('cloud-status-dot');
+            if (!lbl || !dot) return;
+            if (!cloudState.loggedIn) {
+                lbl.textContent = '☁️ 클라우드 로그인';
+                dot.textContent = getCloudApiUrl() ? '이어하기' : '미설정';
+            } else {
+                lbl.textContent = `☁️ ${cloudState.nickname}`;
+                if (cloudState.status === 'saving') dot.textContent = '🟡 저장 중...';
+                else if (cloudState.status === 'error') dot.textContent = '🔴 오류';
+                else dot.textContent = '🟢 저장됨';
+            }
+        }
+
+        function openCloudModal(tab = 'account') {
+            SoundFX.tap();
+            const urlDetails = document.getElementById('cloud-url-details');
+            document.getElementById('input-cloud-url').value = getCloudApiUrl();
+            urlDetails.open = !getCloudApiUrl();
+            renderCloudAccountPanel();
+            switchCloudTab(tab);
+            document.getElementById('modal-cloud').classList.remove('hidden');
+        }
+
+        function switchCloudTab(tab) {
+            const isAcc = tab === 'account';
+            document.getElementById('panel-cloud-account').classList.toggle('hidden', !isAcc);
+            document.getElementById('panel-cloud-rank').classList.toggle('hidden', isAcc);
+            document.getElementById('tab-cloud-account').className = isAcc
+                ? 'py-2 rounded-xl font-jua text-sm bg-white text-indigo-600 shadow'
+                : 'py-2 rounded-xl font-jua text-sm text-slate-500';
+            document.getElementById('tab-cloud-rank').className = !isAcc
+                ? 'py-2 rounded-xl font-jua text-sm bg-white text-amber-600 shadow'
+                : 'py-2 rounded-xl font-jua text-sm text-slate-500';
+            if (!isAcc) loadCloudLeaderboard();
+        }
+
+        function setCloudAuthMode(mode) {
+            cloudAuthMode = mode;
+            const isLogin = mode === 'login';
+            document.getElementById('btn-mode-login').className = isLogin
+                ? 'py-1.5 rounded-lg font-jua text-xs bg-indigo-500 text-white shadow'
+                : 'py-1.5 rounded-lg font-jua text-xs text-slate-600';
+            document.getElementById('btn-mode-register').className = !isLogin
+                ? 'py-1.5 rounded-lg font-jua text-xs bg-emerald-500 text-white shadow'
+                : 'py-1.5 rounded-lg font-jua text-xs text-slate-600';
+            document.getElementById('cloud-auth-desc').textContent = isLogin
+                ? '등록한 닉네임과 비밀번호를 입력하면 다른 기기에서 하던 왕국을 바로 불러와요!'
+                : '새 닉네임과 비밀번호를 등록하면 지금 플레이 중인 왕국 데이터가 클라우드에 저장돼요!';
+            document.getElementById('btn-cloud-submit').textContent = isLogin ? '🔑 클라우드 이어하기' : '✨ 새 왕국 클라우드 등록';
+            document.getElementById('cloud-auth-msg').classList.add('hidden');
+        }
+
+        function toggleCloudPwVisibility() {
+            const inp = document.getElementById('input-cloud-pw');
+            const btn = document.getElementById('btn-toggle-pw');
+            if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '숨김'; }
+            else { inp.type = 'password'; btn.textContent = '보기'; }
+        }
+
+        function renderCloudAccountPanel() {
+            document.getElementById('cloud-logged-out-view').classList.toggle('hidden', cloudState.loggedIn);
+            document.getElementById('cloud-logged-in-view').classList.toggle('hidden', !cloudState.loggedIn);
+            if (cloudState.loggedIn) {
+                document.getElementById('cloud-profile-nick').textContent = cloudState.nickname;
+                document.getElementById('cloud-last-saved').textContent = cloudState.lastSavedAt
+                    ? `최근 저장: ${cloudState.lastSavedAt}`
+                    : '최근 저장: 방금 연동됨';
+            }
+        }
+
+        function showCloudAuthMsg(text, isError = true) {
+            const el = document.getElementById('cloud-auth-msg');
+            el.textContent = text;
+            el.className = isError
+                ? 'text-xs font-bold rounded-xl px-3 py-2 text-center bg-rose-100 text-rose-700 border border-rose-200'
+                : 'text-xs font-bold rounded-xl px-3 py-2 text-center bg-emerald-100 text-emerald-700 border border-emerald-200';
+            el.classList.remove('hidden');
+        }
+
+        async function cloudAuthSubmit() {
+            const nickname = document.getElementById('input-cloud-nick').value.trim();
+            const password = document.getElementById('input-cloud-pw').value.trim();
+            if (!nickname || !password) { showCloudAuthMsg('닉네임과 비밀번호를 모두 입력해 주세요!'); return; }
+
+            const btn = document.getElementById('btn-cloud-submit');
+            btn.disabled = true;
+            btn.textContent = '⏳ 클라우드 연결 중...';
+
+            try {
+                const payload = cloudAuthMode === 'register'
+                    ? { action: 'register', nickname, password, state: state, summary: buildCloudSummary() }
+                    : { action: 'login', nickname, password };
+
+                const data = await callCloudApi(payload);
+                if (!data || (!data.ok && !data.success)) {
+                    showCloudAuthMsg((data && (data.error || data.message)) || '인증에 실패했어요. 다시 확인해 주세요.');
+                    return;
+                }
+
+                const loadedState = data.state || data.data || data.saveData;
+                if (cloudAuthMode === 'login' && loadedState) {
+                    const parsed = typeof loadedState === 'string' ? JSON.parse(loadedState) : loadedState;
+                    state = mergeWithDefaultState(parsed);
+                    SoundFX.enabled = state.sound;
+                    saveGame();
+                    renderAll();
+                }
+
+                cloudState.loggedIn = true;
+                cloudState.nickname = data.nickname || nickname;
+                cloudState.password = password;
+                cloudState.status = 'saved';
+                cloudState.lastSavedAt = data.updatedAt || new Date().toLocaleTimeString('ko-KR');
+                cloudState.dirty = false;
+                localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ nickname: cloudState.nickname, password }));
+
+                SoundFX.correct();
+                updateCloudHeaderUI();
+                renderCloudAccountPanel();
+                showToast(cloudAuthMode === 'register' ? `☁️ '${cloudState.nickname}' 왕국 등록 완료!` : `☁️ '${cloudState.nickname}' 왕국을 불러왔어요!`);
+                closeModal('modal-cloud');
+            } catch (err) {
+                showCloudAuthMsg(err.message || '클라우드 연결 중 오류가 발생했어요.');
+            } finally {
+                btn.disabled = false;
+                setCloudAuthMode(cloudAuthMode);
+            }
+        }
+
+        function scheduleCloudSave() {
+            if (!cloudState.loggedIn || !getCloudApiUrl()) return;
+            cloudState.dirty = true;
+            if (cloudState.debounceTimer) clearTimeout(cloudState.debounceTimer);
+            cloudState.debounceTimer = setTimeout(() => {
+                cloudSaveNow(true);
+            }, 8000);
+        }
+
+        async function cloudSaveNow(silent = false) {
+            if (!cloudState.loggedIn || !getCloudApiUrl()) return;
+            if (cloudState.debounceTimer) { clearTimeout(cloudState.debounceTimer); cloudState.debounceTimer = null; }
+            cloudState.status = 'saving';
+            updateCloudHeaderUI();
+            try {
+                const data = await callCloudApi({
+                    action: 'save',
+                    nickname: cloudState.nickname,
+                    password: cloudState.password,
+                    state: state,
+                    summary: buildCloudSummary()
+                });
+
+                if (data && (data.ok || data.success)) {
+                    cloudState.status = 'saved';
+                    cloudState.dirty = false;
+                    cloudState.lastSavedAt = data.updatedAt || new Date().toLocaleTimeString('ko-KR');
+                    renderCloudAccountPanel();
+                    if (!silent) { SoundFX.coin(); showToast('☁️ 클라우드에 안전하게 저장되었어요!'); }
+                } else {
+                    cloudState.status = 'error';
+                    if (!silent) showToast((data && (data.error || data.message)) || '클라우드 저장에 실패했어요.');
+                }
+            } catch (e) {
+                cloudState.status = 'error';
+                if (!silent) showToast('클라우드 저장 중 네트워크 오류가 발생했어요.');
+            }
+            updateCloudHeaderUI();
+        }
+
+        function sendCloudBeaconSave() {
+            if (!cloudState.loggedIn || !cloudState.dirty) return;
+            const apiUrl = getCloudApiUrl();
+            if (!apiUrl || !navigator.sendBeacon) return;
+            const payload = {
+                action: 'save',
+                nickname: cloudState.nickname,
+                password: cloudState.password,
+                state: state,
+                summary: buildCloudSummary()
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=utf-8' });
+            navigator.sendBeacon(apiUrl, blob);
+            cloudState.dirty = false;
+        }
+
+        async function cloudReloadFromServer() {
+            if (!cloudState.loggedIn) return;
+            try {
+                const data = await callCloudApi({
+                    action: 'login',
+                    nickname: cloudState.nickname,
+                    password: cloudState.password
+                });
+                const loadedState = data && (data.state || data.data || data.saveData);
+                if (data && (data.ok || data.success) && loadedState) {
+                    const parsed = typeof loadedState === 'string' ? JSON.parse(loadedState) : loadedState;
+                    state = mergeWithDefaultState(parsed);
+                    SoundFX.enabled = state.sound;
+                    saveGame();
+                    renderAll();
+                    cloudState.lastSavedAt = data.updatedAt || cloudState.lastSavedAt;
+                    cloudState.dirty = false;
+                    renderCloudAccountPanel();
+                    SoundFX.correct();
+                    showToast('📥 클라우드 최신 데이터를 불러왔어요!');
+                } else {
+                    showToast((data && (data.error || data.message)) || '불러오기에 실패했어요.');
+                }
+            } catch (e) {
+                showToast('클라우드 불러오기 중 오류가 발생했어요.');
+            }
+        }
+
+        function cloudLogout() {
+            SoundFX.tap();
+            if (cloudState.debounceTimer) clearTimeout(cloudState.debounceTimer);
+            cloudState = { loggedIn: false, nickname: '', password: '', status: 'idle', lastSavedAt: '', dirty: false, debounceTimer: null };
+            localStorage.removeItem(CLOUD_SESSION_KEY);
+            updateCloudHeaderUI();
+            renderCloudAccountPanel();
+            showToast('🚪 클라우드에서 로그아웃했어요.');
+        }
+
+        function saveCloudUrlInput() {
+            const url = document.getElementById('input-cloud-url').value.trim();
+            if (url) localStorage.setItem(CLOUD_URL_KEY, url);
+            else localStorage.removeItem(CLOUD_URL_KEY);
+            SoundFX.tap();
+            updateCloudHeaderUI();
+            showToast('💾 클라우드 서버 주소가 저장되었어요!');
+        }
+
+        function resetCloudUrlToDefault() {
+            localStorage.removeItem(CLOUD_URL_KEY);
+            document.getElementById('input-cloud-url').value = DEFAULT_CLOUD_API_URL;
+            SoundFX.tap();
+            updateCloudHeaderUI();
+            showToast('🔄 기본 클라우드 서버 주소로 복원되었어요!');
+        }
+
+        async function loadCloudLeaderboard() {
+            const box = document.getElementById('leaderboard-list');
+            box.innerHTML = '<div class="py-6 text-slate-400">🏆 명예의 전당을 불러오는 중...</div>';
+            try {
+                const apiUrl = getCloudApiUrl();
+                if (!apiUrl) throw new Error('서버 주소가 설정되지 않았습니다.');
+                const res = await fetch(`${apiUrl}?action=ranking&limit=30`, { method: 'GET' });
+                if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
+                const data = await res.json();
+                const list = data && (data.ranking || data.rankings || data.leaderboard || data.players);
+                if (!data || (!data.ok && !data.success) || !Array.isArray(list)) {
+                    box.innerHTML = `<div class="py-4 text-rose-500">${(data && (data.error || data.message)) || '순위를 불러오지 못했어요.'}</div>`;
+                    return;
+                }
+                if (list.length === 0) {
+                    box.innerHTML = '<div class="py-6 text-slate-400">아직 등록된 왕국이 없어요! 첫 번째 주인공이 되어보세요!</div>';
+                    return;
+                }
+                box.innerHTML = '';
+                list.forEach((r, i) => {
+                    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}위`;
+                    const isMe = cloudState.loggedIn && cloudState.nickname === r.nickname;
+                    const solvedCnt = r.solved ?? r.totalSolved ?? 0;
+                    const row = document.createElement('div');
+                    row.className = `flex items-center justify-between p-2.5 rounded-2xl border-2 text-left ${isMe ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-100'}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-jua text-base w-8 text-center shrink-0">${medal}</span>
+                            <div class="min-w-0">
+                                <div class="font-jua text-sm text-slate-800 truncate">${r.nickname} ${isMe ? '<span class="text-[10px] text-amber-600">(나)</span>' : ''}</div>
+                                <div class="text-[10px] font-bold text-slate-500">Stage ${r.stage} · 👑${r.crowns} · ✏️${solvedCnt}문제</div>
+                            </div>
+                        </div>
+                        <div class="font-jua text-xs sm:text-sm text-emerald-600 shrink-0 ml-2">${Number(r.gold || 0).toLocaleString()}G</div>
+                    `;
+                    box.appendChild(row);
+                });
+            } catch (e) {
+                box.innerHTML = `<div class="py-4 text-rose-500">${e.message || '서버에 연결할 수 없어요.'}</div>`;
+            }
+        }
+
+        async function restoreCloudSessionOnLoad() {
+            if (!getCloudApiUrl()) return;
+            try {
+                const raw = localStorage.getItem(CLOUD_SESSION_KEY);
+                if (raw) {
+                    const s = JSON.parse(raw);
+                    if (s && s.nickname && s.password) {
+                        cloudState.loggedIn = true;
+                        cloudState.nickname = s.nickname;
+                        cloudState.password = s.password;
+                        cloudState.status = 'saved';
+                        updateCloudHeaderUI();
+                        const data = await callCloudApi({ action: 'login', nickname: s.nickname, password: s.password });
+                        const loadedState = data && (data.state || data.data || data.saveData);
+                        if (data && (data.ok || data.success) && loadedState) {
+                            const parsed = typeof loadedState === 'string' ? JSON.parse(loadedState) : loadedState;
+                            state = mergeWithDefaultState(parsed);
+                            SoundFX.enabled = state.sound;
+                            cloudState.lastSavedAt = data.updatedAt || '';
+                            saveGame();
+                            renderAll();
+                        }
+                        return;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // 페이지 이탈 시 변경된 데이터 sendBeacon으로 자동 저장
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') sendCloudBeaconSave();
+        });
+        window.addEventListener('pagehide', () => {
+            sendCloudBeaconSave();
+        });
+
+        /* =========================================================================
            12. 코인 폭포 / 컨페티 애니메이션
         ========================================================================= */
         function startCoinWaterfall() {
@@ -2039,6 +2550,7 @@
         window.onload = function () {
             loadGame();
             renderAll();
+            restoreCloudSessionOnLoad();
         };
     </script>
 </body>
