@@ -3,321 +3,443 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>수학 왕국 땅따먹기 타이쿤</title>
+    <title>수학 왕국 땅따먹기 타이쿤 v3</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Jua (귀여운 제목/숫자용) & Noto Sans KR (가독성용) -->
+    <!-- Google Fonts: Jua & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
-    
+
     <style>
         /* 기본 폰트 및 모바일 터치 최적화 */
         body {
             font-family: 'Noto Sans KR', sans-serif;
-            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
             user-select: none;
             -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior: none;
+            transition: background 0.6s ease;
         }
         .font-jua {
             font-family: 'Jua', sans-serif;
         }
 
-        /* 3D 입체 게임 버튼 효과 */
+        /* 3D 입체 게임 버튼 */
         .btn-3d {
-            transition: transform 0.08s ease, box-shadow 0.08s ease, border-bottom-width 0.08s ease;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
         }
         .btn-3d:active:not(:disabled) {
             transform: translateY(3px);
         }
 
-        /* 공격 가능한 타일 황금빛 펄스 애니메이션 */
+        /* 공격 가능한 타일 황금빛 펄스 */
         @keyframes pulseGold {
-            0%, 100% {
-                box-shadow: 0 0 0 2px #fbbf24, 0 0 12px rgba(251, 191, 36, 0.85);
-                transform: scale(1);
-            }
-            50% {
-                box-shadow: 0 0 0 4px #f59e0b, 0 0 18px rgba(245, 158, 11, 1);
-                transform: scale(1.03);
-            }
+            0%, 100% { box-shadow: 0 0 0 2px #fbbf24, 0 0 10px rgba(251, 191, 36, 0.85); transform: scale(1); }
+            50% { box-shadow: 0 0 0 4px #f59e0b, 0 0 16px rgba(245, 158, 11, 1); transform: scale(1.03); }
         }
         .tile-attackable {
-            animation: pulseGold 1.6s infinite ease-in-out;
+            animation: pulseGold 1.5s infinite ease-in-out;
             z-index: 10;
         }
 
-        /* 건물 수익 발생 시 통통 튀는 애니메이션 */
+        /* 침략당한 타일 붉은 경고 펄스 */
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 3px #ef4444, 0 0 14px rgba(239, 68, 68, 0.9); transform: scale(1); }
+            50% { box-shadow: 0 0 0 5px #dc2626, 0 0 22px rgba(220, 38, 38, 1); transform: scale(1.05); }
+        }
+        .tile-invaded {
+            animation: pulseRed 0.7s infinite ease-in-out;
+            z-index: 15;
+        }
+
+        /* 피버 타임 황금 테두리 */
+        @keyframes feverGlow {
+            0%, 100% { box-shadow: inset 0 0 18px rgba(251, 191, 36, 0.9), 0 0 24px rgba(245, 158, 11, 0.8); }
+            50% { box-shadow: inset 0 0 32px rgba(253, 224, 71, 1), 0 0 36px rgba(251, 191, 36, 1); }
+        }
+        .fever-active {
+            animation: feverGlow 0.9s infinite ease-in-out;
+            border-color: #fbbf24 !important;
+        }
+
+        /* 건물 수익 통통 튀는 효과 */
         @keyframes buildingPop {
             0% { transform: scale(1); }
-            40% { transform: scale(1.18) translateY(-3px); }
+            40% { transform: scale(1.16) translateY(-3px); }
             100% { transform: scale(1); }
         }
         .animate-pop {
             animation: buildingPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* 떠오르는 골드 텍스트 애니메이션 */
+        /* 떠오르는 골드/데미지 텍스트 */
         @keyframes floatUp {
-            0% {
-                opacity: 1;
-                transform: translate(-50%, 0) scale(0.8);
-            }
-            30% {
-                opacity: 1;
-                transform: translate(-50%, -14px) scale(1.1);
-            }
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -36px) scale(0.95);
-            }
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            30% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -38px) scale(0.95); }
         }
-        .float-gold {
+        .float-text {
             position: absolute;
             left: 50%;
-            top: 20%;
+            top: 18%;
             pointer-events: none;
-            z-index: 30;
-            animation: floatUp 0.9s ease-out forwards;
-            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+            z-index: 40;
+            animation: floatUp 0.95s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.55);
         }
 
-        /* 오답 시 흔들림 애니메이션 */
-        @keyframes wobble {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-8px) rotate(-1deg); }
-            40% { transform: translateX(8px) rotate(1deg); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
+        /* 오답 / 보스 피격 흔들림 */
+        @keyframes shakeHard {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-8px, -2px) rotate(-2deg); }
+            40% { transform: translate(8px, 2px) rotate(2deg); }
+            60% { transform: translate(-6px, 1px) rotate(-1deg); }
+            80% { transform: translate(6px, -1px) rotate(1deg); }
         }
-        .animate-wobble {
-            animation: wobble 0.4s ease-in-out;
-        }
-
-        /* 정답 시 반짝임 애니메이션 */
-        @keyframes correctBurst {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-            50% { transform: scale(1.04); box-shadow: 0 0 0 16px rgba(34, 197, 94, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-        }
-        .animate-correct {
-            animation: correctBurst 0.45s ease-out;
+        .animate-shake {
+            animation: shakeHard 0.38s ease-in-out;
         }
 
-        /* 모달 등장 애니메이션 */
+        /* 보스 검기/폭발 이펙트 */
+        @keyframes slashPop {
+            0% { opacity: 0; transform: scale(0.3) rotate(-25deg); }
+            40% { opacity: 1; transform: scale(1.35) rotate(8deg); }
+            100% { opacity: 0; transform: scale(1.6) rotate(20deg); }
+        }
+        .animate-slash {
+            animation: slashPop 0.45s ease-out forwards;
+        }
+
+        /* 모달 등장 */
         @keyframes modalIn {
-            0% { opacity: 0; transform: scale(0.88) translateY(15px); }
+            0% { opacity: 0; transform: scale(0.9) translateY(14px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .animate-modal {
-            animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: modalIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* 구름/안개 타일 배경 */
+        /* 안개 타일 */
         .tile-fog {
-            background: repeating-linear-gradient(
-                45deg,
-                #cbd5e1,
-                #cbd5e1 8px,
-                #e2e8f0 8px,
-                #e2e8f0 16px
-            );
+            background: repeating-linear-gradient(45deg, rgba(148,163,184,0.45), rgba(148,163,184,0.45) 8px, rgba(203,213,225,0.45) 8px, rgba(203,213,225,0.45) 16px);
         }
 
         /* 스크롤바 숨기기 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen flex justify-center items-center sm:p-3">
+<body id="page-body" class="min-h-screen flex justify-center items-center sm:p-2 bg-gradient-to-br from-emerald-400 to-teal-600">
 
-    <!-- 모바일 게임 메인 컨테이너 (최대 480px) -->
-    <div id="app-container" class="w-full max-w-[480px] min-h-screen sm:min-h-[820px] sm:max-h-[92vh] bg-sky-50 sm:rounded-[32px] sm:shadow-2xl sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden">
-        
-        <!-- 상단 헤더 (왕국 정보, 골드, 사운드/설정) -->
-        <header class="bg-gradient-to-b from-sky-500 to-blue-600 text-white px-4 pt-3 pb-4 rounded-b-3xl shadow-lg z-20">
-            <div class="flex justify-between items-center mb-2.5">
-                <!-- 플레이어 칭호 & 회차 -->
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-amber-300 rounded-2xl border-2 border-white shadow flex items-center justify-center text-2xl">
-                        👑
+    <!-- 메인 모바일 게임 컨테이너 -->
+    <div id="app-container" class="w-full max-w-[480px] min-h-screen sm:min-h-[840px] sm:max-h-[95vh] bg-slate-50 sm:rounded-[32px] sm:shadow-2xl sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-all">
+
+        <!-- 1. 상단 헤더 (대륙, 칭호, 골드, 수익, 유틸) -->
+        <header id="game-header" class="bg-gradient-to-b from-emerald-500 to-teal-600 text-white px-3.5 pt-2.5 pb-3 rounded-b-3xl shadow-lg z-20 transition-colors duration-500">
+            <div class="flex justify-between items-center mb-2">
+                <!-- 대륙 & 칭호 -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="stage-icon-box" class="w-10 h-10 bg-white/25 rounded-2xl border-2 border-white/70 shadow flex items-center justify-center text-2xl shrink-0">
+                        🌿
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <span id="player-title" class="font-jua text-lg leading-none tracking-wide text-amber-200 drop-shadow">초보 촌장</span>
-                            <span id="prestige-badge" class="hidden text-[11px] font-bold bg-purple-600 text-white px-1.5 py-0.5 rounded-full border border-purple-300">2회차</span>
+                            <span id="stage-name" class="font-jua text-base sm:text-lg leading-none truncate drop-shadow">Stage 1. 초원 왕국</span>
                         </div>
-                        <div class="text-xs text-sky-100 font-bold mt-0.5">
-                            영토 <span id="conquered-count" class="text-white">1</span>/25칸
+                        <div class="text-[11px] text-white/90 font-bold mt-0.5 flex items-center gap-1.5">
+                            <span id="player-title" class="text-amber-200">초원 탐험가</span>
+                            <span>·</span>
+                            <span>영토 <span id="conquered-count" class="text-white">1</span>/25</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 우측 유틸 버튼 (소리, 설정) -->
-                <div class="flex items-center gap-1.5">
-                    <button id="btn-sound" onclick="toggleSound()" class="btn-3d w-9 h-9 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-blue-800/40 flex items-center justify-center text-lg" title="소리 켜기/끄기">
+                <!-- 우측 유틸 버튼 (평화모드, 소리, 설정) -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="btn-peace" onclick="togglePeaceMode()" class="btn-3d px-2 h-8 bg-rose-500/90 hover:bg-rose-500 text-white rounded-xl border-b-2 border-rose-800/60 text-[11px] font-bold flex items-center gap-1" title="침략 ON/평화 모드 전환">
+                        ⚔️ 침략ON
+                    </button>
+                    <button id="btn-sound" onclick="toggleSound()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="소리">
                         🔊
                     </button>
-                    <button onclick="openSettingsModal()" class="btn-3d w-9 h-9 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-blue-800/40 flex items-center justify-center text-lg" title="설정">
+                    <button onclick="openSettingsModal()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="설정">
                         ⚙️
                     </button>
                 </div>
             </div>
 
-            <!-- 골드 및 자동 수익 현황판 -->
-            <div class="grid grid-cols-2 gap-2">
-                <div class="bg-blue-900/40 rounded-2xl px-3 py-2 flex items-center justify-between border border-white/20">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xl">🪙</span>
-                        <span class="text-xs text-sky-100 font-bold">내 골드</span>
-                    </div>
-                    <span id="gold-display" class="font-jua text-xl text-amber-300 drop-shadow">0G</span>
+            <!-- 골드 & 자동수익 & 아이템 현황 -->
+            <div class="grid grid-cols-12 gap-1.5">
+                <div class="col-span-5 bg-black/25 rounded-2xl px-2.5 py-1.5 flex items-center justify-between border border-white/15">
+                    <span class="text-base">🪙</span>
+                    <span id="gold-display" class="font-jua text-base sm:text-lg text-amber-300 drop-shadow truncate">50G</span>
                 </div>
-                <div class="bg-blue-900/40 rounded-2xl px-3 py-2 flex items-center justify-between border border-white/20">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-xl">⚡</span>
-                        <span class="text-xs text-sky-100 font-bold">2초마다</span>
-                    </div>
-                    <span id="income-display" class="font-jua text-lg text-emerald-300 drop-shadow">+0G</span>
+                <div class="col-span-4 bg-black/25 rounded-2xl px-2.5 py-1.5 flex items-center justify-between border border-white/15">
+                    <span class="text-sm">⚡</span>
+                    <span id="income-display" class="font-jua text-sm sm:text-base text-emerald-300 drop-shadow truncate">+0G</span>
+                </div>
+                <div class="col-span-3 bg-black/25 rounded-2xl px-2 py-1.5 flex items-center justify-around border border-white/15 text-xs font-bold">
+                    <span title="만능 방패">🛡️<span id="inv-shield">1</span></span>
+                    <span title="힌트 돋보기">🔍<span id="inv-hint">1</span></span>
                 </div>
             </div>
         </header>
 
-        <!-- 단원 선택 & 콤보 상태 바 -->
-        <div class="px-4 pt-3 pb-1 flex items-center justify-between gap-2 z-10">
-            <button onclick="openUnitModal()" class="btn-3d flex-1 bg-white border-2 border-indigo-200 border-b-4 border-b-indigo-300 rounded-2xl px-3 py-2 flex items-center justify-between text-left shadow-sm">
-                <div class="flex items-center gap-2 overflow-hidden">
-                    <span class="text-lg">📚</span>
-                    <div class="truncate">
-                        <div class="text-[10px] text-indigo-400 font-bold leading-none">현재 수학 단원</div>
-                        <div id="current-unit-label" class="font-jua text-sm text-indigo-800 truncate mt-0.5">🌟 전체 골고루</div>
-                    </div>
-                </div>
-                <span class="text-xs font-bold bg-indigo-100 text-indigo-600 px-2 py-1 rounded-xl shrink-0">변경</span>
-            </button>
+        <!-- 2. 단원 선택 & 피버/보스전 배너 -->
+        <div class="px-3 pt-2 pb-1 space-y-1.5 z-10">
+            <!-- 단원 선택 바 -->
+            <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+                <button onclick="selectUnit('all')" data-unit="all" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">🌈 전체</button>
+                <button onclick="selectUnit('addsub')" data-unit="addsub" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">➕ 덧·뺄셈</button>
+                <button onclick="selectUnit('mult')" data-unit="mult" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">✖️ 구구단</button>
+                <button onclick="selectUnit('place_time')" data-unit="place_time" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">📏 수·시간</button>
+            </div>
 
-            <button onclick="openTrophyModal()" class="btn-3d relative bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-amber-500 border-b-4 border-b-amber-600 rounded-2xl px-3.5 py-2 flex flex-col items-center justify-center shadow-sm shrink-0">
-                <span class="text-lg leading-none">🏆</span>
-                <span class="font-jua text-xs mt-0.5">업적</span>
-                <!-- 보상 수령 가능 빨간 점 -->
-                <span id="trophy-dot" class="hidden absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-bounce"></span>
-            </button>
-        </div>
+            <!-- 상태 배너 (보스전 가능 / 피버 타임 / 침략 경고 / 일반 팁) -->
+            <div id="boss-ready-banner" class="hidden">
+                <button onclick="openBossIntroModal()" class="btn-3d w-full py-2 px-3 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-rose-500 text-white font-jua text-sm sm:text-base border-b-4 border-rose-800 shadow-md animate-pulse flex items-center justify-center gap-2">
+                    <span>⚔️ 대륙 보스전 도전! (대박 골드 & 왕관)</span>
+                </button>
+            </div>
 
-        <!-- 안내 팁 배너 -->
-        <div class="px-4 py-1.5">
-            <div id="tip-banner" class="bg-emerald-100/90 border border-emerald-300 text-emerald-800 text-xs font-bold rounded-xl px-3 py-1.5 text-center shadow-sm">
-                💡 반짝이는 땅을 눌러 수학 문제를 풀고 내 땅으로 만들어요!
+            <div id="fever-banner" class="hidden bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 rounded-xl px-3 py-1 text-xs font-bold flex items-center justify-between border border-amber-500 shadow-sm">
+                <span>🔥 피버 타임! 모든 골드 수익 2배!</span>
+                <span id="fever-timer-text" class="font-jua text-sm">20초</span>
+            </div>
+
+            <div id="invasion-banner" class="hidden bg-rose-100 border-2 border-rose-400 text-rose-800 rounded-xl px-3 py-1 text-xs font-bold flex items-center justify-between shadow-sm">
+                <span id="invasion-banner-text">🚨 삐뚤이 왕국이 침략했어요! 빨간 땅을 눌러 막아주세요!</span>
+                <span id="invasion-timer-text" class="font-jua text-sm text-rose-600 shrink-0 ml-1">25초</span>
+            </div>
+
+            <div id="normal-tip-banner" class="bg-white/90 border border-slate-200 text-slate-600 rounded-xl px-3 py-1 text-[11px] font-bold flex items-center justify-between shadow-sm">
+                <span id="tip-text" class="truncate">💡 반짝이는 땅을 눌러 수학 문제로 정복해요!</span>
+                <span id="combo-pill" class="bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full shrink-0 ml-1">🔥 0콤보</span>
             </div>
         </div>
 
-        <!-- 메인 5x5 왕국 지도 영역 -->
-        <main class="flex-1 flex flex-col justify-center items-center px-3 py-2 relative">
-            <!-- 섬 배경 프레임 -->
-            <div class="w-full aspect-square max-w-[420px] bg-gradient-to-br from-cyan-400 to-teal-500 p-2.5 rounded-[28px] shadow-inner border-4 border-white/80 relative">
-                <!-- 5x5 그리드 -->
-                <div id="map-grid" class="w-full h-full grid grid-cols-5 grid-rows-5 gap-1.5 sm:gap-2">
-                    <!-- JS로 25개 타일 동적 생성 -->
+        <!-- 3. 메인 5x5 왕국 지도 영역 -->
+        <main class="flex-1 flex flex-col justify-center items-center px-3 py-1.5 relative">
+            <div id="map-frame" class="w-full aspect-square max-w-[400px] bg-gradient-to-br from-emerald-300 to-teal-400 p-2 rounded-[26px] shadow-inner border-4 border-white/90 relative transition-colors duration-500">
+                <div id="map-grid" class="w-full h-full grid grid-cols-5 grid-rows-5 gap-1.5">
+                    <!-- 25개 타일 JS 동적 생성 -->
                 </div>
             </div>
         </main>
 
-        <!-- 하단 범례 및 콤보 표시 -->
-        <footer class="bg-white/90 backdrop-blur border-t border-sky-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold text-slate-600">
-            <div class="flex items-center gap-2.5">
-                <span class="flex items-center gap-1"><span class="text-base">🏰</span>클릭=+골드</span>
-                <span class="flex items-center gap-1"><span class="text-base">🌱</span>빈땅=건설</span>
-            </div>
-            <div id="footer-combo" class="bg-orange-100 text-orange-600 px-2.5 py-1 rounded-full border border-orange-200">
-                🔥 0연속 정답
-            </div>
+        <!-- 4. 하단 액션 네비게이션 바 (상점, 룰렛, 도감/업적, 자동방어막 표시) -->
+        <footer class="bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 z-20">
+            <button onclick="openShopModal()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
+                <span>🛒</span><span>아이템 상점</span>
+            </button>
+            <button onclick="openRouletteModal()" class="btn-3d relative bg-purple-100 hover:bg-purple-200 text-purple-900 border-b-4 border-purple-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
+                <span>🎰</span><span>행운 룰렛</span>
+                <span id="ticket-badge" class="hidden absolute -top-1.5 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 rounded-full border border-white">1</span>
+            </button>
+            <button onclick="openCodexModal()" class="btn-3d relative bg-amber-100 hover:bg-amber-200 text-amber-950 border-b-4 border-amber-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
+                <span>👑</span><span>도감·업적</span>
+                <span id="codex-dot" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full animate-bounce"></span>
+            </button>
         </footer>
 
-        <!-- 토스트 메시지 (알림용, alert 대체) -->
-        <div id="toast-container" class="pointer-events-none fixed sm:absolute top-24 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-[380px] flex flex-col items-center gap-2"></div>
+        <!-- 토스트 알림 컨테이너 -->
+        <div id="toast-container" class="pointer-events-none fixed sm:absolute top-24 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-[380px] flex flex-col items-center gap-1.5"></div>
 
-        <!-- ================= 모달 영역 ================= -->
+        <!-- 코인 폭포 / 컨페티 캔버스 -->
+        <canvas id="fx-canvas" class="hidden fixed sm:absolute inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-        <!-- 1. 수학 문제 풀이 모달 -->
-        <div id="modal-math" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <!-- ==================== 모달 영역 ==================== -->
+
+        <!-- 1. 수학 문제 풀이 모달 (정복 / 침략 방어 / 보물상자 공용) -->
+        <div id="modal-math" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-3">
             <div id="math-card" class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-sky-300 shadow-2xl overflow-hidden">
-                <!-- 모달 상단 -->
-                <div class="bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white flex justify-between items-center">
+                <div id="math-header" class="bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
-                        <span id="math-tile-icon" class="text-2xl bg-white/20 rounded-xl w-9 h-9 flex items-center justify-center">👾</span>
+                        <span id="math-icon" class="text-2xl bg-white/20 rounded-xl w-9 h-9 flex items-center justify-center">👾</span>
                         <div>
-                            <div id="math-tile-name" class="font-jua text-base leading-tight">슬라임 구역</div>
-                            <div id="math-reward-text" class="text-xs text-amber-200 font-bold">보상: +80G</div>
+                            <div id="math-title" class="font-jua text-base leading-tight">슬라임 정복</div>
+                            <div id="math-subtitle" class="text-xs text-amber-200 font-bold">보상: +80G</div>
                         </div>
                     </div>
                     <button onclick="closeMathModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-sm">✕</button>
                 </div>
 
-                <!-- 진행도 및 콤보 -->
-                <div class="bg-sky-50 px-4 py-2 flex justify-between items-center border-b border-sky-100">
-                    <div id="math-progress-dots" class="flex items-center gap-1.5">
-                        <!-- 진행 점 동적 생성 -->
-                    </div>
-                    <div id="math-combo-badge" class="text-xs font-bold bg-orange-100 text-orange-600 px-2.5 py-0.5 rounded-full border border-orange-200">
-                        🔥 0연속 정답
-                    </div>
+                <div class="bg-slate-50 px-4 py-2 flex justify-between items-center border-b border-slate-200">
+                    <div id="math-progress" class="flex items-center gap-1.5"></div>
+                    <div id="math-combo" class="text-xs font-bold bg-orange-100 text-orange-600 px-2.5 py-0.5 rounded-full">🔥 0콤보</div>
                 </div>
 
-                <!-- 문제 본문 -->
+                <div class="p-4">
+                    <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 mb-3 min-h-[105px] flex flex-col items-center justify-center text-center">
+                        <span id="math-tag" class="text-[11px] font-bold text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1.5">구구단</span>
+                        <div id="math-question" class="font-jua text-2xl sm:text-[26px] text-slate-800 leading-snug break-keep">7 × 8 = ?</div>
+                    </div>
+
+                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold"></div>
+
+                    <div id="math-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
+
+                    <!-- 아이템 사용 바 -->
+                    <div class="flex gap-2">
+                        <button id="btn-math-hint" onclick="useHintInMath()" class="btn-3d flex-1 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1">
+                            🔍 힌트 돋보기 (<span id="math-hint-cnt">1</span>)
+                        </button>
+                        <button id="btn-math-shield" onclick="useShieldInDefense()" class="hidden btn-3d flex-1 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1">
+                            🛡️ 방패 즉시격퇴 (<span id="math-shield-cnt">1</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 대륙 보스전 출현 인트로 모달 -->
+        <div id="modal-boss-intro" class="hidden fixed sm:absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[30px] border-4 border-rose-400 shadow-2xl overflow-hidden text-center">
+                <div class="bg-gradient-to-r from-rose-600 to-amber-500 py-3 px-4 text-white">
+                    <div class="text-xs font-bold tracking-widest uppercase text-amber-200">STAGE CLEAR BOSS BATTLE</div>
+                    <h2 class="font-jua text-2xl drop-shadow">🚨 대륙 보스 출현!</h2>
+                </div>
                 <div class="p-5">
-                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mb-4 min-h-[110px] flex flex-col items-center justify-center text-center">
-                        <span id="math-unit-tag" class="text-[11px] font-bold text-indigo-500 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-2">구구단</span>
-                        <div id="math-question" class="font-jua text-2xl sm:text-[26px] text-slate-800 leading-snug break-keep">
-                            7 × 8 = ?
+                    <div id="boss-intro-icon" class="text-7xl my-2 animate-bounce">👑</div>
+                    <h3 id="boss-intro-name" class="font-jua text-2xl text-slate-800">킹 슬라임 마왕</h3>
+                    <p id="boss-intro-desc" class="text-xs font-bold text-slate-500 mt-1 mb-4">25칸을 모두 정복했어요! 보스를 물리치고 막대한 골드와 왕관을 얻어 다음 대륙으로 떠나세요!</p>
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4 text-xs font-bold text-amber-900 space-y-1">
+                        <div>❤️ 보스 체력: <span id="boss-intro-hp" class="text-rose-600">HP 5</span></div>
+                        <div>💰 처치 보상: <span id="boss-intro-reward" class="text-emerald-600">3,000G + 타격 보너스</span></div>
+                        <div>👑 특별 보상: <span id="boss-intro-crown" class="text-indigo-600">초원 왕관 + 룰렛 티켓</span></div>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="startBossBattle()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white border-b-4 border-rose-800 shadow-lg">
+                            ⚔️ 지금 보스전 도전!
+                        </button>
+                        <button onclick="closeModal('modal-boss-intro')" class="w-full py-2 rounded-xl font-bold text-xs text-slate-500 hover:bg-slate-100">
+                            잠깐 준비하기 (상단 버튼으로 언제든 도전)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 대륙 보스전 전투 모달 -->
+        <div id="modal-boss-battle" class="hidden fixed sm:absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-40 flex items-center justify-center p-3">
+            <div id="boss-battle-card" class="animate-modal bg-white w-full max-w-[410px] rounded-[28px] border-4 border-rose-500 shadow-2xl overflow-hidden">
+                <!-- 보스 상단 정보 -->
+                <div class="bg-gradient-to-b from-slate-800 to-slate-900 text-white p-3.5 relative">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-1.5">
+                            <span id="boss-hearts" class="text-lg tracking-wider">❤️❤️❤️</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="boss-combo-badge" class="text-xs font-bold bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full">🔥 0콤보</span>
+                            <button onclick="retreatBossBattle()" class="text-xs bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg font-bold">후퇴</button>
                         </div>
                     </div>
 
-                    <!-- 피드백 메시지 -->
-                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-sm font-bold"></div>
+                    <!-- 보스 그래픽 & 이펙트 -->
+                    <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-2.5 border border-white/10 relative">
+                        <div id="boss-avatar-wrap" class="relative w-16 h-16 bg-rose-500/20 rounded-2xl flex items-center justify-center text-5xl shrink-0">
+                            <span id="boss-avatar">👑</span>
+                            <span id="boss-slash-fx" class="hidden absolute inset-0 flex items-center justify-center text-5xl pointer-events-none">💥</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-end mb-1">
+                                <span id="boss-name-label" class="font-jua text-base text-amber-300 truncate">킹 슬라임 마왕</span>
+                                <span id="boss-hp-text" class="font-jua text-xs text-rose-300">5 / 5</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
+                                <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%;"></div>
+                            </div>
+                            <div class="text-[11px] text-emerald-300 font-bold mt-1 flex justify-between">
+                                <span>3콤보 시 🔥2배 크리티컬!</span>
+                                <span id="boss-earned-gold">누적 +0G</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                    <!-- 4지선다 버튼 -->
-                    <div id="math-choices" class="grid grid-cols-2 gap-2.5">
-                        <!-- JS로 4개 버튼 생성 -->
+                <!-- 보스전 수학 문제 영역 -->
+                <div class="p-4">
+                    <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 mb-3 min-h-[96px] flex flex-col items-center justify-center text-center">
+                        <span id="boss-q-tag" class="text-[11px] font-bold text-rose-600 bg-rose-100 px-2.5 py-0.5 rounded-full mb-1">보스 공격 문제</span>
+                        <div id="boss-question" class="font-jua text-2xl text-slate-800 leading-snug break-keep">8 × 7 = ?</div>
+                    </div>
+
+                    <div id="boss-feedback" class="hidden mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold"></div>
+
+                    <div id="boss-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
+
+                    <!-- 보스전 아이템 -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-boss-hint" onclick="useHintInBoss()" class="btn-3d py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs flex items-center justify-center gap-1">
+                            🔍 힌트 (<span id="boss-hint-cnt">1</span>)
+                        </button>
+                        <button id="btn-boss-shield" onclick="useShieldStrikeInBoss()" class="btn-3d py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs flex items-center justify-center gap-1">
+                            🛡️ 방패 강타 (<span id="boss-shield-cnt">1</span>)
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 2. 건물 건설 모달 -->
-        <div id="modal-build" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-            <div class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-emerald-300 shadow-2xl overflow-hidden">
+        <!-- 4. 보스 처치 대승리 모달 -->
+        <div id="modal-boss-victory" class="hidden fixed sm:absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[32px] border-4 border-amber-400 shadow-2xl overflow-hidden text-center p-6">
+                <div class="text-6xl mb-2 animate-bounce">🏆</div>
+                <h2 class="font-jua text-3xl text-amber-500 drop-shadow-sm mb-1">보스 처치 대성공!</h2>
+                <p id="boss-win-sub" class="text-xs font-bold text-slate-600 mb-4">대륙을 지켜내고 막대한 보물을 얻었어요!</p>
+
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 mb-4 space-y-1.5 text-sm font-bold text-slate-700">
+                    <div class="flex justify-between">
+                        <span>💰 총 획득 골드</span>
+                        <span id="boss-win-gold" class="font-jua text-lg text-emerald-600">+3,500G</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>👑 획득 왕관</span>
+                        <span id="boss-win-crown" class="text-indigo-600">🌿 초원 왕관</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>🎰 보너스 선물</span>
+                        <span class="text-purple-600">룰렛 티켓 +2장</span>
+                    </div>
+                    <div id="boss-win-unlock-row" class="pt-1.5 border-t border-amber-200 text-xs text-rose-600">
+                        ✨ 새 건물 해금: 🌴 오아시스 시장!
+                    </div>
+                </div>
+
+                <button onclick="advanceToNextStage()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-b-4 border-teal-800 shadow-lg">
+                    🚀 다음 대륙으로 출항!
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. 건물 건설 모달 -->
+        <div id="modal-build" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-3">
+            <div class="animate-modal bg-white w-full max-w-[410px] rounded-[28px] border-4 border-emerald-300 shadow-2xl overflow-hidden">
                 <div class="bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-3 text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
                         <span class="text-2xl">🏗️</span>
-                        <h2 class="font-jua text-lg">멋진 건물을 지어볼까요?</h2>
+                        <h2 class="font-jua text-lg">어떤 건물을 지을까요?</h2>
                     </div>
                     <button onclick="closeModal('modal-build')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
                 </div>
-                <div id="build-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto no-scrollbar">
-                    <!-- JS로 건물 목록 생성 -->
-                </div>
+                <div id="build-list" class="p-3.5 space-y-2 max-h-[68vh] overflow-y-auto no-scrollbar"></div>
             </div>
         </div>
 
-        <!-- 3. 건물 업그레이드 모달 -->
-        <div id="modal-upgrade" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <!-- 6. 건물 업그레이드 & 부수기(철거) 모달 -->
+        <div id="modal-upgrade" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
             <div class="animate-modal bg-white w-full max-w-[360px] rounded-[28px] border-4 border-amber-300 shadow-2xl overflow-hidden">
                 <div class="bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 text-white flex justify-between items-center">
                     <div class="flex items-center gap-2">
                         <span id="upg-icon" class="text-2xl">🌾</span>
-                        <h2 id="upg-title" class="font-jua text-lg">햇살 농장 Lv.1</h2>
+                        <h2 id="upg-title" class="font-jua text-lg">농장 Lv.1</h2>
                     </div>
                     <button onclick="closeModal('modal-upgrade')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
                 </div>
                 <div class="p-5 text-center">
-                    <div class="text-5xl mb-3" id="upg-big-icon">🌾</div>
+                    <div id="upg-big-icon" class="text-5xl mb-2">🌾</div>
+                    <p id="upg-desc" class="text-xs font-bold text-slate-500 mb-3">설명</p>
                     <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4 space-y-1.5 text-sm font-bold text-slate-700">
                         <div class="flex justify-between">
                             <span>현재 수익 (2초마다)</span>
@@ -325,92 +447,133 @@
                         </div>
                         <div id="upg-next-row" class="flex justify-between">
                             <span>업그레이드 후</span>
-                            <span id="upg-next-income" class="text-amber-600">+10G</span>
+                            <span id="upg-next-income" class="text-amber-600">+12G</span>
                         </div>
                     </div>
-                    <button id="btn-do-upgrade" onclick="upgradeSelectedBuilding()" class="btn-3d w-full py-3 rounded-2xl font-jua text-lg bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-600 shadow">
-                        업그레이드 (100G)
+                    <div class="space-y-2">
+                        <button id="btn-do-upgrade" onclick="upgradeSelectedBuilding()" class="btn-3d w-full py-3 rounded-2xl font-jua text-lg bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-600 shadow">
+                            ⬆️ 업그레이드
+                        </button>
+                        <button id="btn-demolish" onclick="demolishSelectedBuilding()" class="btn-3d w-full py-2.5 rounded-2xl font-jua text-sm bg-rose-100 hover:bg-rose-200 text-rose-700 border-b-4 border-rose-300">
+                            🔨 건물 부수기 (+25G 환급)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. 아이템 상점 모달 -->
+        <div id="modal-shop" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[28px] border-4 border-sky-300 shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-sky-500 to-blue-600 px-4 py-3 text-white flex justify-between items-center">
+                    <h2 class="font-jua text-lg">🛒 왕국 아이템 상점</h2>
+                    <button onclick="closeModal('modal-shop')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-50 border-2 border-sky-200">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">🛡️</span>
+                            <div>
+                                <div class="font-jua text-base text-slate-800">만능 방패 <span class="text-xs text-sky-600">(보유: <span id="shop-shield-cnt">1</span>)</span></div>
+                                <div class="text-[11px] font-bold text-slate-500">침략 즉시 격퇴 / 보스전 방패 강타!</div>
+                            </div>
+                        </div>
+                        <button onclick="buyItem('shield', 150)" class="btn-3d px-3 py-2 rounded-xl font-jua text-sm bg-sky-500 text-white border-b-4 border-sky-700 shrink-0">150G</button>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">🔍</span>
+                            <div>
+                                <div class="font-jua text-base text-slate-800">힌트 돋보기 <span class="text-xs text-amber-600">(보유: <span id="shop-hint-cnt">1</span>)</span></div>
+                                <div class="text-[11px] font-bold text-slate-500">틀린 보기 2개를 쏙 지워줘요!</div>
+                            </div>
+                        </div>
+                        <button onclick="buyItem('hint', 100)" class="btn-3d px-3 py-2 rounded-xl font-jua text-sm bg-amber-500 text-white border-b-4 border-amber-700 shrink-0">100G</button>
+                    </div>
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-purple-50 border-2 border-purple-200">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">🎫</span>
+                            <div>
+                                <div class="font-jua text-base text-slate-800">룰렛 티켓 <span class="text-xs text-purple-600">(보유: <span id="shop-ticket-cnt">0</span>)</span></div>
+                                <div class="text-[11px] font-bold text-slate-500">꽝 없는 행운의 룰렛 1회 이용!</div>
+                            </div>
+                        </div>
+                        <button onclick="buyItem('ticket', 200)" class="btn-3d px-3 py-2 rounded-xl font-jua text-sm bg-purple-500 text-white border-b-4 border-purple-700 shrink-0">200G</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. 행운의 룰렛 모달 -->
+        <div id="modal-roulette" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[28px] border-4 border-purple-300 shadow-2xl overflow-hidden text-center">
+                <div class="bg-gradient-to-r from-purple-500 to-fuchsia-500 px-4 py-3 text-white flex justify-between items-center">
+                    <h2 class="font-jua text-lg">🎰 꽝 없는 행운의 룰렛</h2>
+                    <button onclick="closeModal('modal-roulette')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
+                </div>
+                <div class="p-5">
+                    <div id="roulette-display" class="bg-gradient-to-br from-purple-50 to-amber-50 border-4 border-purple-200 rounded-3xl py-6 px-3 mb-4">
+                        <div id="roulette-emoji" class="text-6xl mb-2">🎁</div>
+                        <div id="roulette-label" class="font-jua text-xl text-purple-900">버튼을 눌러 돌려보세요!</div>
+                    </div>
+                    <div class="text-xs font-bold text-slate-500 mb-3">
+                        보유 티켓: <span id="roulette-ticket-cnt" class="text-purple-600 text-sm">0</span>장 (티켓이 없으면 200G로 돌릴 수 있어요)
+                    </div>
+                    <button id="btn-spin-roulette" onclick="spinRoulette()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white border-b-4 border-purple-800 shadow-lg">
+                        🎰 룰렛 돌리기!
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- 4. 수학 단원 선택 모달 -->
-        <div id="modal-unit" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[28px] border-4 border-indigo-300 shadow-2xl overflow-hidden">
-                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 px-4 py-3 text-white flex justify-between items-center">
-                    <h2 class="font-jua text-lg">📚 초등 2학년 수학 단원 선택</h2>
-                    <button onclick="closeModal('modal-unit')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
-                </div>
-                <div id="unit-list" class="p-4 space-y-2.5">
-                    <!-- JS로 단원 버튼 생성 -->
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. 업적(트로피) 모달 -->
-        <div id="modal-trophy" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-            <div class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-amber-300 shadow-2xl overflow-hidden">
+        <!-- 9. 대륙 정복 도감 & 업적 모달 -->
+        <div id="modal-codex" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-3">
+            <div class="animate-modal bg-white w-full max-w-[410px] rounded-[28px] border-4 border-amber-300 shadow-2xl overflow-hidden">
                 <div class="bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-3 text-amber-950 flex justify-between items-center">
-                    <h2 class="font-jua text-lg">🏆 왕국 업적 & 보너스</h2>
-                    <button onclick="closeModal('modal-trophy')" class="w-8 h-8 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center font-bold">✕</button>
+                    <h2 class="font-jua text-lg">👑 대륙 도감 & 업적</h2>
+                    <button onclick="closeModal('modal-codex')" class="w-8 h-8 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center font-bold">✕</button>
                 </div>
-                <div id="trophy-list" class="p-4 space-y-2.5 max-h-[65vh] overflow-y-auto no-scrollbar">
-                    <!-- JS로 업적 생성 -->
+                <div class="p-4 max-h-[70vh] overflow-y-auto no-scrollbar space-y-4">
+                    <!-- 수집한 왕관 -->
+                    <div>
+                        <h3 class="font-jua text-sm text-slate-700 mb-2">👑 수집한 대륙 왕관</h3>
+                        <div id="codex-crowns" class="grid grid-cols-5 gap-1.5"></div>
+                    </div>
+                    <!-- 업적 목록 -->
+                    <div>
+                        <h3 class="font-jua text-sm text-slate-700 mb-2">🏆 왕국 업적 & 보너스</h3>
+                        <div id="codex-achievements" class="space-y-2"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 6. 설정 & 초기화 모달 -->
-        <div id="modal-settings" class="hidden fixed sm:absolute inset-0 bg-slate-900/65 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <!-- 10. 설정 & 초기화 모달 -->
+        <div id="modal-settings" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
             <div class="animate-modal bg-white w-full max-w-[360px] rounded-[28px] border-4 border-slate-300 shadow-2xl overflow-hidden">
                 <div class="bg-slate-700 px-4 py-3 text-white flex justify-between items-center">
-                    <h2 class="font-jua text-lg">⚙️ 게임 설정</h2>
+                    <h2 class="font-jua text-lg">⚙️ 게임 설정 & 기록</h2>
                     <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
                 </div>
                 <div class="p-5 space-y-4">
-                    <div class="bg-slate-50 rounded-2xl p-3.5 text-sm text-slate-600 space-y-1">
-                        <div class="font-bold text-slate-800">📊 나의 수학 기록</div>
-                        <div>• 총 맞힌 문제: <span id="stat-total-solved" class="font-bold text-indigo-600">0</span>문제</div>
-                        <div>• 최고 연속 콤보: <span id="stat-max-combo" class="font-bold text-orange-600">0</span>연속</div>
-                        <div>• 현재 골드 배수: <span id="stat-multiplier" class="font-bold text-emerald-600">1배</span></div>
+                    <div class="bg-slate-50 rounded-2xl p-3.5 text-sm text-slate-600 space-y-1 font-bold">
+                        <div class="text-slate-800 mb-1">📊 나의 수학 모험 기록</div>
+                        <div>• 현재 대륙: <span id="stat-stage" class="text-emerald-600">Stage 1</span></div>
+                        <div>• 총 맞힌 문제: <span id="stat-solved" class="text-indigo-600">0</span>문제</div>
+                        <div>• 최고 연속 콤보: <span id="stat-combo" class="text-orange-600">0</span>콤보</div>
+                        <div>• 처치한 대륙 보스: <span id="stat-bosses" class="text-rose-600">0</span>마리</div>
                     </div>
 
-                    <div id="reset-confirm-box" class="hidden bg-red-50 border-2 border-red-200 rounded-2xl p-3 text-center">
-                        <p class="text-xs font-bold text-red-700 mb-2.5">정말 모든 왕국과 업적을 지우고<br>처음부터 다시 시작할까요?</p>
+                    <div id="reset-confirm-box" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 text-center">
+                        <p class="text-xs font-bold text-rose-700 mb-2.5">모든 대륙, 왕관, 골드를 지우고<br>처음부터 다시 시작할까요?</p>
                         <div class="flex gap-2">
-                            <button onclick="hideResetConfirm()" class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">취소</button>
-                            <button onclick="resetGameCompletely()" class="flex-1 py-2 rounded-xl bg-red-500 text-white font-bold text-xs">네, 초기화!</button>
+                            <button onclick="toggleResetConfirm(false)" class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">취소</button>
+                            <button onclick="resetGameCompletely()" class="flex-1 py-2 rounded-xl bg-rose-500 text-white font-bold text-xs">네, 초기화!</button>
                         </div>
                     </div>
 
-                    <button id="btn-show-reset" onclick="showResetConfirm()" class="btn-3d w-full py-2.5 rounded-2xl bg-red-100 hover:bg-red-200 text-red-700 font-bold text-sm border-b-4 border-red-300">
+                    <button id="btn-show-reset" onclick="toggleResetConfirm(true)" class="btn-3d w-full py-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-sm border-b-4 border-rose-300">
                         🗑️ 처음부터 다시하기
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- 7. 왕국 통일 축하 모달 (25칸 정복) -->
-        <div id="modal-victory" class="hidden fixed sm:absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
-            <div class="animate-modal bg-white w-full max-w-[380px] rounded-[32px] border-4 border-amber-400 shadow-2xl overflow-hidden relative z-10 text-center p-6">
-                <div class="text-6xl mb-2 animate-bounce">👑</div>
-                <h2 class="font-jua text-3xl text-amber-500 drop-shadow-sm mb-2">왕국 통일 대성공!</h2>
-                <p class="text-sm font-bold text-slate-600 mb-4 leading-relaxed">
-                    와아! 25칸의 모든 땅을 정복해서<br>
-                    <span class="text-indigo-600">위대한 수학 국왕</span>이 되었어요! 🎉
-                </p>
-                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-5 text-xs font-bold text-amber-800">
-                    ✨ 다음 회차에 도전하면 업적은 그대로 유지되고,<br>
-                    모든 골드 보상이 <span class="text-red-500 text-sm">+50% 더 많아져요!</span>
-                </div>
-                <div class="space-y-2.5">
-                    <button onclick="startPrestige()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-lg bg-gradient-to-r from-amber-400 to-orange-500 text-white border-b-4 border-orange-700 shadow-lg">
-                        🚀 새로운 왕국 도전하기!
-                    </button>
-                    <button onclick="closeModal('modal-victory')" class="w-full py-2.5 rounded-2xl font-bold text-sm text-slate-500 hover:bg-slate-100">
-                        현재 왕국 계속 구경하기
                     </button>
                 </div>
             </div>
@@ -420,155 +583,179 @@
 
     <script>
         /* =========================================================================
-           1. 게임 설정 상수 및 데이터 정의
+           1. 게임 상수: 대륙 테마(5개+무한), 보스, 건물(9종), 업적
         ========================================================================= */
-        const SAVE_KEY = 'math_kingdom_tycoon_save_v1';
+        const SAVE_KEY = 'math_kingdom_tycoon_v3';
 
-        // 건물 종류 정의
-        const BUILDINGS = {
-            farm: {
-                id: 'farm',
-                name: '햇살 농장',
-                icon: '🌾',
-                baseCost: 50,
-                baseIncome: 5,
-                desc: '싱싱한 밀을 키워 골드를 모아요!'
+        const STAGES = [
+            {
+                id: 1, name: '초원 왕국', icon: '🌿', title: '초원 탐험가',
+                bodyBg: 'from-emerald-400 to-teal-600',
+                headerBg: 'from-emerald-500 to-teal-600',
+                frameBg: 'from-emerald-300 to-teal-400',
+                castleIcon: '🪵', castleName: '나무 성', castleClick: 8,
+                enemies: [{ name: '슬라임', icon: '👾' }, { name: '고블린', icon: '👺' }],
+                boss: { name: '킹 슬라임 마왕', icon: '👑', hp: 5, reward: 3000, hitBonus: 120, crown: '🌿 초원 왕관' },
+                unlockBuilding: 'oasis'
             },
-            bakery: {
-                id: 'bakery',
-                name: '고소한 빵집',
-                icon: '🍞',
-                baseCost: 150,
-                baseIncome: 15,
-                desc: '갓 구운 맛있는 빵을 팔아요!'
+            {
+                id: 2, name: '사막 왕국', icon: '🏜️', title: '사막의 영웅',
+                bodyBg: 'from-amber-400 to-orange-600',
+                headerBg: 'from-amber-500 to-orange-600',
+                frameBg: 'from-amber-200 to-orange-300',
+                castleIcon: '🏰', castleName: '돌 성', castleClick: 20,
+                enemies: [{ name: '사막 전갈', icon: '🦂' }, { name: '고대 미라', icon: '🤕' }],
+                boss: { name: '파라오 스콜피온', icon: '🦂', hp: 6, reward: 7500, hitBonus: 250, crown: '🏜️ 사막 왕관' },
+                unlockBuilding: 'icefort'
             },
-            icecream: {
-                id: 'icecream',
-                name: '달콤 아이스크림',
-                icon: '🍦',
-                baseCost: 350,
-                baseIncome: 35,
-                desc: '시원하고 달콤한 인기 만점 가게!'
+            {
+                id: 3, name: '얼음 왕국', icon: '❄️', title: '얼음 기사',
+                bodyBg: 'from-sky-400 to-blue-700',
+                headerBg: 'from-sky-500 to-blue-600',
+                frameBg: 'from-cyan-200 to-sky-400',
+                castleIcon: '👑', castleName: '황금 성', castleClick: 45,
+                enemies: [{ name: '눈사람 예티', icon: '☃️' }, { name: '서리 기사', icon: '🥶' }],
+                boss: { name: '서리 거인 대왕', icon: '❄️', hp: 7, reward: 15000, hitBonus: 450, crown: '❄️ 얼음 왕관' },
+                unlockBuilding: 'dragontower'
             },
-            park: {
-                id: 'park',
-                name: '반짝 놀이공원',
-                icon: '🎡',
-                baseCost: 800,
-                baseIncome: 90,
-                desc: '왕국 최고의 대박 수익 명소!'
+            {
+                id: 4, name: '화산 왕국', icon: '🌋', title: '드래곤 슬레이어',
+                bodyBg: 'from-rose-600 to-purple-900',
+                headerBg: 'from-rose-600 to-purple-700',
+                frameBg: 'from-orange-400 to-rose-600',
+                castleIcon: '🌩️', castleName: '하늘 성', castleClick: 90,
+                enemies: [{ name: '화염 임프', icon: '🔥' }, { name: '용암 골렘', icon: '🗿' }],
+                boss: { name: '불꽃 드래곤 로드', icon: '🐉', hp: 8, reward: 30000, hitBonus: 800, crown: '🌋 화산 왕관' },
+                unlockBuilding: null
+            },
+            {
+                id: 5, name: '별빛 우주 왕국', icon: '🌌', title: '우주 수학 대제',
+                bodyBg: 'from-indigo-900 to-fuchsia-900',
+                headerBg: 'from-indigo-700 to-purple-800',
+                frameBg: 'from-indigo-400 to-purple-600',
+                castleIcon: '✨', castleName: '별빛 궁전', castleClick: 160,
+                enemies: [{ name: '별빛 외계인', icon: '👽' }, { name: '운석 골렘', icon: '☄️' }],
+                boss: { name: '은하계 수학 마신', icon: '👾', hp: 9, reward: 50000, hitBonus: 1500, crown: '🌌 우주 왕관' },
+                unlockBuilding: null
             }
-        };
-
-        // 타일 종류 정의
-        const TILE_TYPES = {
-            castle: { name: '내 성', icon: '🏰', problems: 0, reward: 0, bg: 'bg-amber-200 border-amber-400' },
-            grass: { name: '일반 초원', icon: '🌿', problems: 1, reward: 50, bg: 'bg-emerald-200 border-emerald-400' },
-            monster: { name: '슬라임 숲', icon: '👾', problems: 1, reward: 80, bg: 'bg-lime-200 border-lime-500' },
-            treasure: { name: '황금 광산', icon: '💎', problems: 2, reward: 200, bg: 'bg-yellow-200 border-yellow-500' },
-            boss: { name: '마왕의 성', icon: '😈', problems: 3, reward: 500, bg: 'bg-purple-200 border-purple-500' }
-        };
-
-        // 수학 단원 정의
-        const MATH_UNITS = [
-            { id: 'all', label: '🌟 전체 골고루', desc: '덧셈·뺄셈, 구구단, 세 자리 수·길이·시간 모두 나와요!' },
-            { id: 'addsub', label: '➕ 두 자리 덧셈·뺄셈', desc: '받아올림, 받아내림, 빈칸(□) 채우기 문제!' },
-            { id: 'mult', label: '✖️ 구구단 마스터', desc: '2단~9단 구구단과 재미있는 문장제 문제!' },
-            { id: 'place_time', label: '💯 세 자리 수·길이·시간', desc: '100/10/1 자릿값, cm↔m, 시간↔분 바꾸기!' }
         ];
 
-        // 업적(트로피) 정의
+        const BUILDINGS = {
+            farm: { id: 'farm', name: '햇살 농장', icon: '🌾', cost: 50, income: 6, unlockStage: 1, desc: '싱싱한 작물을 키워 기본 골드를 모아요.' },
+            bakery: { id: 'bakery', name: '고소한 빵집', icon: '🥐', cost: 160, income: 18, unlockStage: 1, desc: '맛있는 빵을 팔아 골드를 벌어요.' },
+            icecream: { id: 'icecream', name: '아이스크림 가게', icon: '🍦', cost: 400, income: 45, unlockStage: 1, desc: '달콤한 인기 만점 아이스크림 가게!' },
+            park: { id: 'park', name: '반짝 놀이공원', icon: '🎡', cost: 950, income: 115, unlockStage: 1, desc: '왕국 최고의 수익을 내는 기본 명소!' },
+            tower: { id: 'tower', name: '마법 방어탑', icon: '🗼', cost: 300, income: 12, unlockStage: 1, desc: '침략 제한시간 +5초 & 자동 방어막 충전!' },
+            lab: { id: 'lab', name: '수학 연구소', icon: '💎', cost: 450, income: 20, unlockStage: 1, desc: '정답 보너스 골드 증가 & 피버 빠른 충전!' },
+            oasis: { id: 'oasis', name: '오아시스 시장', icon: '🌴', cost: 1600, income: 220, unlockStage: 2, desc: '[Stage 2 해금] 높은 수익 + 보물상자 출현율 UP!' },
+            icefort: { id: 'icefort', name: '얼음 성채', icon: '❄️', cost: 3200, income: 450, unlockStage: 3, desc: '[Stage 3 해금] 높은 수익 + 침략 지연 & 방어시간 대폭 UP!' },
+            dragontower: { id: 'dragontower', name: '드래곤 탑', icon: '🐉', cost: 6500, income: 950, unlockStage: 4, desc: '[Stage 4 해금] 엄청난 수익 + 정답 보너스 대폭 UP!' }
+        };
+
         const ACHIEVEMENTS = [
-            { id: 'first_land', title: '첫 땅 정복!', desc: '새로운 영토를 1칸 이상 정복하기', reward: 100, check: (s) => getConqueredCount(s) >= 2 },
-            { id: 'mult_10', title: '구구단 박사', desc: '구구단 문제 10개 맞히기', reward: 150, check: (s) => s.stats.multSolved >= 10 },
-            { id: 'combo_5', title: '불타는 5연속 콤보', desc: '틀리지 않고 5문제 연속 정답', reward: 200, check: (s) => s.stats.maxCombo >= 5 },
-            { id: 'build_5', title: '마을 건축가', desc: '왕국에 건물 5개 이상 짓기', reward: 250, check: (s) => getBuildingCount(s) >= 5 },
-            { id: 'rich_1000', title: '부자 왕국', desc: '골드 1,000G 이상 모아보기', reward: 300, check: (s) => s.stats.maxGold >= 1000 },
-            { id: 'conquer_all', title: '위대한 왕국 통일', desc: '25칸 모든 땅 정복하기', reward: 1000, check: (s) => getConqueredCount(s) >= 25 }
+            { id: 'first_land', title: '첫 영토 정복', desc: '새로운 땅 1칸 정복하기', reward: 100, check: s => getConqueredCount(s) >= 2 || s.stage > 1 },
+            { id: 'combo_5', title: '불타는 5콤보', desc: '5문제 연속 정답 달성', reward: 200, check: s => s.stats.maxCombo >= 5 },
+            { id: 'build_6', title: '왕국 건축가', desc: '건물 6개 이상 짓기', reward: 300, check: s => getBuildingCount(s) >= 6 },
+            { id: 'boss_1', title: '첫 보스 처치!', desc: '대륙 보스 1마리 물리치기', reward: 500, check: s => s.stats.bossesDefeated >= 1 },
+            { id: 'boss_3', title: '전설의 용사', desc: '대륙 보스 3마리 물리치기', reward: 1500, check: s => s.stats.bossesDefeated >= 3 },
+            { id: 'solve_50', title: '초등 2학년 수학 박사', desc: '수학 문제 총 50개 맞히기', reward: 1000, check: s => s.stats.totalSolved >= 50 }
         ];
 
         /* =========================================================================
-           2. Web Audio API 효과음 시스템 (외부 파일 없이 100% 합성)
+           2. Web Audio API 효과음 합성기
         ========================================================================= */
         const SoundFX = {
             ctx: null,
             enabled: true,
             init() {
                 if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
                 }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
             },
-            playTone(freq, type, duration, vol = 0.15, delay = 0) {
+            tone(freq, type, dur, vol = 0.14, delay = 0) {
                 if (!this.enabled) return;
                 this.init();
                 if (!this.ctx) return;
                 try {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(this.ctx.currentTime + delay);
-                    osc.stop(this.ctx.currentTime + delay + duration);
+                    const o = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    o.type = type;
+                    o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+                    o.connect(g); g.connect(this.ctx.destination);
+                    o.start(this.ctx.currentTime + delay);
+                    o.stop(this.ctx.currentTime + delay + dur);
                 } catch (e) {}
             },
-            tap() { this.playTone(520, 'sine', 0.07, 0.12); },
-            coin() {
-                this.playTone(987.77, 'sine', 0.08, 0.12, 0);
-                this.playTone(1318.51, 'sine', 0.14, 0.12, 0.06);
-            },
-            correct() {
-                this.playTone(523.25, 'triangle', 0.12, 0.18, 0);
-                this.playTone(659.25, 'triangle', 0.12, 0.18, 0.09);
-                this.playTone(783.99, 'triangle', 0.22, 0.2, 0.18);
-            },
-            wrong() {
-                this.playTone(280, 'sawtooth', 0.14, 0.12, 0);
-                this.playTone(210, 'sawtooth', 0.22, 0.12, 0.12);
-            },
-            levelUp() {
-                [523, 659, 784, 1046].forEach((f, i) => this.playTone(f, 'triangle', 0.14, 0.16, i * 0.07));
-            },
-            victory() {
-                [523, 659, 784, 1046, 784, 1046].forEach((f, i) => this.playTone(f, 'triangle', 0.18, 0.2, i * 0.11));
-            }
+            tap() { this.tone(520, 'sine', 0.06, 0.1); },
+            coin() { this.tone(987, 'sine', 0.07, 0.11, 0); this.tone(1318, 'sine', 0.13, 0.11, 0.05); },
+            build() { this.tone(330, 'triangle', 0.08, 0.15, 0); this.tone(440, 'triangle', 0.08, 0.15, 0.07); this.tone(660, 'triangle', 0.14, 0.15, 0.14); },
+            correct() { this.tone(523, 'triangle', 0.1, 0.16, 0); this.tone(659, 'triangle', 0.1, 0.16, 0.08); this.tone(784, 'triangle', 0.2, 0.18, 0.16); },
+            wrong() { this.tone(260, 'sawtooth', 0.13, 0.12, 0); this.tone(190, 'sawtooth', 0.2, 0.12, 0.12); },
+            hit() { this.tone(150, 'square', 0.12, 0.2, 0); this.tone(95, 'sawtooth', 0.18, 0.2, 0.06); },
+            fever() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.15, 0.16, i * 0.07)); },
+            victory() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.18, 0.18, i * 0.1)); }
         };
 
         /* =========================================================================
-           3. 게임 상태 관리 및 초기 맵 생성
+           3. 게임 상태 관리
         ========================================================================= */
         let state = null;
-        let activeTileIndex = null;
+        let activeTileIdx = null;
+        let mathMode = 'conquest'; // 'conquest' | 'defense' | 'chest'
+        let mathStep = 0;
+        let mathTotal = 1;
         let currentProblem = null;
-        let problemStep = 0;
-        let problemTotal = 1;
         let isAnswering = false;
 
-        function createInitialTiles() {
+        // 실시간 휘발성 상태 (타이머용)
+        let feverRemaining = 0;
+        let invasion = null; // { tileIdx, remaining, isMiniBoss }
+        let invasionCooldown = 35;
+        let chest = null; // { tileIdx, remaining }
+        let chestCooldown = 28;
+        let autoShieldReady = false;
+        let autoShieldCounter = 0;
+
+        // 보스전 런타임 상태
+        let bossState = null; // { hp, maxHp, hearts, combo, earnedGold, problem }
+
+        function getStageInfo(stageNum = state.stage) {
+            if (stageNum <= 5) return STAGES[stageNum - 1];
+            const base = STAGES[4];
+            const loop = stageNum - 4;
+            return {
+                ...base,
+                id: stageNum,
+                name: `별빛 우주 왕국 ★${loop}`,
+                castleClick: base.castleClick * loop,
+                boss: {
+                    ...base.boss,
+                    hp: base.boss.hp + (loop - 1),
+                    reward: base.boss.reward * loop,
+                    hitBonus: base.boss.hitBonus * loop
+                }
+            };
+        }
+
+        function createTilesForStage() {
             const tiles = [];
-            const bossIndices = [0, 4, 20, 24]; // 4개 모서리 마왕의 성
-            const treasureIndices = [2, 10, 14, 22]; // 4개 황금 광산
-            const monsterIndices = [1, 3, 5, 9, 15, 19, 21, 23]; // 8개 슬라임 숲
-
+            const treasureIdx = [2, 10, 14, 22];
+            const strongIdx = [0, 4, 20, 24];
             for (let i = 0; i < 25; i++) {
-                let type = 'grass';
-                if (i === 12) type = 'castle';
-                else if (bossIndices.includes(i)) type = 'boss';
-                else if (treasureIndices.includes(i)) type = 'treasure';
-                else if (monsterIndices.includes(i)) type = 'monster';
-
+                let kind = 'normal';
+                if (i === 12) kind = 'castle';
+                else if (strongIdx.includes(i)) kind = 'strong';
+                else if (treasureIdx.includes(i)) kind = 'treasure';
                 tiles.push({
                     index: i,
-                    type: type,
-                    conquered: i === 12, // 중앙 성만 정복된 상태로 시작
-                    building: null // { id: 'farm', level: 1 }
+                    kind,
+                    enemyVariant: i % 2,
+                    conquered: i === 12,
+                    building: null
                 });
             }
             return tiles;
@@ -576,20 +763,20 @@
 
         function createDefaultState() {
             return {
-                gold: 50,
-                prestige: 1, // 1회차 시작 (회차마다 골드 보너스 +50%)
+                stage: 1,
+                maxStageReached: 1,
+                gold: 60,
                 unit: 'all',
                 combo: 0,
+                peaceMode: false,
                 sound: true,
-                victoryShown: false,
-                tiles: createInitialTiles(),
+                bossDefeatedInStage: false,
+                bossIntroShown: false,
+                items: { shield: 1, hint: 1, ticket: 1 },
+                crowns: [],
                 claimedAchievements: [],
-                stats: {
-                    totalSolved: 0,
-                    multSolved: 0,
-                    maxCombo: 0,
-                    maxGold: 50
-                }
+                tiles: createTilesForStage(),
+                stats: { totalSolved: 0, maxCombo: 0, bossesDefeated: 0 }
             };
         }
 
@@ -597,760 +784,1182 @@
             try {
                 const raw = localStorage.getItem(SAVE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.tiles) && parsed.tiles.length === 25) {
-                        state = Object.assign(createDefaultState(), parsed);
-                        state.stats = Object.assign(createDefaultState().stats, parsed.stats || {});
+                    const p = JSON.parse(raw);
+                    if (p && Array.isArray(p.tiles) && p.tiles.length === 25) {
+                        state = Object.assign(createDefaultState(), p);
+                        state.items = Object.assign(createDefaultState().items, p.items || {});
+                        state.stats = Object.assign(createDefaultState().stats, p.stats || {});
                         SoundFX.enabled = state.sound;
                         return;
                     }
                 }
-            } catch (e) {
-                console.warn('저장 데이터 불러오기 실패:', e);
-            }
+            } catch (e) {}
             state = createDefaultState();
         }
 
         function saveGame() {
-            try {
-                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-            } catch (e) {}
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
         }
 
         /* =========================================================================
-           4. 초등학교 2학년 수학 문제 생성기
+           4. 초등학교 2학년 수학 문제 생성기 (스테이지별 미션 변주)
         ========================================================================= */
-        function randInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
-        }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-        function generateDistractors(answer, type = 'number') {
-            const set = new Set([answer]);
-            let safety = 0;
-            while (set.size < 4 && safety < 100) {
-                safety++;
-                let cand;
-                if (type === 'mult') {
-                    // 구구단: 근처 단이나 ±1~5 오답
-                    const offsets = [-9, -8, -7, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 7, 8, 9];
-                    cand = answer + offsets[randInt(0, offsets.length - 1)];
-                } else if (type === 'place') {
-                    // 세 자리 수: 자릿수 바꿈 또는 ±10, ±100
-                    const offsets = [-100, -10, -1, 1, 10, 100, -20, 20];
-                    cand = answer + offsets[randInt(0, offsets.length - 1)];
-                } else {
-                    // 일반 덧셈/뺄셈/길이/시간: ±10(받아올림 실수) 또는 ±1~3
-                    const offsets = [-10, -2, -1, 1, 2, 10, -3, 3, -5, 5];
-                    cand = answer + offsets[randInt(0, offsets.length - 1)];
-                }
-                if (cand > 0 && cand !== answer) {
-                    set.add(cand);
-                }
+        function makeChoices(ans, type = 'num') {
+            const set = new Set([ans]);
+            let guard = 0;
+            while (set.size < 4 && guard < 80) {
+                guard++;
+                const offsets = type === 'mult'
+                    ? [-9, -8, -7, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 7, 8, 9]
+                    : type === 'place'
+                        ? [-100, -10, -1, 1, 10, 100, -20, 20]
+                        : [-10, -3, -2, -1, 1, 2, 3, 10, -5, 5];
+                const c = ans + offsets[randInt(0, offsets.length - 1)];
+                if (c > 0 && c !== ans) set.add(c);
             }
-            // 만약 4개가 안 채워졌으면 순차 추가
-            let fallback = answer + 1;
-            while (set.size < 4) {
-                set.add(fallback++);
-            }
+            let fb = ans + 1;
+            while (set.size < 4) set.add(fb++);
             return Array.from(set).sort(() => Math.random() - 0.5);
         }
 
-        function generateMathProblem(selectedUnit) {
-            let unit = selectedUnit;
+        function generateMathProblem() {
+            let unit = state.unit;
             if (unit === 'all') {
                 const pool = ['addsub', 'mult', 'place_time'];
                 unit = pool[randInt(0, pool.length - 1)];
             }
+            // 스테이지가 올라갈수록 문장제/빈칸(□) 비중 증가
+            const advChance = Math.min(0.25 + (state.stage - 1) * 0.15, 0.7);
 
-            // 1. 두 자리 덧셈·뺄셈
             if (unit === 'addsub') {
-                const subType = randInt(1, 3);
-                if (subType === 1) {
-                    // 받아올림 있는 두 자리 덧셈
+                if (Math.random() < advChance) {
+                    // □ 채우기
+                    const a = randInt(14, 48);
+                    const ans = randInt(12, 46);
+                    const sum = a + ans;
+                    return {
+                        tag: '빈칸(□) 채우기',
+                        question: `${a} + □ = ${sum}\n□ 안에 알맞은 수는?`,
+                        answer: ans,
+                        hint: `${sum}에서 ${a}을(를) 빼면 □를 구할 수 있어요!`,
+                        choices: makeChoices(ans, 'num')
+                    };
+                }
+                if (Math.random() < 0.5) {
+                    // 받아올림 두 자리 덧셈
                     const a1 = randInt(1, 7), a0 = randInt(4, 9);
                     const b1 = randInt(1, 8 - a1), b0 = randInt(10 - a0, 9);
-                    const a = a1 * 10 + a0;
-                    const b = b1 * 10 + b0;
-                    const ans = a + b;
+                    const a = a1 * 10 + a0, b = b1 * 10 + b0, ans = a + b;
                     return {
-                        unit: 'addsub',
                         tag: '두 자리 덧셈',
                         question: `${a} + ${b} = ?`,
                         answer: ans,
-                        choices: generateDistractors(ans, 'number')
+                        hint: `일의 자리 ${a0}+${b0}=${a0+b0}에서 10을 받아올림해 보세요!`,
+                        choices: makeChoices(ans, 'num')
                     };
-                } else if (subType === 2) {
-                    // 받아내림 있는 두 자리 뺄셈
+                } else {
+                    // 받아내림 두 자리 뺄셈
                     const a1 = randInt(3, 9), a0 = randInt(0, 7);
                     const b1 = randInt(1, a1 - 1), b0 = randInt(a0 + 1, 9);
-                    const a = a1 * 10 + a0;
-                    const b = b1 * 10 + b0;
-                    const ans = a - b;
+                    const a = a1 * 10 + a0, b = b1 * 10 + b0, ans = a - b;
                     return {
-                        unit: 'addsub',
                         tag: '두 자리 뺄셈',
                         question: `${a} - ${b} = ?`,
                         answer: ans,
-                        choices: generateDistractors(ans, 'number')
-                    };
-                } else {
-                    // □ 채우기 문제
-                    const a = randInt(15, 48);
-                    const ans = randInt(12, 45);
-                    const sum = a + ans;
-                    return {
-                        unit: 'addsub',
-                        tag: '빈칸 채우기',
-                        question: `${a} + □ = ${sum}\n□ 안에 알맞은 수는?`,
-                        answer: ans,
-                        choices: generateDistractors(ans, 'number')
+                        hint: `십의 자리에서 10을 빌려와 ${a0+10}-${b0}부터 계산해요!`,
+                        choices: makeChoices(ans, 'num')
                     };
                 }
             }
 
-            // 2. 구구단 마스터 (2단~9단)
             if (unit === 'mult') {
-                const a = randInt(2, 9);
-                const b = randInt(2, 9);
-                const ans = a * b;
-                const isWord = Math.random() < 0.35;
-                if (isWord) {
-                    const templates = [
+                const a = randInt(2, 9), b = randInt(2, 9), ans = a * b;
+                if (Math.random() < advChance) {
+                    const stories = [
                         `사탕이 ${a}개씩 ${b}봉지 있으면\n모두 몇 개일까요?`,
-                        `초콜릿이 한 상자에 ${a}개씩 들어있어요.\n${b}상자에는 모두 몇 개?`,
+                        `초콜릿이 한 상자에 ${a}개씩!\n${b}상자에는 모두 몇 개?`,
                         `토끼 ${b}마리가 당근을 ${a}개씩 먹었어요.\n모두 몇 개 먹었을까요?`,
-                        `연필이 ${a}자루씩 ${b}묶음 있어요.\n연필은 모두 몇 자루일까요?`
+                        `연필이 ${a}자루씩 ${b}묶음 있어요.\n모두 몇 자루일까요?`
                     ];
                     return {
-                        unit: 'mult',
                         tag: '구구단 문장제',
-                        question: templates[randInt(0, templates.length - 1)],
+                        question: stories[randInt(0, stories.length - 1)],
                         answer: ans,
-                        choices: generateDistractors(ans, 'mult')
+                        hint: `${a} × ${b} 구구단을 외워보세요!`,
+                        choices: makeChoices(ans, 'mult')
                     };
                 }
                 return {
-                    unit: 'mult',
                     tag: '구구단',
                     question: `${a} × ${b} = ?`,
                     answer: ans,
-                    choices: generateDistractors(ans, 'mult')
+                    hint: `${a}을(를) ${b}번 더한 수예요!`,
+                    choices: makeChoices(ans, 'mult')
                 };
             }
 
-            // 3. 세 자리 수 · 길이 · 시간
-            const subType = randInt(1, 3);
-            if (subType === 1) {
-                // 세 자리 수 자릿값
-                const h = randInt(1, 9);
-                const t = randInt(0, 9);
-                const o = randInt(0, 9);
+            // 세 자리 수 · 길이 · 시간
+            const r = randInt(1, 3);
+            if (r === 1) {
+                const h = randInt(1, 9), t = randInt(0, 9), o = randInt(0, 9);
                 const ans = h * 100 + t * 10 + o;
                 return {
-                    unit: 'place_time',
                     tag: '세 자리 수',
                     question: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는?`,
                     answer: ans,
-                    choices: generateDistractors(ans, 'place')
+                    hint: `백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${o}를 차례로 써요!`,
+                    choices: makeChoices(ans, 'place')
                 };
-            } else if (subType === 2) {
-                // 길이 (m -> cm)
-                const m = randInt(1, 4);
-                const cm = randInt(5, 95);
-                const ans = m * 100 + cm;
+            } else if (r === 2) {
+                const m = randInt(1, 4), cm = randInt(5, 95), ans = m * 100 + cm;
                 return {
-                    unit: 'place_time',
                     tag: '길이 재기',
                     question: `${m}m ${cm}cm는 모두 몇 cm일까요?`,
                     answer: ans,
-                    choices: generateDistractors(ans, 'place')
+                    hint: `1m는 100cm예요! ${m}m는 ${m * 100}cm랍니다.`,
+                    choices: makeChoices(ans, 'place')
                 };
             } else {
-                // 시간 (시간 -> 분)
-                const hr = randInt(1, 2);
-                const min = randInt(1, 11) * 5;
-                const ans = hr * 60 + min;
+                const hr = randInt(1, 2), min = randInt(1, 11) * 5, ans = hr * 60 + min;
                 return {
-                    unit: 'place_time',
                     tag: '시각과 시간',
                     question: `${hr}시간 ${min}분은 모두 몇 분일까요?`,
                     answer: ans,
-                    choices: generateDistractors(ans, 'number')
+                    hint: `1시간은 60분이에요! ${hr * 60} + ${min}을 계산해요.`,
+                    choices: makeChoices(ans, 'num')
                 };
             }
         }
 
         /* =========================================================================
-           5. 유틸리티 계산 함수
+           5. 계산 유틸리티 (수익, 건물 효과, 인접 타일)
         ========================================================================= */
-        function getPrestigeMultiplier() {
-            return 1 + (state.prestige - 1) * 0.5;
+        function getConqueredCount(s = state) { return s.tiles.filter(t => t.conquered).length; }
+        function getBuildingCount(s = state) { return s.tiles.filter(t => t.building !== null).length; }
+        function countBuildingType(id) { return state.tiles.filter(t => t.building && t.building.id === id).length; }
+
+        function getBuildingIncome(b) {
+            const def = BUILDINGS[b.id];
+            const lvMult = [0, 1, 2.2, 4][b.level] || 1;
+            const stageMult = 1 + (state.stage - 1) * 0.35;
+            const feverMult = feverRemaining > 0 ? 2 : 1;
+            return Math.round(def.income * lvMult * stageMult * feverMult);
         }
 
-        function getConqueredCount(s = state) {
-            return s.tiles.filter(t => t.conquered).length;
-        }
-
-        function getBuildingCount(s = state) {
-            return s.tiles.filter(t => t.building !== null).length;
-        }
-
-        function getPlayerTitle(count) {
-            if (count >= 25) return '위대한 수학 국왕';
-            if (count >= 20) return '수학 공작';
-            if (count >= 15) return '수학 백작';
-            if (count >= 10) return '수학 남작';
-            if (count >= 5) return '마을 이장';
-            return '초보 촌장';
-        }
-
-        function getBuildingIncome(building) {
-            const def = BUILDINGS[building.id];
-            // 레벨당 수익 증가 (Lv1: 1배, Lv2: 2배, Lv3: 3.5배, Lv4: 5.5배, Lv5: 8배)
-            const mults = [0, 1, 2, 3.5, 5.5, 8];
-            return Math.round(def.baseIncome * mults[building.level] * getPrestigeMultiplier());
-        }
-
-        function getUpgradeCost(building) {
-            const def = BUILDINGS[building.id];
-            return Math.round(def.baseCost * Math.pow(1.8, building.level));
+        function getUpgradeCost(b) {
+            const def = BUILDINGS[b.id];
+            return Math.round(def.cost * (b.level === 1 ? 1.8 : 3.2));
         }
 
         function getTotalPassiveIncome() {
-            let total = 0;
-            state.tiles.forEach(t => {
-                if (t.building) total += getBuildingIncome(t.building);
-            });
-            return total;
+            return state.tiles.reduce((sum, t) => sum + (t.building ? getBuildingIncome(t.building) : 0), 0);
         }
 
-        function isTileAdjacentToConquered(index) {
-            const r = Math.floor(index / 5);
-            const c = index % 5;
-            const neighbors = [];
-            if (r > 0) neighbors.push(index - 5);
-            if (r < 4) neighbors.push(index + 5);
-            if (c > 0) neighbors.push(index - 1);
-            if (c < 4) neighbors.push(index + 1);
-            return neighbors.some(n => state.tiles[n].conquered);
+        function getAnswerBonusGold() {
+            const labs = countBuildingType('lab');
+            const dragons = countBuildingType('dragontower');
+            return labs * 25 + dragons * 120;
+        }
+
+        function getDefenseExtraSeconds() {
+            return countBuildingType('tower') * 5 + countBuildingType('icefort') * 10;
+        }
+
+        function isAdjacentConquered(idx) {
+            const r = Math.floor(idx / 5), c = idx % 5;
+            const n = [];
+            if (r > 0) n.push(idx - 5);
+            if (r < 4) n.push(idx + 5);
+            if (c > 0) n.push(idx - 1);
+            if (c < 4) n.push(idx + 1);
+            return n.some(i => state.tiles[i].conquered);
+        }
+
+        function isAnyModalOpen() {
+            const ids = ['modal-math', 'modal-boss-intro', 'modal-boss-battle', 'modal-boss-victory', 'modal-build', 'modal-upgrade', 'modal-shop', 'modal-roulette', 'modal-codex', 'modal-settings'];
+            return ids.some(id => !document.getElementById(id).classList.contains('hidden'));
         }
 
         function addGold(amount) {
             state.gold += amount;
-            if (state.gold > state.stats.maxGold) {
-                state.stats.maxGold = state.gold;
-            }
             updateHeaderUI();
-            checkAchievementDot();
+            checkCodexDot();
             saveGame();
         }
 
         /* =========================================================================
-           6. 화면 렌더링 (UI & 맵)
+           6. 화면 렌더링 & 테마 적용
         ========================================================================= */
+        function applyStageTheme() {
+            const st = getStageInfo();
+            document.getElementById('page-body').className = `min-h-screen flex justify-center items-center sm:p-2 bg-gradient-to-br ${st.bodyBg}`;
+            document.getElementById('game-header').className = `bg-gradient-to-b ${st.headerBg} text-white px-3.5 pt-2.5 pb-3 rounded-b-3xl shadow-lg z-20 transition-colors duration-500`;
+            document.getElementById('map-frame').className = `w-full aspect-square max-w-[400px] bg-gradient-to-br ${st.frameBg} p-2 rounded-[26px] shadow-inner border-4 border-white/90 relative transition-colors duration-500`;
+        }
+
         function renderAll() {
+            applyStageTheme();
             updateHeaderUI();
+            renderUnitBar();
+            renderBanners();
             renderMap();
-            checkAchievementDot();
+            checkCodexDot();
         }
 
         function updateHeaderUI() {
-            const conquered = getConqueredCount();
-            document.getElementById('player-title').textContent = getPlayerTitle(conquered);
-            document.getElementById('conquered-count').textContent = conquered;
+            const st = getStageInfo();
+            document.getElementById('stage-icon-box').textContent = st.icon;
+            document.getElementById('stage-name').textContent = `Stage ${st.id}. ${st.name}`;
+            document.getElementById('player-title').textContent = st.title;
+            document.getElementById('conquered-count').textContent = getConqueredCount();
             document.getElementById('gold-display').textContent = `${state.gold.toLocaleString()}G`;
             document.getElementById('income-display').textContent = `+${getTotalPassiveIncome().toLocaleString()}G`;
-            document.getElementById('footer-combo').textContent = `🔥 ${state.combo}연속 정답`;
+            document.getElementById('inv-shield').textContent = state.items.shield;
+            document.getElementById('inv-hint').textContent = state.items.hint;
+            document.getElementById('combo-pill').textContent = `🔥 ${state.combo}콤보`;
 
-            const pBadge = document.getElementById('prestige-badge');
-            if (state.prestige > 1) {
-                pBadge.textContent = `${state.prestige}회차`;
-                pBadge.classList.remove('hidden');
+            const pBtn = document.getElementById('btn-peace');
+            if (state.peaceMode) {
+                pBtn.textContent = '🛡️ 평화모드';
+                pBtn.className = 'btn-3d px-2 h-8 bg-emerald-500/90 text-white rounded-xl border-b-2 border-emerald-800/60 text-[11px] font-bold flex items-center gap-1';
             } else {
-                pBadge.classList.add('hidden');
+                pBtn.textContent = '⚔️ 침략ON';
+                pBtn.className = 'btn-3d px-2 h-8 bg-rose-500/90 text-white rounded-xl border-b-2 border-rose-800/60 text-[11px] font-bold flex items-center gap-1';
+            }
+            document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+
+            const tBadge = document.getElementById('ticket-badge');
+            if (state.items.ticket > 0) {
+                tBadge.textContent = state.items.ticket;
+                tBadge.classList.remove('hidden');
+            } else {
+                tBadge.classList.add('hidden');
             }
 
-            const unitObj = MATH_UNITS.find(u => u.id === state.unit) || MATH_UNITS[0];
-            document.getElementById('current-unit-label').textContent = unitObj.label;
-            document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+            const app = document.getElementById('app-container');
+            if (feverRemaining > 0) app.classList.add('fever-active');
+            else app.classList.remove('fever-active');
+        }
+
+        function renderUnitBar() {
+            document.querySelectorAll('.unit-btn').forEach(btn => {
+                const active = btn.dataset.unit === state.unit;
+                btn.className = active
+                    ? 'unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs bg-indigo-500 text-white shadow'
+                    : 'unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs text-slate-600 hover:bg-slate-100';
+            });
+        }
+
+        function renderBanners() {
+            const allConquered = getConqueredCount() >= 25;
+            document.getElementById('boss-ready-banner').classList.toggle('hidden', !allConquered);
+            document.getElementById('fever-banner').classList.toggle('hidden', feverRemaining <= 0);
+            if (feverRemaining > 0) document.getElementById('fever-timer-text').textContent = `${feverRemaining}초`;
+
+            document.getElementById('invasion-banner').classList.toggle('hidden', !invasion);
+            if (invasion) {
+                document.getElementById('invasion-banner-text').textContent = invasion.isMiniBoss
+                    ? '😈 중간 보스 침략! 빨간 땅에서 2문제를 막아주세요!'
+                    : '🚨 삐뚤이 왕국 침략! 빨간 땅을 눌러 막아주세요!';
+                document.getElementById('invasion-timer-text').textContent = `${invasion.remaining}초`;
+            }
+
+            const showNormal = !allConquered && !invasion && feverRemaining <= 0;
+            document.getElementById('normal-tip-banner').classList.toggle('hidden', !showNormal);
         }
 
         function renderMap() {
             const grid = document.getElementById('map-grid');
             grid.innerHTML = '';
+            const st = getStageInfo();
 
             state.tiles.forEach((tile, idx) => {
                 const btn = document.createElement('button');
                 btn.id = `tile-${idx}`;
-                btn.className = 'relative w-full h-full rounded-2xl border-2 flex flex-col items-center justify-center transition-transform active:scale-95 overflow-visible shadow-sm';
+                btn.className = 'relative w-full h-full rounded-2xl border-2 flex flex-col items-center justify-center transition-transform active:scale-95 shadow-sm';
+
+                // 침략당한 타일 최우선 표시
+                if (invasion && invasion.tileIdx === idx) {
+                    btn.classList.add('bg-rose-200', 'border-rose-500', 'tile-invaded', 'border-b-4');
+                    btn.innerHTML = `
+                        <span class="text-2xl sm:text-3xl">${invasion.isMiniBoss ? '😈' : '⚔️'}</span>
+                        <span class="font-jua text-[10px] bg-rose-600 text-white px-1.5 rounded-full leading-tight">${invasion.remaining}초</span>
+                    `;
+                    btn.onclick = () => startDefense(idx);
+                    grid.appendChild(btn);
+                    return;
+                }
+
+                // 깜짝 보물상자 표시
+                if (chest && chest.tileIdx === idx) {
+                    btn.classList.add('bg-amber-200', 'border-amber-500', 'tile-attackable', 'border-b-4');
+                    btn.innerHTML = `
+                        <span class="text-2xl sm:text-3xl animate-bounce">🎁</span>
+                        <span class="font-jua text-[9px] bg-amber-600 text-white px-1.5 rounded-full">${chest.remaining}초</span>
+                    `;
+                    btn.onclick = () => startChestProblem(idx);
+                    grid.appendChild(btn);
+                    return;
+                }
 
                 if (tile.conquered) {
-                    if (tile.type === 'castle') {
-                        // 내 성 (클리커 보너스)
+                    if (tile.kind === 'castle') {
                         btn.classList.add('bg-gradient-to-b', 'from-amber-200', 'to-amber-300', 'border-amber-500', 'border-b-4');
                         btn.innerHTML = `
-                            <span class="text-2xl sm:text-3xl drop-shadow">🏰</span>
-                            <span class="font-jua text-[10px] sm:text-xs text-amber-900 leading-none mt-0.5">내 성</span>
+                            <span class="text-2xl sm:text-3xl drop-shadow">${st.castleIcon}</span>
+                            <span class="font-jua text-[9px] sm:text-[10px] text-amber-950 leading-none mt-0.5">${st.castleName}</span>
+                            ${autoShieldReady ? '<span class="absolute -top-1 -right-1 text-xs" title="자동 방어막 준비됨">🛡️</span>' : ''}
                         `;
                         btn.onclick = () => clickCastle(idx);
                     } else if (tile.building) {
-                        // 건물이 지어진 땅
                         const bDef = BUILDINGS[tile.building.id];
                         btn.classList.add('bg-gradient-to-b', 'from-emerald-100', 'to-emerald-200', 'border-emerald-400', 'border-b-4');
                         btn.innerHTML = `
                             <span class="text-2xl sm:text-3xl drop-shadow">${bDef.icon}</span>
-                            <span class="font-jua text-[10px] bg-emerald-600 text-white px-1.5 rounded-full leading-tight mt-0.5">Lv.${tile.building.level}</span>
+                            <span class="font-jua text-[9px] sm:text-[10px] bg-emerald-600 text-white px-1.5 rounded-full leading-tight">Lv.${tile.building.level}</span>
                         `;
                         btn.onclick = () => openUpgradeModal(idx);
                     } else {
-                        // 정복된 빈 땅 (건설 가능)
-                        btn.classList.add('bg-gradient-to-b', 'from-green-100', 'to-green-200', 'border-green-400', 'border-dashed');
+                        btn.classList.add('bg-white/80', 'border-emerald-400', 'border-dashed');
                         btn.innerHTML = `
-                            <span class="text-xl sm:text-2xl opacity-80">🌱</span>
-                            <span class="text-[9px] sm:text-[10px] font-bold text-green-700 leading-none mt-0.5">건설+</span>
+                            <span class="text-lg sm:text-xl opacity-80">🌱</span>
+                            <span class="text-[9px] font-bold text-emerald-700 leading-none">건설+</span>
                         `;
                         btn.onclick = () => openBuildModal(idx);
                     }
-                } else if (isTileAdjacentToConquered(idx)) {
-                    // 공격 가능한 인접 타일
-                    const tDef = TILE_TYPES[tile.type];
-                    btn.classList.add(...tDef.bg.split(' '), 'tile-attackable', 'border-b-4');
-                    const dots = '⚔️'.repeat(1);
+                } else if (isAdjacentConquered(idx)) {
+                    const enemy = st.enemies[tile.enemyVariant];
+                    const icon = tile.kind === 'treasure' ? '💎' : tile.kind === 'strong' ? '👹' : enemy.icon;
+                    const probs = tile.kind === 'strong' ? 2 : 1;
+                    const bg = tile.kind === 'treasure' ? 'bg-yellow-200 border-yellow-500' : tile.kind === 'strong' ? 'bg-purple-200 border-purple-500' : 'bg-white/90 border-amber-400';
+                    btn.classList.add(...bg.split(' '), 'tile-attackable', 'border-b-4');
                     btn.innerHTML = `
-                        <span class="text-2xl sm:text-3xl drop-shadow">${tDef.icon}</span>
-                        <span class="font-jua text-[9px] sm:text-[10px] bg-white/90 text-slate-800 px-1.5 rounded-full shadow-sm mt-0.5">${tDef.problems}문제</span>
+                        <span class="text-2xl sm:text-3xl drop-shadow">${icon}</span>
+                        <span class="font-jua text-[9px] bg-slate-800/80 text-white px-1.5 rounded-full">${probs}문제</span>
                     `;
                     btn.onclick = () => startConquest(idx);
                 } else {
-                    // 아직 갈 수 없는 안개 타일
-                    btn.classList.add('tile-fog', 'border-slate-300', 'opacity-80', 'cursor-not-allowed');
-                    btn.innerHTML = `
-                        <span class="text-lg sm:text-xl opacity-60">☁️</span>
-                        <span class="text-[9px] font-bold text-slate-500">🔒</span>
-                    `;
-                    btn.onclick = () => {
-                        SoundFX.tap();
-                        showToast('먼저 옆에 있는 반짝이는 땅을 정복해 주세요!');
-                    };
+                    btn.classList.add('tile-fog', 'border-white/50', 'opacity-80');
+                    btn.innerHTML = `<span class="text-base opacity-60">☁️</span><span class="text-[9px] font-bold text-slate-600">🔒</span>`;
+                    btn.onclick = () => { SoundFX.tap(); showToast('옆에 있는 반짝이는 땅부터 정복해 주세요!'); };
                 }
 
                 grid.appendChild(btn);
             });
         }
 
-        function spawnFloatingGold(tileIndex, text) {
-            const tileEl = document.getElementById(`tile-${tileIndex}`);
-            if (!tileEl) return;
-            const span = document.createElement('span');
-            span.className = 'float-gold font-jua text-xs sm:text-sm text-amber-300 whitespace-nowrap';
-            span.textContent = text;
-            tileEl.appendChild(span);
-            setTimeout(() => span.remove(), 900);
+        function spawnFloat(idx, text, colorClass = 'text-amber-300') {
+            const el = document.getElementById(`tile-${idx}`);
+            if (!el) return;
+            const s = document.createElement('span');
+            s.className = `float-text font-jua text-xs sm:text-sm whitespace-nowrap ${colorClass}`;
+            s.textContent = text;
+            el.appendChild(s);
+            setTimeout(() => s.remove(), 950);
         }
 
         function showToast(msg) {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            el.className = 'bg-slate-800/90 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-lg animate-modal text-center';
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transition = 'opacity 0.3s';
-                setTimeout(() => el.remove(), 300);
-            }, 2200);
+            const c = document.getElementById('toast-container');
+            const d = document.createElement('div');
+            d.className = 'bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-2xl shadow-lg animate-modal text-center';
+            d.textContent = msg;
+            c.appendChild(d);
+            setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity 0.3s'; setTimeout(() => d.remove(), 300); }, 2200);
         }
 
         /* =========================================================================
-           7. 내 성 클릭 & 2초 자동 수익 루프 (타이쿤)
+           7. 메인 타이머 루프 (2초 수익, 1초 피버/침략/보물상자)
         ========================================================================= */
         function clickCastle(idx) {
-            const bonus = Math.round(5 * getPrestigeMultiplier());
+            const st = getStageInfo();
+            const bonus = Math.round(st.castleClick * (feverRemaining > 0 ? 2 : 1));
             SoundFX.coin();
             addGold(bonus);
             const el = document.getElementById(`tile-${idx}`);
-            if (el) {
-                el.classList.remove('animate-pop');
-                void el.offsetWidth;
-                el.classList.add('animate-pop');
-            }
-            spawnFloatingGold(idx, `+${bonus}G ✨`);
+            if (el) { el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop'); }
+            spawnFloat(idx, `+${bonus}G ✨`);
         }
 
-        // 2초마다 모든 건물에서 자동 수익 발생
+        // 2초마다 자동 골드 생산
         setInterval(() => {
             if (!state) return;
             let earned = 0;
-            state.tiles.forEach((tile, idx) => {
-                if (tile.conquered && tile.building) {
-                    const inc = getBuildingIncome(tile.building);
+            state.tiles.forEach((t, idx) => {
+                if (t.conquered && t.building) {
+                    const inc = getBuildingIncome(t.building);
                     earned += inc;
                     const el = document.getElementById(`tile-${idx}`);
-                    if (el) {
-                        el.classList.remove('animate-pop');
-                        void el.offsetWidth;
-                        el.classList.add('animate-pop');
-                    }
-                    spawnFloatingGold(idx, `+${inc}G`);
+                    if (el) { el.classList.remove('animate-pop'); void el.offsetWidth; el.classList.add('animate-pop'); }
+                    spawnFloat(idx, `+${inc}G`);
                 }
             });
-            if (earned > 0) {
-                addGold(earned);
-            }
+            if (earned > 0) addGold(earned);
         }, 2000);
 
+        // 1초마다 피버, 침략, 보물상자, 자동 방어막 관리
+        setInterval(() => {
+            if (!state) return;
+
+            // 피버 타임 감소
+            if (feverRemaining > 0) {
+                feverRemaining--;
+                if (feverRemaining === 0) {
+                    showToast('🔥 피버 타임이 종료되었어요!');
+                    updateHeaderUI();
+                }
+                renderBanners();
+            }
+
+            // 모달이 열려 있으면 침략/보물상자 타이머 안전 일시정지
+            if (isAnyModalOpen()) return;
+
+            // 마법 방어탑 자동 방어막 충전
+            if (countBuildingType('tower') > 0 && !autoShieldReady) {
+                autoShieldCounter++;
+                if (autoShieldCounter >= 25) {
+                    autoShieldReady = true;
+                    autoShieldCounter = 0;
+                    renderMap();
+                    showToast('🗼 마법 방어탑의 자동 방어막이 충전되었어요!');
+                }
+            }
+
+            // 침략 처리
+            if (invasion) {
+                invasion.remaining--;
+                if (invasion.remaining <= 0) {
+                    const lostIdx = invasion.tileIdx;
+                    state.tiles[lostIdx].conquered = false;
+                    state.tiles[lostIdx].building = null;
+                    invasion = null;
+                    SoundFX.wrong();
+                    saveGame();
+                    renderAll();
+                    showToast('😢 시간이 초과되어 땅을 빼앗겼어요! 다시 되찾아와요!');
+                } else {
+                    renderBanners();
+                    const el = document.getElementById(`tile-${invasion.tileIdx}`);
+                    if (el) {
+                        const badge = el.querySelector('span:last-child');
+                        if (badge) badge.textContent = `${invasion.remaining}초`;
+                    }
+                }
+            } else if (!state.peaceMode && getConqueredCount() >= 3 && getConqueredCount() < 25) {
+                invasionCooldown--;
+                if (invasionCooldown <= 0) {
+                    const candidates = state.tiles.filter(t => t.conquered && t.kind !== 'castle');
+                    if (candidates.length > 0) {
+                        if (autoShieldReady) {
+                            autoShieldReady = false;
+                            invasionCooldown = 35 + countBuildingType('icefort') * 12;
+                            SoundFX.correct();
+                            renderMap();
+                            showToast('🛡️ 자동 방어막이 삐뚤이 왕국의 침략을 막아냈어요!');
+                        } else {
+                            const target = candidates[randInt(0, candidates.length - 1)];
+                            const isMiniBoss = state.stage >= 2 && Math.random() < 0.35;
+                            invasion = {
+                                tileIdx: target.index,
+                                remaining: 25 + getDefenseExtraSeconds(),
+                                isMiniBoss
+                            };
+                            invasionCooldown = 38 + countBuildingType('icefort') * 12;
+                            SoundFX.wrong();
+                            renderBanners();
+                            renderMap();
+                            showToast(isMiniBoss ? '😈 중간 보스가 땅을 침략했어요!' : '🚨 삐뚤이 왕국이 침략했어요!');
+                        }
+                    }
+                }
+            }
+
+            // 깜짝 보물상자 처리
+            if (chest) {
+                chest.remaining--;
+                if (chest.remaining <= 0) {
+                    chest = null;
+                    renderMap();
+                } else {
+                    const el = document.getElementById(`tile-${chest.tileIdx}`);
+                    if (el) {
+                        const badge = el.querySelector('span:last-child');
+                        if (badge) badge.textContent = `${chest.remaining}초`;
+                    }
+                }
+            } else {
+                chestCooldown--;
+                if (chestCooldown <= 0) {
+                    const empties = state.tiles.filter(t => t.conquered && t.kind !== 'castle' && !t.building && (!invasion || invasion.tileIdx !== t.index));
+                    if (empties.length > 0) {
+                        const target = empties[randInt(0, empties.length - 1)];
+                        chest = { tileIdx: target.index, remaining: 15 };
+                        SoundFX.coin();
+                        renderMap();
+                        showToast('🎁 깜짝 보물상자가 나타났어요! 빨리 눌러보세요!');
+                    }
+                    const oasisBonus = countBuildingType('oasis') * 4;
+                    chestCooldown = Math.max(14, 32 - oasisBonus);
+                }
+            }
+        }, 1000);
+
         /* =========================================================================
-           8. 땅따먹기 (수학 문제 풀이) 로직
+           8. 수학 문제 풀이 (땅 정복 / 침략 방어 / 보물상자)
         ========================================================================= */
-        function startConquest(tileIdx) {
+        function startConquest(idx) {
             SoundFX.tap();
-            activeTileIndex = tileIdx;
-            const tile = state.tiles[tileIdx];
-            const tDef = TILE_TYPES[tile.type];
-            problemStep = 0;
-            problemTotal = tDef.problems;
-            isAnswering = false;
+            activeTileIdx = idx;
+            mathMode = 'conquest';
+            const tile = state.tiles[idx];
+            const st = getStageInfo();
+            mathStep = 0;
+            mathTotal = tile.kind === 'strong' ? 2 : 1;
 
-            document.getElementById('math-tile-icon').textContent = tDef.icon;
-            document.getElementById('math-tile-name').textContent = tDef.name;
-            const estReward = Math.round(tDef.reward * getPrestigeMultiplier());
-            document.getElementById('math-reward-text').textContent = `정복 보상: +${estReward}G (+콤보 보너스!)`;
+            const baseReward = tile.kind === 'treasure' ? 180 : tile.kind === 'strong' ? 260 : 80;
+            const est = Math.round(baseReward * (1 + (state.stage - 1) * 0.5));
 
-            loadNextProblem();
+            document.getElementById('math-header').className = 'bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white flex justify-between items-center';
+            document.getElementById('math-icon').textContent = tile.kind === 'treasure' ? '💎' : tile.kind === 'strong' ? '👹' : st.enemies[tile.enemyVariant].icon;
+            document.getElementById('math-title').textContent = tile.kind === 'treasure' ? '보물 광산 정복' : tile.kind === 'strong' ? '강력한 수호자 정복' : `${st.enemies[tile.enemyVariant].name} 구역`;
+            document.getElementById('math-subtitle').textContent = `정복 보상: +${est}G (+보너스!)`;
+            document.getElementById('btn-math-shield').classList.add('hidden');
+
+            loadMathProblem();
             document.getElementById('modal-math').classList.remove('hidden');
         }
 
-        function loadNextProblem() {
-            currentProblem = generateMathProblem(state.unit);
+        function startDefense(idx) {
+            SoundFX.tap();
+            activeTileIdx = idx;
+            mathMode = 'defense';
+            mathStep = 0;
+            mathTotal = invasion.isMiniBoss ? 2 : 1;
+
+            document.getElementById('math-header').className = 'bg-gradient-to-r from-rose-500 to-red-600 px-4 py-3 text-white flex justify-between items-center';
+            document.getElementById('math-icon').textContent = invasion.isMiniBoss ? '😈' : '⚔️';
+            document.getElementById('math-title').textContent = invasion.isMiniBoss ? '중간 보스 방어전!' : '삐뚤이 왕국 방어전!';
+            document.getElementById('math-subtitle').textContent = invasion.isMiniBoss ? '막으면 2배 대박 골드!' : '문제를 맞혀 땅을 지켜요!';
+            document.getElementById('btn-math-shield').classList.remove('hidden');
+            document.getElementById('math-shield-cnt').textContent = state.items.shield;
+
+            loadMathProblem();
+            document.getElementById('modal-math').classList.remove('hidden');
+        }
+
+        function startChestProblem(idx) {
+            SoundFX.tap();
+            activeTileIdx = idx;
+            mathMode = 'chest';
+            mathStep = 0;
+            mathTotal = 1;
+
+            document.getElementById('math-header').className = 'bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 text-white flex justify-between items-center';
+            document.getElementById('math-icon').textContent = '🎁';
+            document.getElementById('math-title').textContent = '깜짝 보물상자 열기!';
+            document.getElementById('math-subtitle').textContent = '1문제만 맞히면 대박 선물!';
+            document.getElementById('btn-math-shield').classList.add('hidden');
+
+            loadMathProblem();
+            document.getElementById('modal-math').classList.remove('hidden');
+        }
+
+        function loadMathProblem() {
+            currentProblem = generateMathProblem();
             isAnswering = false;
 
-            // 진행도 점 업데이트
-            const dotsEl = document.getElementById('math-progress-dots');
-            dotsEl.innerHTML = '';
-            for (let i = 0; i < problemTotal; i++) {
-                const dot = document.createElement('div');
-                dot.className = `w-3 h-3 rounded-full ${i < problemStep ? 'bg-emerald-500' : i === problemStep ? 'bg-indigo-500 ring-2 ring-indigo-200' : 'bg-slate-300'}`;
-                dotsEl.appendChild(dot);
+            const prog = document.getElementById('math-progress');
+            prog.innerHTML = '';
+            for (let i = 0; i < mathTotal; i++) {
+                const d = document.createElement('div');
+                d.className = `w-3 h-3 rounded-full ${i < mathStep ? 'bg-emerald-500' : i === mathStep ? 'bg-indigo-500 ring-2 ring-indigo-200' : 'bg-slate-300'}`;
+                prog.appendChild(d);
             }
-            const label = document.createElement('span');
-            label.className = 'text-xs font-bold text-slate-500 ml-1';
-            label.textContent = `${problemStep + 1} / ${problemTotal} 문제`;
-            dotsEl.appendChild(label);
+            const lbl = document.createElement('span');
+            lbl.className = 'text-xs font-bold text-slate-500 ml-1';
+            lbl.textContent = `${mathStep + 1} / ${mathTotal}`;
+            prog.appendChild(lbl);
 
-            document.getElementById('math-combo-badge').textContent = `🔥 ${state.combo}연속 정답`;
-            document.getElementById('math-unit-tag').textContent = currentProblem.tag;
+            document.getElementById('math-combo').textContent = `🔥 ${state.combo}콤보`;
+            document.getElementById('math-tag').textContent = currentProblem.tag;
             document.getElementById('math-question').innerHTML = currentProblem.question.replace(/\n/g, '<br>');
+            document.getElementById('math-feedback').classList.add('hidden');
+            document.getElementById('math-hint-cnt').textContent = state.items.hint;
+            document.getElementById('btn-math-hint').disabled = state.items.hint <= 0;
 
-            const fb = document.getElementById('math-feedback');
-            fb.classList.add('hidden');
-
-            // 4지선다 버튼 생성
-            const choicesEl = document.getElementById('math-choices');
-            choicesEl.innerHTML = '';
-            const colors = [
-                'bg-sky-500 hover:bg-sky-400 border-sky-700',
-                'bg-emerald-500 hover:bg-emerald-400 border-emerald-700',
-                'bg-amber-500 hover:bg-amber-400 border-amber-700',
-                'bg-rose-500 hover:bg-rose-400 border-rose-700'
-            ];
-
-            currentProblem.choices.forEach((choice, i) => {
-                const btn = document.createElement('button');
-                btn.className = `btn-3d py-3.5 px-2 rounded-2xl font-jua text-2xl text-white border-b-4 shadow ${colors[i % 4]}`;
-                btn.textContent = choice;
-                btn.onclick = () => submitAnswer(choice);
-                choicesEl.appendChild(btn);
+            const box = document.getElementById('math-choices');
+            box.innerHTML = '';
+            const colors = ['bg-sky-500 border-sky-700', 'bg-emerald-500 border-emerald-700', 'bg-amber-500 border-amber-700', 'bg-rose-500 border-rose-700'];
+            currentProblem.choices.forEach((val, i) => {
+                const b = document.createElement('button');
+                b.dataset.val = val;
+                b.className = `btn-3d py-3.5 rounded-2xl font-jua text-2xl text-white border-b-4 shadow ${colors[i]}`;
+                b.textContent = val;
+                b.onclick = () => submitMathAnswer(val);
+                box.appendChild(b);
             });
         }
 
-        function submitAnswer(selected) {
+        function triggerFeverCheck() {
+            const threshold = Math.max(3, 5 - countBuildingType('lab'));
+            if (state.combo > 0 && state.combo % threshold === 0 && feverRemaining <= 0) {
+                feverRemaining = 20;
+                SoundFX.fever();
+                showToast('🔥 피버 타임 발동! 20초간 수익 2배!');
+            }
+        }
+
+        function submitMathAnswer(val) {
             if (isAnswering) return;
             isAnswering = true;
-
-            const card = document.getElementById('math-card');
             const fb = document.getElementById('math-feedback');
+            const card = document.getElementById('math-card');
 
-            if (selected === currentProblem.answer) {
-                // 정답!
+            if (val === currentProblem.answer) {
                 SoundFX.correct();
                 state.combo++;
                 state.stats.totalSolved++;
-                if (currentProblem.unit === 'mult') state.stats.multSolved++;
                 if (state.combo > state.stats.maxCombo) state.stats.maxCombo = state.combo;
+                triggerFeverCheck();
 
-                card.classList.remove('animate-correct');
-                void card.offsetWidth;
-                card.classList.add('animate-correct');
-
-                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-300';
-                fb.textContent = '🎉 정답이에요! 정말 잘했어요!';
+                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-300';
+                fb.textContent = '🎉 정답이에요! 멋져요!';
                 fb.classList.remove('hidden');
 
-                problemStep++;
+                mathStep++;
                 saveGame();
                 updateHeaderUI();
 
                 setTimeout(() => {
-                    if (problemStep >= problemTotal) {
-                        completeConquest();
-                    } else {
-                        loadNextProblem();
-                    }
-                }, 650);
+                    if (mathStep >= mathTotal) finishMathSuccess();
+                    else loadMathProblem();
+                }, 600);
             } else {
-                // 오답!
                 SoundFX.wrong();
                 state.combo = 0;
                 updateHeaderUI();
                 saveGame();
 
-                card.classList.remove('animate-wobble');
-                void card.offsetWidth;
-                card.classList.add('animate-wobble');
-
-                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-sm font-bold bg-rose-100 text-rose-700 border border-rose-300';
-                fb.textContent = `아쉬워요! 정답은 ${currentProblem.answer}이에요. 다른 문제로 다시 도전해봐요!`;
+                card.classList.remove('animate-shake'); void card.offsetWidth; card.classList.add('animate-shake');
+                fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-rose-100 text-rose-700 border border-rose-300';
+                fb.innerHTML = `아쉬워요! 정답은 <b>${currentProblem.answer}</b>!<br>💡 ${currentProblem.hint}`;
                 fb.classList.remove('hidden');
 
-                setTimeout(() => {
-                    loadNextProblem();
-                }, 1500);
+                setTimeout(() => loadMathProblem(), 1650);
             }
         }
 
-        function completeConquest() {
-            const tile = state.tiles[activeTileIndex];
-            const tDef = TILE_TYPES[tile.type];
-            tile.conquered = true;
-
-            // 콤보 보너스 (+10% per combo, 최대 +100%)
-            const comboMult = 1 + Math.min(state.combo, 10) * 0.1;
-            const totalReward = Math.round(tDef.reward * getPrestigeMultiplier() * comboMult);
-
+        function finishMathSuccess() {
             closeMathModal();
-            addGold(totalReward);
-            renderMap();
-            SoundFX.levelUp();
+            const bonus = getAnswerBonusGold();
+            const stageMult = 1 + (state.stage - 1) * 0.5;
 
-            showToast(`🚩 ${tDef.name} 정복 완료! +${totalReward}G 획득!`);
-            spawnFloatingGold(activeTileIndex, `+${totalReward}G 🎉`);
+            if (mathMode === 'conquest') {
+                const tile = state.tiles[activeTileIdx];
+                tile.conquered = true;
+                const base = tile.kind === 'treasure' ? 180 : tile.kind === 'strong' ? 260 : 80;
+                const reward = Math.round(base * stageMult) + bonus;
+                addGold(reward);
+                renderAll();
+                SoundFX.build();
+                showToast(`🚩 정복 성공! +${reward}G 획득!`);
+                spawnFloat(activeTileIdx, `+${reward}G 🎉`);
 
-            // 25칸 모두 정복 확인
-            if (getConqueredCount() >= 25 && !state.victoryShown) {
-                state.victoryShown = true;
+                if (getConqueredCount() >= 25 && !state.bossIntroShown) {
+                    state.bossIntroShown = true;
+                    saveGame();
+                    setTimeout(() => openBossIntroModal(), 600);
+                }
+            } else if (mathMode === 'defense') {
+                const reward = Math.round((invasion.isMiniBoss ? 250 : 120) * stageMult) + bonus;
+                invasion = null;
+                addGold(reward);
+                renderAll();
+                SoundFX.victory();
+                showToast(`🛡️ 침략 방어 성공! +${reward}G 획득!`);
+            } else if (mathMode === 'chest') {
+                chest = null;
+                const reward = Math.round(250 * stageMult) + bonus;
+                addGold(reward);
+                if (Math.random() < 0.4) {
+                    state.items.hint++;
+                    showToast(`🎁 보물상자! +${reward}G & 🔍힌트 +1!`);
+                } else {
+                    showToast(`🎁 보물상자! +${reward}G 획득!`);
+                }
                 saveGame();
-                setTimeout(() => openVictoryModal(), 600);
+                renderAll();
+                SoundFX.coin();
             }
         }
 
-        function closeMathModal() {
-            document.getElementById('modal-math').classList.add('hidden');
+        function useHintInMath() {
+            if (state.items.hint <= 0 || isAnswering) return;
+            const btns = Array.from(document.querySelectorAll('#math-choices button')).filter(b => Number(b.dataset.val) !== currentProblem.answer && !b.disabled);
+            if (btns.length < 2) return;
+            state.items.hint--;
+            SoundFX.tap();
+            btns.slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
+            document.getElementById('math-hint-cnt').textContent = state.items.hint;
+            document.getElementById('btn-math-hint').disabled = true;
+            updateHeaderUI(); saveGame();
+        }
+
+        function useShieldInDefense() {
+            if (state.items.shield <= 0 || mathMode !== 'defense') return;
+            state.items.shield--;
+            SoundFX.correct();
+            saveGame();
+            finishMathSuccess();
+        }
+
+        function closeMathModal() { document.getElementById('modal-math').classList.add('hidden'); }
+
+        /* =========================================================================
+           9. 대륙 보스전 시스템 (HP, 하트, 크리티컬, 코인 폭포)
+        ========================================================================= */
+        function openBossIntroModal() {
+            SoundFX.tap();
+            const st = getStageInfo();
+            document.getElementById('boss-intro-icon').textContent = st.boss.icon;
+            document.getElementById('boss-intro-name').textContent = st.boss.name;
+            document.getElementById('boss-intro-hp').textContent = `HP ${st.boss.hp}`;
+            document.getElementById('boss-intro-reward').textContent = `${st.boss.reward.toLocaleString()}G + 타격 보너스`;
+            document.getElementById('boss-intro-crown').textContent = `${st.boss.crown} + 룰렛 티켓 2장`;
+            document.getElementById('modal-boss-intro').classList.remove('hidden');
+        }
+
+        function startBossBattle() {
+            closeModal('modal-boss-intro');
+            const st = getStageInfo();
+            bossState = {
+                hp: st.boss.hp,
+                maxHp: st.boss.hp,
+                hearts: 3,
+                combo: 0,
+                earnedGold: 0,
+                answering: false
+            };
+            document.getElementById('boss-avatar').textContent = st.boss.icon;
+            document.getElementById('boss-name-label').textContent = st.boss.name;
+            updateBossUI();
+            loadBossProblem();
+            document.getElementById('modal-boss-battle').classList.remove('hidden');
+        }
+
+        function updateBossUI() {
+            document.getElementById('boss-hearts').textContent = '❤️'.repeat(bossState.hearts) + '🖤'.repeat(3 - bossState.hearts);
+            document.getElementById('boss-combo-badge').textContent = `🔥 ${bossState.combo}콤보`;
+            document.getElementById('boss-hp-text').textContent = `${bossState.hp} / ${bossState.maxHp}`;
+            document.getElementById('boss-hp-bar').style.width = `${(bossState.hp / bossState.maxHp) * 100}%`;
+            document.getElementById('boss-earned-gold').textContent = `누적 +${bossState.earnedGold.toLocaleString()}G`;
+            document.getElementById('boss-hint-cnt').textContent = state.items.hint;
+            document.getElementById('boss-shield-cnt').textContent = state.items.shield;
+            document.getElementById('btn-boss-hint').disabled = state.items.hint <= 0;
+            document.getElementById('btn-boss-shield').disabled = state.items.shield <= 0;
+        }
+
+        function loadBossProblem() {
+            bossState.problem = generateMathProblem();
+            bossState.answering = false;
+            document.getElementById('boss-q-tag').textContent = bossState.problem.tag;
+            document.getElementById('boss-question').innerHTML = bossState.problem.question.replace(/\n/g, '<br>');
+            document.getElementById('boss-feedback').classList.add('hidden');
+
+            const box = document.getElementById('boss-choices');
+            box.innerHTML = '';
+            const colors = ['bg-sky-500 border-sky-700', 'bg-emerald-500 border-emerald-700', 'bg-amber-500 border-amber-700', 'bg-rose-500 border-rose-700'];
+            bossState.problem.choices.forEach((val, i) => {
+                const b = document.createElement('button');
+                b.dataset.val = val;
+                b.className = `btn-3d py-3 rounded-2xl font-jua text-2xl text-white border-b-4 shadow ${colors[i]}`;
+                b.textContent = val;
+                b.onclick = () => submitBossAnswer(val);
+                box.appendChild(b);
+            });
+            updateBossUI();
+        }
+
+        function dealBossDamage(dmg, isCrit) {
+            const st = getStageInfo();
+            bossState.hp = Math.max(0, bossState.hp - dmg);
+            const hitGold = st.boss.hitBonus * dmg + getAnswerBonusGold();
+            bossState.earnedGold += hitGold;
+
+            // 타격 이펙트 & 흔들림
+            SoundFX.hit();
+            const card = document.getElementById('boss-battle-card');
+            card.classList.remove('animate-shake'); void card.offsetWidth; card.classList.add('animate-shake');
+            const fx = document.getElementById('boss-slash-fx');
+            fx.textContent = isCrit ? '🔥' : '💥';
+            fx.classList.remove('hidden', 'animate-slash'); void fx.offsetWidth; fx.classList.add('animate-slash');
+            setTimeout(() => fx.classList.add('hidden'), 450);
+
+            updateBossUI();
+
+            if (bossState.hp <= 0) {
+                setTimeout(() => winBossBattle(), 650);
+            } else {
+                setTimeout(() => loadBossProblem(), 700);
+            }
+        }
+
+        function submitBossAnswer(val) {
+            if (bossState.answering) return;
+            bossState.answering = true;
+            const fb = document.getElementById('boss-feedback');
+
+            if (val === bossState.problem.answer) {
+                bossState.combo++;
+                state.combo++;
+                state.stats.totalSolved++;
+                if (state.combo > state.stats.maxCombo) state.stats.maxCombo = state.combo;
+
+                const isCrit = bossState.combo >= 3;
+                const dmg = isCrit ? 2 : 1;
+                fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-emerald-100 text-emerald-700';
+                fb.textContent = isCrit ? '🔥 크리티컬! 2배 데미지 공격!' : '⚔️ 명중! 보스에게 데미지!';
+                fb.classList.remove('hidden');
+                dealBossDamage(dmg, isCrit);
+            } else {
+                SoundFX.wrong();
+                bossState.combo = 0;
+                state.combo = 0;
+                bossState.hearts--;
+                updateBossUI();
+
+                fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-rose-100 text-rose-700';
+                fb.innerHTML = `보스의 반격! 정답은 <b>${bossState.problem.answer}</b>! (${bossState.problem.hint})`;
+                fb.classList.remove('hidden');
+
+                if (bossState.hearts <= 0) {
+                    setTimeout(() => {
+                        document.getElementById('modal-boss-battle').classList.add('hidden');
+                        const pity = Math.max(100, bossState.earnedGold);
+                        addGold(pity);
+                        showToast(`💪 아깝게 패배! 참여 보너스 +${pity}G 획득! 다시 도전해봐요!`);
+                    }, 1500);
+                } else {
+                    setTimeout(() => loadBossProblem(), 1600);
+                }
+            }
+        }
+
+        function useHintInBoss() {
+            if (state.items.hint <= 0 || bossState.answering) return;
+            const btns = Array.from(document.querySelectorAll('#boss-choices button')).filter(b => Number(b.dataset.val) !== bossState.problem.answer && !b.disabled);
+            if (btns.length < 2) return;
+            state.items.hint--;
+            SoundFX.tap();
+            btns.slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
+            updateBossUI(); updateHeaderUI(); saveGame();
+        }
+
+        function useShieldStrikeInBoss() {
+            if (state.items.shield <= 0 || bossState.answering) return;
+            bossState.answering = true;
+            state.items.shield--;
+            const fb = document.getElementById('boss-feedback');
+            fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-sky-100 text-sky-700';
+            fb.textContent = '🛡️ 방패 강타! 보스에게 1 데미지!';
+            fb.classList.remove('hidden');
+            updateHeaderUI(); saveGame();
+            dealBossDamage(1, false);
+        }
+
+        function retreatBossBattle() {
+            SoundFX.tap();
+            document.getElementById('modal-boss-battle').classList.add('hidden');
+            showToast('잠시 후퇴했어요! 준비되면 상단 버튼으로 다시 도전하세요!');
+        }
+
+        function winBossBattle() {
+            document.getElementById('modal-boss-battle').classList.add('hidden');
+            const st = getStageInfo();
+            const totalGold = st.boss.reward + bossState.earnedGold;
+            addGold(totalGold);
+            state.items.ticket += 2;
+            state.stats.bossesDefeated++;
+            if (!state.crowns.includes(st.boss.crown)) state.crowns.push(st.boss.crown);
+            saveGame();
+
+            document.getElementById('boss-win-gold').textContent = `+${totalGold.toLocaleString()}G`;
+            document.getElementById('boss-win-crown').textContent = st.boss.crown;
+            const unlockRow = document.getElementById('boss-win-unlock-row');
+            if (st.unlockBuilding) {
+                const ub = BUILDINGS[st.unlockBuilding];
+                unlockRow.textContent = `✨ 새 건물 해금: ${ub.icon} ${ub.name}!`;
+                unlockRow.classList.remove('hidden');
+            } else {
+                unlockRow.classList.add('hidden');
+            }
+
+            SoundFX.victory();
+            document.getElementById('modal-boss-victory').classList.remove('hidden');
+            startCoinWaterfall();
+        }
+
+        function advanceToNextStage() {
+            closeModal('modal-boss-victory');
+            state.stage++;
+            if (state.stage > state.maxStageReached) state.maxStageReached = state.stage;
+            state.bossIntroShown = false;
+            state.tiles = createTilesForStage();
+            invasion = null;
+            chest = null;
+            saveGame();
+            renderAll();
+            const st = getStageInfo();
+            showToast(`🚀 Stage ${st.id} ${st.name}에 도착했어요!`);
         }
 
         /* =========================================================================
-           9. 건물 건설 & 업그레이드 모달
+           10. 건설 / 업그레이드 / 부수기(철거)
         ========================================================================= */
-        function openBuildModal(tileIdx) {
+        function openBuildModal(idx) {
             SoundFX.tap();
-            activeTileIndex = tileIdx;
+            activeTileIdx = idx;
             const list = document.getElementById('build-list');
             list.innerHTML = '';
 
             Object.values(BUILDINGS).forEach(b => {
-                const canAfford = state.gold >= b.baseCost;
-                const inc = Math.round(b.baseIncome * getPrestigeMultiplier());
+                const unlocked = state.maxStageReached >= b.unlockStage;
+                const canAfford = unlocked && state.gold >= b.cost;
+                const inc = getBuildingIncome({ id: b.id, level: 1 });
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between p-3 rounded-2xl border-2 border-slate-100 bg-slate-50';
+                row.className = `flex items-center justify-between p-2.5 rounded-2xl border-2 ${unlocked ? 'bg-slate-50 border-slate-100' : 'bg-slate-100 border-slate-200 opacity-65'}`;
                 row.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl border border-slate-200">${b.icon}</div>
-                        <div>
-                            <div class="font-jua text-base text-slate-800">${b.name}</div>
-                            <div class="text-xs font-bold text-emerald-600">2초마다 +${inc}G</div>
-                            <div class="text-[11px] text-slate-400">${b.desc}</div>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-white shadow-sm flex items-center justify-center text-2xl shrink-0 border border-slate-200">${unlocked ? b.icon : '🔒'}</div>
+                        <div class="min-w-0">
+                            <div class="font-jua text-sm sm:text-base text-slate-800 truncate">${b.name}</div>
+                            <div class="text-[11px] font-bold text-emerald-600">${unlocked ? `2초마다 +${inc}G` : `Stage ${b.unlockStage} 해금`}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${b.desc}</div>
                         </div>
                     </div>
                     <button onclick="buildOnTile('${b.id}')" ${canAfford ? '' : 'disabled'}
-                        class="btn-3d px-3 py-2 rounded-xl font-jua text-sm shrink-0 ${canAfford ? 'bg-emerald-500 hover:bg-emerald-400 text-white border-b-4 border-emerald-700' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
-                        ${b.baseCost}G
+                        class="btn-3d px-3 py-2 rounded-xl font-jua text-xs sm:text-sm shrink-0 ml-2 ${canAfford ? 'bg-emerald-500 text-white border-b-4 border-emerald-700' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                        ${unlocked ? `${b.cost.toLocaleString()}G` : '잠김'}
                     </button>
                 `;
                 list.appendChild(row);
             });
-
             document.getElementById('modal-build').classList.remove('hidden');
         }
 
-        function buildOnTile(buildingId) {
-            const b = BUILDINGS[buildingId];
-            if (state.gold < b.baseCost) return;
-
-            state.gold -= b.baseCost;
-            state.tiles[activeTileIndex].building = { id: buildingId, level: 1 };
-            SoundFX.levelUp();
+        function buildOnTile(id) {
+            const b = BUILDINGS[id];
+            if (state.gold < b.cost) return;
+            state.gold -= b.cost;
+            state.tiles[activeTileIdx].building = { id, level: 1 };
+            SoundFX.build();
             saveGame();
             closeModal('modal-build');
             renderAll();
             showToast(`${b.icon} ${b.name} 건설 완료!`);
         }
 
-        function openUpgradeModal(tileIdx) {
+        function openUpgradeModal(idx) {
             SoundFX.tap();
-            activeTileIndex = tileIdx;
-            const building = state.tiles[tileIdx].building;
-            const bDef = BUILDINGS[building.id];
+            activeTileIdx = idx;
+            const b = state.tiles[idx].building;
+            const def = BUILDINGS[b.id];
 
-            document.getElementById('upg-icon').textContent = bDef.icon;
-            document.getElementById('upg-big-icon').textContent = bDef.icon;
-            document.getElementById('upg-title').textContent = `${bDef.name} Lv.${building.level}`;
-            document.getElementById('upg-cur-income').textContent = `+${getBuildingIncome(building)}G`;
+            document.getElementById('upg-icon').textContent = def.icon;
+            document.getElementById('upg-big-icon').textContent = def.icon;
+            document.getElementById('upg-title').textContent = `${def.name} Lv.${b.level}`;
+            document.getElementById('upg-desc').textContent = def.desc;
+            document.getElementById('upg-cur-income').textContent = `+${getBuildingIncome(b)}G`;
 
             const btn = document.getElementById('btn-do-upgrade');
             const nextRow = document.getElementById('upg-next-row');
 
-            if (building.level >= 5) {
+            if (b.level >= 3) {
                 nextRow.classList.add('hidden');
                 btn.textContent = '✨ 최고 레벨 달성! (MAX)';
                 btn.disabled = true;
                 btn.className = 'w-full py-3 rounded-2xl font-jua text-lg bg-slate-200 text-slate-500 cursor-not-allowed';
             } else {
                 nextRow.classList.remove('hidden');
-                const nextInc = getBuildingIncome({ id: building.id, level: building.level + 1 });
-                const cost = getUpgradeCost(building);
+                const cost = getUpgradeCost(b);
                 const canAfford = state.gold >= cost;
-
-                document.getElementById('upg-next-income').textContent = `+${nextInc}G`;
-                btn.textContent = `업그레이드 (${cost.toLocaleString()}G)`;
+                document.getElementById('upg-next-income').textContent = `+${getBuildingIncome({ id: b.id, level: b.level + 1 })}G`;
+                btn.textContent = `⬆️ 업그레이드 (${cost.toLocaleString()}G)`;
                 btn.disabled = !canAfford;
                 btn.className = canAfford
                     ? 'btn-3d w-full py-3 rounded-2xl font-jua text-lg bg-amber-400 hover:bg-amber-300 text-amber-950 border-b-4 border-amber-600 shadow'
                     : 'w-full py-3 rounded-2xl font-jua text-lg bg-slate-200 text-slate-400 cursor-not-allowed';
             }
 
+            const refund = Math.round(def.cost * 0.5);
+            document.getElementById('btn-demolish').textContent = `🔨 건물 부수기 (+${refund.toLocaleString()}G 환급)`;
             document.getElementById('modal-upgrade').classList.remove('hidden');
         }
 
         function upgradeSelectedBuilding() {
-            const building = state.tiles[activeTileIndex].building;
-            if (!building || building.level >= 5) return;
-            const cost = getUpgradeCost(building);
+            const b = state.tiles[activeTileIdx].building;
+            if (!b || b.level >= 3) return;
+            const cost = getUpgradeCost(b);
             if (state.gold < cost) return;
-
             state.gold -= cost;
-            building.level++;
-            SoundFX.levelUp();
+            b.level++;
+            SoundFX.build();
             saveGame();
             renderAll();
-            openUpgradeModal(activeTileIndex); // 모달 갱신
-            showToast(`⬆️ Lv.${building.level} 업그레이드 성공!`);
+            openUpgradeModal(activeTileIdx);
+            showToast(`⬆️ Lv.${b.level} 업그레이드 완료!`);
+        }
+
+        function demolishSelectedBuilding() {
+            const b = state.tiles[activeTileIdx].building;
+            if (!b) return;
+            const refund = Math.round(BUILDINGS[b.id].cost * 0.5);
+            state.tiles[activeTileIdx].building = null;
+            addGold(refund);
+            SoundFX.tap();
+            closeModal('modal-upgrade');
+            renderAll();
+            showToast(`🔨 건물을 부수고 +${refund.toLocaleString()}G를 돌려받았어요!`);
         }
 
         /* =========================================================================
-           10. 단원 선택, 업적, 설정, 승리 모달
+           11. 상점 / 룰렛 / 도감·업적 / 설정
         ========================================================================= */
-        function openUnitModal() {
+        function openShopModal() {
             SoundFX.tap();
-            const list = document.getElementById('unit-list');
-            list.innerHTML = '';
+            document.getElementById('shop-shield-cnt').textContent = state.items.shield;
+            document.getElementById('shop-hint-cnt').textContent = state.items.hint;
+            document.getElementById('shop-ticket-cnt').textContent = state.items.ticket;
+            document.getElementById('modal-shop').classList.remove('hidden');
+        }
 
-            MATH_UNITS.forEach(u => {
-                const isSelected = state.unit === u.id;
-                const btn = document.createElement('button');
-                btn.className = `btn-3d w-full p-3.5 rounded-2xl text-left border-2 transition ${isSelected ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-200' : 'bg-white border-slate-200 hover:bg-slate-50'}`;
-                btn.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <span class="font-jua text-base text-slate-800">${u.label}</span>
-                        ${isSelected ? '<span class="text-xs font-bold bg-indigo-500 text-white px-2 py-0.5 rounded-full">선택됨</span>' : ''}
-                    </div>
-                    <div class="text-xs text-slate-500 mt-1">${u.desc}</div>
-                `;
-                btn.onclick = () => {
-                    SoundFX.tap();
-                    state.unit = u.id;
+        function buyItem(type, cost) {
+            if (state.gold < cost) { SoundFX.wrong(); showToast('골드가 부족해요!'); return; }
+            state.gold -= cost;
+            state.items[type]++;
+            SoundFX.coin();
+            saveGame();
+            updateHeaderUI();
+            openShopModal();
+            showToast('🛒 아이템을 구매했어요!');
+        }
+
+        function openRouletteModal() {
+            SoundFX.tap();
+            document.getElementById('roulette-ticket-cnt').textContent = state.items.ticket;
+            document.getElementById('modal-roulette').classList.remove('hidden');
+        }
+
+        let isSpinning = false;
+        function spinRoulette() {
+            if (isSpinning) return;
+            if (state.items.ticket > 0) {
+                state.items.ticket--;
+            } else if (state.gold >= 200) {
+                state.gold -= 200;
+            } else {
+                SoundFX.wrong();
+                showToast('티켓이나 200G가 필요해요!');
+                return;
+            }
+            isSpinning = true;
+            updateHeaderUI();
+            document.getElementById('roulette-ticket-cnt').textContent = state.items.ticket;
+
+            const rewards = [
+                { icon: '💰', label: '대박 골드 +500G!', fn: () => addGold(500 * state.stage) },
+                { icon: '🪙', label: '보너스 골드 +250G!', fn: () => addGold(250 * state.stage) },
+                { icon: '🛡️', label: '만능 방패 +1개!', fn: () => state.items.shield++ },
+                { icon: '🔍', label: '힌트 돋보기 +2개!', fn: () => state.items.hint += 2 },
+                { icon: '🔥', label: '피버 타임 즉시 발동!', fn: () => { feverRemaining = 20; SoundFX.fever(); } }
+            ];
+
+            let ticks = 0;
+            const iv = setInterval(() => {
+                const r = rewards[ticks % rewards.length];
+                document.getElementById('roulette-emoji').textContent = r.icon;
+                document.getElementById('roulette-label').textContent = r.label;
+                SoundFX.tap();
+                ticks++;
+                if (ticks >= 14) {
+                    clearInterval(iv);
+                    const win = rewards[randInt(0, rewards.length - 1)];
+                    document.getElementById('roulette-emoji').textContent = win.icon;
+                    document.getElementById('roulette-label').textContent = `🎉 ${win.label}`;
+                    win.fn();
+                    SoundFX.victory();
                     saveGame();
-                    updateHeaderUI();
-                    closeModal('modal-unit');
-                    showToast(`단원이 '${u.label}'(으)로 바뀌었어요!`);
-                };
-                list.appendChild(btn);
+                    renderAll();
+                    isSpinning = false;
+                }
+            }, 90);
+        }
+
+        function checkCodexDot() {
+            const has = ACHIEVEMENTS.some(a => a.check(state) && !state.claimedAchievements.includes(a.id));
+            document.getElementById('codex-dot').classList.toggle('hidden', !has);
+        }
+
+        function openCodexModal() {
+            SoundFX.tap();
+            const cBox = document.getElementById('codex-crowns');
+            cBox.innerHTML = '';
+            STAGES.forEach(st => {
+                const got = state.crowns.includes(st.boss.crown);
+                const d = document.createElement('div');
+                d.className = `p-2 rounded-2xl border-2 text-center ${got ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-200 opacity-50'}`;
+                d.innerHTML = `<div class="text-2xl">${got ? st.icon : '🔒'}</div><div class="text-[9px] font-bold text-slate-700 mt-0.5 truncate">${st.name.replace(' 왕국','')}</div>`;
+                cBox.appendChild(d);
             });
 
-            document.getElementById('modal-unit').classList.remove('hidden');
-        }
-
-        function checkAchievementDot() {
-            const hasClaimable = ACHIEVEMENTS.some(a => a.check(state) && !state.claimedAchievements.includes(a.id));
-            const dot = document.getElementById('trophy-dot');
-            if (hasClaimable) dot.classList.remove('hidden');
-            else dot.classList.add('hidden');
-        }
-
-        function openTrophyModal() {
-            SoundFX.tap();
-            const list = document.getElementById('trophy-list');
-            list.innerHTML = '';
-
+            const aBox = document.getElementById('codex-achievements');
+            aBox.innerHTML = '';
             ACHIEVEMENTS.forEach(a => {
                 const unlocked = a.check(state);
                 const claimed = state.claimedAchievements.includes(a.id);
-
-                const item = document.createElement('div');
-                item.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${claimed ? 'bg-slate-50 border-slate-200 opacity-75' : unlocked ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-100'}`;
-                item.innerHTML = `
+                const row = document.createElement('div');
+                row.className = `p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 ${claimed ? 'bg-slate-50 border-slate-200 opacity-70' : unlocked ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-100'}`;
+                row.innerHTML = `
                     <div>
-                        <div class="font-jua text-base text-slate-800">${unlocked ? '🏆' : '🔒'} ${a.title}</div>
-                        <div class="text-xs text-slate-500">${a.desc}</div>
+                        <div class="font-jua text-sm text-slate-800">${unlocked ? '🏆' : '🔒'} ${a.title}</div>
+                        <div class="text-[11px] text-slate-500">${a.desc}</div>
                     </div>
                     ${claimed
-                        ? '<span class="text-xs font-bold text-emerald-600 bg-emerald-100 px-2.5 py-1 rounded-xl shrink-0">완료</span>'
+                        ? '<span class="text-xs font-bold text-emerald-600 bg-emerald-100 px-2 py-1 rounded-xl shrink-0">완료</span>'
                         : unlocked
-                            ? `<button onclick="claimAchievement('${a.id}')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-jua text-sm px-3 py-1.5 rounded-xl border-b-4 border-amber-600 shrink-0">+${a.reward}G 받기</button>`
-                            : `<span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-xl shrink-0">+${a.reward}G</span>`
-                    }
+                            ? `<button onclick="claimAch('${a.id}')" class="btn-3d bg-amber-400 text-amber-950 font-jua text-xs px-2.5 py-1.5 rounded-xl border-b-4 border-amber-600 shrink-0">+${a.reward}G</button>`
+                            : `<span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded-xl shrink-0">+${a.reward}G</span>`}
                 `;
-                list.appendChild(item);
+                aBox.appendChild(row);
             });
-
-            document.getElementById('modal-trophy').classList.remove('hidden');
+            document.getElementById('modal-codex').classList.remove('hidden');
         }
 
-        function claimAchievement(id) {
-            const ach = ACHIEVEMENTS.find(a => a.id === id);
-            if (!ach || state.claimedAchievements.includes(id)) return;
+        function claimAch(id) {
+            const a = ACHIEVEMENTS.find(x => x.id === id);
+            if (!a || state.claimedAchievements.includes(id)) return;
             state.claimedAchievements.push(id);
             SoundFX.coin();
-            addGold(ach.reward);
-            openTrophyModal();
-            showToast(`🏆 업적 보상 +${ach.reward}G 획득!`);
+            addGold(a.reward);
+            openCodexModal();
+            showToast(`🏆 업적 보상 +${a.reward}G 획득!`);
         }
 
-        function openSettingsModal() {
+        function selectUnit(u) {
             SoundFX.tap();
-            document.getElementById('stat-total-solved').textContent = state.stats.totalSolved;
-            document.getElementById('stat-max-combo').textContent = state.stats.maxCombo;
-            document.getElementById('stat-multiplier').textContent = `${getPrestigeMultiplier()}배`;
-            hideResetConfirm();
-            document.getElementById('modal-settings').classList.remove('hidden');
-        }
-
-        function showResetConfirm() {
-            SoundFX.tap();
-            document.getElementById('reset-confirm-box').classList.remove('hidden');
-            document.getElementById('btn-show-reset').classList.add('hidden');
-        }
-
-        function hideResetConfirm() {
-            document.getElementById('reset-confirm-box').classList.add('hidden');
-            document.getElementById('btn-show-reset').classList.remove('hidden');
-        }
-
-        function resetGameCompletely() {
-            localStorage.removeItem(SAVE_KEY);
-            state = createDefaultState();
+            state.unit = u;
             saveGame();
-            closeModal('modal-settings');
+            renderUnitBar();
+        }
+
+        function togglePeaceMode() {
+            SoundFX.tap();
+            state.peaceMode = !state.peaceMode;
+            if (state.peaceMode) invasion = null;
+            saveGame();
             renderAll();
-            showToast('✨ 새로운 마음으로 처음부터 시작해요!');
+            showToast(state.peaceMode ? '🛡️ 평화 모드 ON! 침략이 오지 않아요.' : '⚔️ 침략 모드 ON! 왕국을 지켜요!');
         }
 
         function toggleSound() {
@@ -1361,79 +1970,72 @@
             updateHeaderUI();
         }
 
-        function closeModal(id) {
+        function openSettingsModal() {
             SoundFX.tap();
-            document.getElementById(id).classList.add('hidden');
+            document.getElementById('stat-stage').textContent = `Stage ${state.stage} (${getStageInfo().name})`;
+            document.getElementById('stat-solved').textContent = state.stats.totalSolved;
+            document.getElementById('stat-combo').textContent = state.stats.maxCombo;
+            document.getElementById('stat-bosses').textContent = state.stats.bossesDefeated;
+            toggleResetConfirm(false);
+            document.getElementById('modal-settings').classList.remove('hidden');
         }
+
+        function toggleResetConfirm(show) {
+            document.getElementById('reset-confirm-box').classList.toggle('hidden', !show);
+            document.getElementById('btn-show-reset').classList.toggle('hidden', show);
+        }
+
+        function resetGameCompletely() {
+            localStorage.removeItem(SAVE_KEY);
+            state = createDefaultState();
+            feverRemaining = 0; invasion = null; chest = null;
+            saveGame();
+            closeModal('modal-settings');
+            renderAll();
+            showToast('✨ 처음부터 새롭게 시작해요!');
+        }
+
+        function closeModal(id) { SoundFX.tap(); document.getElementById(id).classList.add('hidden'); }
 
         /* =========================================================================
-           11. 왕국 통일 축하 & 컨페티 애니메이션 & 2회차 도전
+           12. 코인 폭포 / 컨페티 애니메이션
         ========================================================================= */
-        function openVictoryModal() {
-            SoundFX.victory();
-            document.getElementById('modal-victory').classList.remove('hidden');
-            startConfetti();
-        }
-
-        function startPrestige() {
-            SoundFX.levelUp();
-            state.prestige++;
-            state.gold = 100 * state.prestige;
-            state.combo = 0;
-            state.victoryShown = false;
-            state.tiles = createInitialTiles();
-            saveGame();
-            closeModal('modal-victory');
-            renderAll();
-            showToast(`🚀 ${state.prestige}회차 왕국 시작! 골드 보상 ${getPrestigeMultiplier()}배!`);
-        }
-
-        function startConfetti() {
-            const canvas = document.getElementById('confetti-canvas');
+        function startCoinWaterfall() {
+            const canvas = document.getElementById('fx-canvas');
+            canvas.classList.remove('hidden');
             const ctx = canvas.getContext('2d');
             canvas.width = canvas.offsetWidth;
             canvas.height = canvas.offsetHeight;
 
-            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
-            const pieces = Array.from({ length: 70 }, () => ({
+            const coins = Array.from({ length: 65 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * -canvas.height,
-                w: randInt(6, 11),
-                h: randInt(6, 14),
-                color: colors[randInt(0, colors.length - 1)],
-                vy: Math.random() * 3 + 2,
+                r: randInt(7, 12),
+                vy: Math.random() * 4 + 3,
                 vx: Math.random() * 2 - 1,
-                rot: Math.random() * 360,
-                vRot: Math.random() * 6 - 3
+                color: Math.random() < 0.7 ? '#fbbf24' : '#fde047'
             }));
 
             let frame = 0;
             function loop() {
-                if (document.getElementById('modal-victory').classList.contains('hidden') || frame > 220) {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    return;
-                }
                 frame++;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                pieces.forEach(p => {
-                    p.y += p.vy;
-                    p.x += p.vx;
-                    p.rot += p.vRot;
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate((p.rot * Math.PI) / 180);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                    ctx.restore();
+                coins.forEach(c => {
+                    c.y += c.vy; c.x += c.vx;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fillStyle = c.color;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#d97706';
+                    ctx.stroke();
                 });
-                requestAnimationFrame(loop);
+                if (frame < 160) requestAnimationFrame(loop);
+                else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
             }
             loop();
         }
 
-        /* =========================================================================
-           12. 게임 시작
-        ========================================================================= */
         window.onload = function () {
             loadGame();
             renderAll();
