@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>수학 왕국 땅따먹기 타이쿤 v4 (클라우드 저장)</title>
+    <title>수학 왕국 땅따먹기 타이쿤 v5 (초등 1~6학년 통합 클라우드 에디션)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Jua & Noto Sans KR -->
@@ -13,6 +13,13 @@
 
     <style>
         /* 기본 폰트 및 모바일 터치 최적화 */
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
         body {
             font-family: 'Noto Sans KR', sans-serif;
             user-select: none;
@@ -66,7 +73,7 @@
         /* 건물 수익 통통 튀는 효과 */
         @keyframes buildingPop {
             0% { transform: scale(1); }
-            40% { transform: scale(1.16) translateY(-3px); }
+            40% { transform: scale(1.15) translateY(-3px); }
             100% { transform: scale(1); }
         }
         .animate-pop {
@@ -86,7 +93,7 @@
             pointer-events: none;
             z-index: 40;
             animation: floatUp 0.95s ease-out forwards;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.55);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
         }
 
         /* 오답 / 보스 피격 흔들림 */
@@ -122,7 +129,13 @@
 
         /* 안개 타일 */
         .tile-fog {
-            background: repeating-linear-gradient(45deg, rgba(148,163,184,0.45), rgba(148,163,184,0.45) 8px, rgba(203,213,225,0.45) 8px, rgba(203,213,225,0.45) 16px);
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(148, 163, 184, 0.45),
+                rgba(148, 163, 184, 0.45) 8px,
+                rgba(203, 213, 225, 0.45) 8px,
+                rgba(203, 213, 225, 0.45) 16px
+            );
         }
 
         /* 스크롤바 숨기기 */
@@ -135,7 +148,7 @@
     <!-- 메인 모바일 게임 컨테이너 -->
     <div id="app-container" class="w-full max-w-[480px] min-h-screen sm:min-h-[840px] sm:max-h-[95vh] bg-slate-50 sm:rounded-[32px] sm:shadow-2xl sm:border-[6px] sm:border-white flex flex-col relative overflow-hidden transition-all">
 
-        <!-- 1. 상단 헤더 (대륙, 칭호, 골드, 수익, 유틸) -->
+        <!-- 1. 상단 헤더 (대륙, 칭호, 골드, 수익, 유틸, 클라우드/명예의 전당) -->
         <header id="game-header" class="bg-gradient-to-b from-emerald-500 to-teal-600 text-white px-3.5 pt-2.5 pb-3 rounded-b-3xl shadow-lg z-20 transition-colors duration-500">
             <div class="flex justify-between items-center mb-2">
                 <!-- 대륙 & 칭호 -->
@@ -148,9 +161,9 @@
                             <span id="stage-name" class="font-jua text-base sm:text-lg leading-none truncate drop-shadow">Stage 1. 초원 왕국</span>
                         </div>
                         <div class="text-[11px] text-white/90 font-bold mt-0.5 flex items-center gap-1.5">
-                            <span id="player-title" class="text-amber-200">초원 탐험가</span>
+                            <span id="player-title" class="text-amber-200 truncate">초원 탐험가</span>
                             <span>·</span>
-                            <span>영토 <span id="conquered-count" class="text-white">1</span>/25</span>
+                            <span class="shrink-0">영토 <span id="conquered-count" class="text-white">1</span>/25</span>
                         </div>
                     </div>
                 </div>
@@ -160,10 +173,10 @@
                     <button id="btn-peace" onclick="togglePeaceMode()" class="btn-3d px-2 h-8 bg-rose-500/90 hover:bg-rose-500 text-white rounded-xl border-b-2 border-rose-800/60 text-[11px] font-bold flex items-center gap-1" title="침략 ON/평화 모드 전환">
                         ⚔️ 침략ON
                     </button>
-                    <button id="btn-sound" onclick="toggleSound()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="소리">
+                    <button id="btn-sound" onclick="toggleSound()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="소리 켜기/끄기">
                         🔊
                     </button>
-                    <button onclick="openSettingsModal()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="설정">
+                    <button onclick="openSettingsModal()" class="btn-3d w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl border-b-2 border-black/20 flex items-center justify-center text-sm" title="설정 및 기록">
                         ⚙️
                     </button>
                 </div>
@@ -173,7 +186,7 @@
             <div class="grid grid-cols-12 gap-1.5">
                 <div class="col-span-5 bg-black/25 rounded-2xl px-2.5 py-1.5 flex items-center justify-between border border-white/15">
                     <span class="text-base">🪙</span>
-                    <span id="gold-display" class="font-jua text-base sm:text-lg text-amber-300 drop-shadow truncate">50G</span>
+                    <span id="gold-display" class="font-jua text-base sm:text-lg text-amber-300 drop-shadow truncate">60G</span>
                 </div>
                 <div class="col-span-4 bg-black/25 rounded-2xl px-2.5 py-1.5 flex items-center justify-between border border-white/15">
                     <span class="text-sm">⚡</span>
@@ -185,26 +198,33 @@
                 </div>
             </div>
 
-            <!-- 클라우드 계정 상태 바 -->
+            <!-- 클라우드 계정 상태 바 & 명예의 전당 바로가기 -->
             <div class="mt-1.5 flex items-center justify-between gap-1.5">
-                <button id="btn-cloud-account" onclick="openCloudModal('account')" class="btn-3d flex-1 bg-white/20 hover:bg-white/30 text-white rounded-xl px-2.5 py-1 border-b-2 border-black/20 text-xs font-bold flex items-center justify-between">
-                    <span id="cloud-btn-label" class="truncate">☁️ 클라우드 로그인</span>
-                    <span id="cloud-status-dot" class="text-[11px] shrink-0 ml-1">미연동</span>
+                <button id="btn-cloud-account" onclick="openCloudModal('account')" class="btn-3d flex-1 bg-white/20 hover:bg-white/30 text-white rounded-xl px-2.5 py-1.5 border-b-2 border-black/20 text-xs font-bold flex items-center justify-between min-w-0">
+                    <span id="cloud-btn-label" class="truncate">☁️ 클라우드</span>
+                    <span id="cloud-status-dot" class="text-[11px] shrink-0 ml-1">이어하기</span>
                 </button>
-                <button onclick="openCloudModal('leaderboard')" class="btn-3d bg-amber-400/90 hover:bg-amber-400 text-amber-950 rounded-xl px-2.5 py-1 border-b-2 border-amber-700/60 text-xs font-jua shrink-0">
-                    🏆 명예의 전당
+                <button onclick="openCloudModal('leaderboard')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 rounded-xl px-2.5 py-1.5 border-b-2 border-amber-700/60 text-xs font-jua flex items-center gap-1 shrink-0 shadow-sm">
+                    <span>👑</span><span>명예의 전당</span>
                 </button>
             </div>
         </header>
 
-        <!-- 2. 단원 선택 & 피버/보스전 배너 -->
+        <!-- 2. 초등 1~6학년 선택 바 · 동적 단원 탭 & 상태 배너 -->
         <div class="px-3 pt-2 pb-1 space-y-1.5 z-10">
-            <!-- 단원 선택 바 -->
-            <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
-                <button onclick="selectUnit('all')" data-unit="all" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">🌈 전체</button>
-                <button onclick="selectUnit('addsub')" data-unit="addsub" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">➕ 덧·뺄셈</button>
-                <button onclick="selectUnit('mult')" data-unit="mult" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">✖️ 구구단</button>
-                <button onclick="selectUnit('place_time')" data-unit="place_time" class="unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">📏 수·시간</button>
+            <!-- 초등 1~6학년 선택 바 -->
+            <div id="grade-bar" class="grid grid-cols-6 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+                <button onclick="selectGrade(1)" data-grade="1" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">1학년</button>
+                <button onclick="selectGrade(2)" data-grade="2" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">2학년</button>
+                <button onclick="selectGrade(3)" data-grade="3" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">3학년</button>
+                <button onclick="selectGrade(4)" data-grade="4" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">4학년</button>
+                <button onclick="selectGrade(5)" data-grade="5" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">5학년</button>
+                <button onclick="selectGrade(6)" data-grade="6" class="grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs transition">6학년</button>
+            </div>
+
+            <!-- 학년별 동적 단원 선택 바 (4개 탭: 전체 + 핵심 3단원) -->
+            <div id="unit-bar" class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+                <!-- JS 동적 생성 -->
             </div>
 
             <!-- 상태 배너 (보스전 가능 / 피버 타임 / 침략 경고 / 일반 팁) -->
@@ -220,7 +240,7 @@
             </div>
 
             <div id="invasion-banner" class="hidden bg-rose-100 border-2 border-rose-400 text-rose-800 rounded-xl px-3 py-1 text-xs font-bold flex items-center justify-between shadow-sm">
-                <span id="invasion-banner-text">🚨 삐뚤이 왕국이 침략했어요! 빨간 땅을 눌러 막아주세요!</span>
+                <span id="invasion-banner-text" class="truncate">🚨 삐뚤이 왕국 침략! 빨간 땅을 눌러 막아주세요!</span>
                 <span id="invasion-timer-text" class="font-jua text-sm text-rose-600 shrink-0 ml-1">25초</span>
             </div>
 
@@ -239,23 +259,23 @@
             </div>
         </main>
 
-        <!-- 4. 하단 액션 네비게이션 바 (상점, 룰렛, 도감/업적, 자동방어막 표시) -->
+        <!-- 4. 하단 액션 네비게이션 바 (상점, 룰렛, 도감·업적) -->
         <footer class="bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-2 z-20">
-            <button onclick="openShopModal()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
+            <button onclick="openShopModal()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 rounded-2xl py-2 flex items-center justify-center gap-1 font-jua text-sm">
                 <span>🛒</span><span>아이템 상점</span>
             </button>
-            <button onclick="openRouletteModal()" class="btn-3d relative bg-purple-100 hover:bg-purple-200 text-purple-900 border-b-4 border-purple-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
+            <button onclick="openRouletteModal()" class="btn-3d relative bg-purple-100 hover:bg-purple-200 text-purple-900 border-b-4 border-purple-300 rounded-2xl py-2 flex items-center justify-center gap-1 font-jua text-sm">
                 <span>🎰</span><span>행운 룰렛</span>
                 <span id="ticket-badge" class="hidden absolute -top-1.5 -right-1 bg-rose-500 text-white text-[10px] font-bold px-1.5 rounded-full border border-white">1</span>
             </button>
-            <button onclick="openCodexModal()" class="btn-3d relative bg-amber-100 hover:bg-amber-200 text-amber-950 border-b-4 border-amber-300 rounded-2xl py-1.5 flex items-center justify-center gap-1.5 font-jua text-sm">
-                <span>👑</span><span>도감·업적</span>
+            <button onclick="openCodexModal()" class="btn-3d relative bg-amber-100 hover:bg-amber-200 text-amber-950 border-b-4 border-amber-300 rounded-2xl py-2 flex items-center justify-center gap-1 font-jua text-sm">
+                <span>🏆</span><span>도감·업적</span>
                 <span id="codex-dot" class="hidden absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full animate-bounce"></span>
             </button>
         </footer>
 
         <!-- 토스트 알림 컨테이너 -->
-        <div id="toast-container" class="pointer-events-none fixed sm:absolute top-24 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-[380px] flex flex-col items-center gap-1.5"></div>
+        <div id="toast-container" class="pointer-events-none fixed sm:absolute top-28 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-[380px] flex flex-col items-center gap-1.5"></div>
 
         <!-- 코인 폭포 / 컨페티 캔버스 -->
         <canvas id="fx-canvas" class="hidden fixed sm:absolute inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -266,14 +286,14 @@
         <div id="modal-math" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-3">
             <div id="math-card" class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-sky-300 shadow-2xl overflow-hidden">
                 <div id="math-header" class="bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                        <span id="math-icon" class="text-2xl bg-white/20 rounded-xl w-9 h-9 flex items-center justify-center">👾</span>
-                        <div>
-                            <div id="math-title" class="font-jua text-base leading-tight">슬라임 정복</div>
-                            <div id="math-subtitle" class="text-xs text-amber-200 font-bold">보상: +80G</div>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="math-icon" class="text-2xl bg-white/20 rounded-xl w-9 h-9 flex items-center justify-center shrink-0">👾</span>
+                        <div class="min-w-0">
+                            <div id="math-title" class="font-jua text-base leading-tight truncate">슬라임 숲 정복</div>
+                            <div id="math-subtitle" class="text-xs text-amber-200 font-bold truncate">보상: +80G</div>
                         </div>
                     </div>
-                    <button onclick="closeMathModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-sm">✕</button>
+                    <button onclick="closeMathModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold text-sm shrink-0">✕</button>
                 </div>
 
                 <div class="bg-slate-50 px-4 py-2 flex justify-between items-center border-b border-slate-200">
@@ -283,20 +303,20 @@
 
                 <div class="p-4">
                     <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 mb-3 min-h-[105px] flex flex-col items-center justify-center text-center">
-                        <span id="math-tag" class="text-[11px] font-bold text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1.5">구구단</span>
+                        <span id="math-tag" class="text-[11px] font-bold text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1.5">2학년 · 구구단</span>
                         <div id="math-question" class="font-jua text-2xl sm:text-[26px] text-slate-800 leading-snug break-keep">7 × 8 = ?</div>
                     </div>
 
-                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold"></div>
+                    <div id="math-feedback" class="hidden mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold break-keep"></div>
 
                     <div id="math-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
 
                     <!-- 아이템 사용 바 -->
                     <div class="flex gap-2">
-                        <button id="btn-math-hint" onclick="useHintInMath()" class="btn-3d flex-1 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1">
+                        <button id="btn-math-hint" onclick="useHintInMath()" class="btn-3d flex-1 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1 disabled:opacity-45">
                             🔍 힌트 돋보기 (<span id="math-hint-cnt">1</span>)
                         </button>
-                        <button id="btn-math-shield" onclick="useShieldInDefense()" class="hidden btn-3d flex-1 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1">
+                        <button id="btn-math-shield" onclick="useShieldInDefense()" class="hidden btn-3d flex-1 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs sm:text-sm flex items-center justify-center gap-1 disabled:opacity-45">
                             🛡️ 방패 즉시격퇴 (<span id="math-shield-cnt">1</span>)
                         </button>
                     </div>
@@ -314,11 +334,12 @@
                 <div class="p-5">
                     <div id="boss-intro-icon" class="text-7xl my-2 animate-bounce">👑</div>
                     <h3 id="boss-intro-name" class="font-jua text-2xl text-slate-800">킹 슬라임 마왕</h3>
-                    <p id="boss-intro-desc" class="text-xs font-bold text-slate-500 mt-1 mb-4">25칸을 모두 정복했어요! 보스를 물리치고 막대한 골드와 왕관을 얻어 다음 대륙으로 떠나세요!</p>
+                    <p class="text-xs font-bold text-slate-500 mt-1 mb-4 break-keep">25칸을 모두 정복했어요! 보스를 물리치고 막대한 골드와 왕관을 얻어 다음 대륙으로 떠나세요!</p>
                     <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4 text-xs font-bold text-amber-900 space-y-1">
                         <div>❤️ 보스 체력: <span id="boss-intro-hp" class="text-rose-600">HP 5</span></div>
                         <div>💰 처치 보상: <span id="boss-intro-reward" class="text-emerald-600">3,000G + 타격 보너스</span></div>
-                        <div>👑 특별 보상: <span id="boss-intro-crown" class="text-indigo-600">초원 왕관 + 룰렛 티켓</span></div>
+                        <div>👑 특별 보상: <span id="boss-intro-crown" class="text-indigo-600">🌿 초원 왕관 + 룰렛 티켓 2장</span></div>
+                        <div id="boss-intro-dragon" class="hidden text-purple-700">🐉 드래곤 탑 보너스: 공격력 +1!</div>
                     </div>
                     <div class="space-y-2">
                         <button onclick="startBossBattle()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white border-b-4 border-rose-800 shadow-lg">
@@ -343,27 +364,27 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span id="boss-combo-badge" class="text-xs font-bold bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full">🔥 0콤보</span>
-                            <button onclick="retreatBossBattle()" class="text-xs bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg font-bold">후퇴</button>
+                            <button onclick="retreatBossBattle()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-bold">후퇴</button>
                         </div>
                     </div>
 
                     <!-- 보스 그래픽 & 이펙트 -->
                     <div class="flex items-center gap-3 bg-white/10 rounded-2xl p-2.5 border border-white/10 relative">
-                        <div id="boss-avatar-wrap" class="relative w-16 h-16 bg-rose-500/20 rounded-2xl flex items-center justify-center text-5xl shrink-0">
+                        <div class="relative w-16 h-16 bg-rose-500/20 rounded-2xl flex items-center justify-center text-5xl shrink-0">
                             <span id="boss-avatar">👑</span>
                             <span id="boss-slash-fx" class="hidden absolute inset-0 flex items-center justify-center text-5xl pointer-events-none">💥</span>
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-end mb-1">
                                 <span id="boss-name-label" class="font-jua text-base text-amber-300 truncate">킹 슬라임 마왕</span>
-                                <span id="boss-hp-text" class="font-jua text-xs text-rose-300">5 / 5</span>
+                                <span id="boss-hp-text" class="font-jua text-xs text-rose-300 shrink-0 ml-1">5 / 5</span>
                             </div>
                             <div class="w-full h-3.5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
                                 <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 100%;"></div>
                             </div>
-                            <div class="text-[11px] text-emerald-300 font-bold mt-1 flex justify-between">
-                                <span>3콤보 시 🔥2배 크리티컬!</span>
-                                <span id="boss-earned-gold">누적 +0G</span>
+                            <div class="text-[11px] text-emerald-300 font-bold mt-1 flex justify-between items-center">
+                                <span id="boss-atk-info">3콤보 시 🔥2배!</span>
+                                <span id="boss-earned-gold" class="shrink-0">누적 +0G</span>
                             </div>
                         </div>
                     </div>
@@ -376,16 +397,16 @@
                         <div id="boss-question" class="font-jua text-2xl text-slate-800 leading-snug break-keep">8 × 7 = ?</div>
                     </div>
 
-                    <div id="boss-feedback" class="hidden mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold"></div>
+                    <div id="boss-feedback" class="hidden mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold break-keep"></div>
 
                     <div id="boss-choices" class="grid grid-cols-2 gap-2.5 mb-3"></div>
 
                     <!-- 보스전 아이템 -->
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-boss-hint" onclick="useHintInBoss()" class="btn-3d py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs flex items-center justify-center gap-1">
+                        <button id="btn-boss-hint" onclick="useHintInBoss()" class="btn-3d py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border-b-4 border-amber-300 font-jua text-xs flex items-center justify-center gap-1 disabled:opacity-45">
                             🔍 힌트 (<span id="boss-hint-cnt">1</span>)
                         </button>
-                        <button id="btn-boss-shield" onclick="useShieldStrikeInBoss()" class="btn-3d py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs flex items-center justify-center gap-1">
+                        <button id="btn-boss-shield" onclick="useShieldStrikeInBoss()" class="btn-3d py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300 font-jua text-xs flex items-center justify-center gap-1 disabled:opacity-45">
                             🛡️ 방패 강타 (<span id="boss-shield-cnt">1</span>)
                         </button>
                     </div>
@@ -398,7 +419,7 @@
             <div class="animate-modal bg-white w-full max-w-[380px] rounded-[32px] border-4 border-amber-400 shadow-2xl overflow-hidden text-center p-6">
                 <div class="text-6xl mb-2 animate-bounce">🏆</div>
                 <h2 class="font-jua text-3xl text-amber-500 drop-shadow-sm mb-1">보스 처치 대성공!</h2>
-                <p id="boss-win-sub" class="text-xs font-bold text-slate-600 mb-4">대륙을 지켜내고 막대한 보물을 얻었어요!</p>
+                <p class="text-xs font-bold text-slate-600 mb-4">대륙을 지켜내고 막대한 보물을 얻었어요!</p>
 
                 <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 mb-4 space-y-1.5 text-sm font-bold text-slate-700">
                     <div class="flex justify-between">
@@ -454,11 +475,11 @@
                     <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-4 space-y-1.5 text-sm font-bold text-slate-700">
                         <div class="flex justify-between">
                             <span>현재 수익 (2초마다)</span>
-                            <span id="upg-cur-income" class="text-emerald-600">+5G</span>
+                            <span id="upg-cur-income" class="text-emerald-600">+6G</span>
                         </div>
                         <div id="upg-next-row" class="flex justify-between">
                             <span>업그레이드 후</span>
-                            <span id="upg-next-income" class="text-amber-600">+12G</span>
+                            <span id="upg-next-income" class="text-amber-600">+13G</span>
                         </div>
                     </div>
                     <div class="space-y-2">
@@ -481,31 +502,31 @@
                     <button onclick="closeModal('modal-shop')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
                 </div>
                 <div class="p-4 space-y-3">
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-50 border-2 border-sky-200">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-3xl">🛡️</span>
-                            <div>
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-50 border-2 border-sky-200 gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-3xl shrink-0">🛡️</span>
+                            <div class="min-w-0">
                                 <div class="font-jua text-base text-slate-800">만능 방패 <span class="text-xs text-sky-600">(보유: <span id="shop-shield-cnt">1</span>)</span></div>
                                 <div class="text-[11px] font-bold text-slate-500">침략 즉시 격퇴 / 보스전 방패 강타!</div>
                             </div>
                         </div>
                         <button onclick="buyItem('shield', 150)" class="btn-3d px-3 py-2 rounded-xl font-jua text-sm bg-sky-500 text-white border-b-4 border-sky-700 shrink-0">150G</button>
                     </div>
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border-2 border-amber-200">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-3xl">🔍</span>
-                            <div>
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border-2 border-amber-200 gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-3xl shrink-0">🔍</span>
+                            <div class="min-w-0">
                                 <div class="font-jua text-base text-slate-800">힌트 돋보기 <span class="text-xs text-amber-600">(보유: <span id="shop-hint-cnt">1</span>)</span></div>
-                                <div class="text-[11px] font-bold text-slate-500">틀린 보기 2개를 쏙 지워줘요!</div>
+                                <div class="text-[11px] font-bold text-slate-500">틀린 보기 2개 제거 & 풀이 힌트 표시!</div>
                             </div>
                         </div>
                         <button onclick="buyItem('hint', 100)" class="btn-3d px-3 py-2 rounded-xl font-jua text-sm bg-amber-500 text-white border-b-4 border-amber-700 shrink-0">100G</button>
                     </div>
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-purple-50 border-2 border-purple-200">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-3xl">🎫</span>
-                            <div>
-                                <div class="font-jua text-base text-slate-800">룰렛 티켓 <span class="text-xs text-purple-600">(보유: <span id="shop-ticket-cnt">0</span>)</span></div>
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-purple-50 border-2 border-purple-200 gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-3xl shrink-0">🎫</span>
+                            <div class="min-w-0">
+                                <div class="font-jua text-base text-slate-800">룰렛 티켓 <span class="text-xs text-purple-600">(보유: <span id="shop-ticket-cnt">1</span>)</span></div>
                                 <div class="text-[11px] font-bold text-slate-500">꽝 없는 행운의 룰렛 1회 이용!</div>
                             </div>
                         </div>
@@ -528,7 +549,7 @@
                         <div id="roulette-label" class="font-jua text-xl text-purple-900">버튼을 눌러 돌려보세요!</div>
                     </div>
                     <div class="text-xs font-bold text-slate-500 mb-3">
-                        보유 티켓: <span id="roulette-ticket-cnt" class="text-purple-600 text-sm">0</span>장 (티켓이 없으면 200G로 돌릴 수 있어요)
+                        보유 티켓: <span id="roulette-ticket-cnt" class="text-purple-600 text-sm">1</span>장 (티켓이 없으면 200G로 돌릴 수 있어요)
                     </div>
                     <button id="btn-spin-roulette" onclick="spinRoulette()" class="btn-3d w-full py-3.5 rounded-2xl font-jua text-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white border-b-4 border-purple-800 shadow-lg">
                         🎰 룰렛 돌리기!
@@ -541,25 +562,25 @@
         <div id="modal-codex" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-3">
             <div class="animate-modal bg-white w-full max-w-[410px] rounded-[28px] border-4 border-amber-300 shadow-2xl overflow-hidden">
                 <div class="bg-gradient-to-r from-amber-400 to-yellow-500 px-4 py-3 text-amber-950 flex justify-between items-center">
-                    <h2 class="font-jua text-lg">👑 대륙 도감 & 업적</h2>
+                    <h2 class="font-jua text-lg">🏆 대륙 도감 & 업적</h2>
                     <button onclick="closeModal('modal-codex')" class="w-8 h-8 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center font-bold">✕</button>
                 </div>
                 <div class="p-4 max-h-[70vh] overflow-y-auto no-scrollbar space-y-4">
                     <!-- 수집한 왕관 -->
                     <div>
-                        <h3 class="font-jua text-sm text-slate-700 mb-2">👑 수집한 대륙 왕관</h3>
+                        <h3 class="font-jua text-sm text-slate-700 mb-2">👑 정복한 대륙 왕관</h3>
                         <div id="codex-crowns" class="grid grid-cols-5 gap-1.5"></div>
                     </div>
                     <!-- 업적 목록 -->
                     <div>
-                        <h3 class="font-jua text-sm text-slate-700 mb-2">🏆 왕국 업적 & 보너스</h3>
+                        <h3 class="font-jua text-sm text-slate-700 mb-2">🎖️ 왕국 업적 & 골드 보상</h3>
                         <div id="codex-achievements" class="space-y-2"></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 10. 설정 & 초기화 모달 -->
+        <!-- 10. 설정 & 기록 모달 -->
         <div id="modal-settings" class="hidden fixed sm:absolute inset-0 bg-slate-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
             <div class="animate-modal bg-white w-full max-w-[360px] rounded-[28px] border-4 border-slate-300 shadow-2xl overflow-hidden">
                 <div class="bg-slate-700 px-4 py-3 text-white flex justify-between items-center">
@@ -569,6 +590,7 @@
                 <div class="p-5 space-y-4">
                     <div class="bg-slate-50 rounded-2xl p-3.5 text-sm text-slate-600 space-y-1 font-bold">
                         <div class="text-slate-800 mb-1">📊 나의 수학 모험 기록</div>
+                        <div>• 학습 학년: <span id="stat-grade" class="text-amber-600">초등학교 2학년</span></div>
                         <div>• 현재 대륙: <span id="stat-stage" class="text-emerald-600">Stage 1</span></div>
                         <div>• 총 맞힌 문제: <span id="stat-solved" class="text-indigo-600">0</span>문제</div>
                         <div>• 최고 연속 콤보: <span id="stat-combo" class="text-orange-600">0</span>콤보</div>
@@ -594,14 +616,14 @@
         <div id="modal-cloud" class="hidden fixed sm:absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-40 flex items-center justify-center p-3">
             <div class="animate-modal bg-white w-full max-w-[400px] rounded-[28px] border-4 border-sky-400 shadow-2xl overflow-hidden">
                 <div class="bg-gradient-to-r from-sky-500 to-indigo-600 px-4 py-3 text-white flex justify-between items-center">
-                    <h2 class="font-jua text-lg">☁️ 왕국 클라우드 저장소</h2>
+                    <h2 class="font-jua text-lg">☁️ 왕국 클라우드 & 명예의 전당</h2>
                     <button onclick="closeModal('modal-cloud')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center font-bold">✕</button>
                 </div>
 
                 <!-- 모달 탭 -->
                 <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1.5 border-b border-slate-200">
-                    <button id="tab-cloud-account" onclick="switchCloudTab('account')" class="py-2 rounded-xl font-jua text-sm bg-white text-indigo-600 shadow">🔑 내 클라우드</button>
-                    <button id="tab-cloud-rank" onclick="switchCloudTab('leaderboard')" class="py-2 rounded-xl font-jua text-sm text-slate-500">🏆 명예의 전당</button>
+                    <button id="tab-cloud-account" onclick="switchCloudTab('account')" class="py-2 rounded-xl font-jua text-sm bg-white text-indigo-600 shadow">☁️ 내 클라우드</button>
+                    <button id="tab-cloud-rank" onclick="switchCloudTab('leaderboard')" class="py-2 rounded-xl font-jua text-sm text-slate-500">👑 명예의 전당</button>
                 </div>
 
                 <div class="p-4 max-h-[72vh] overflow-y-auto no-scrollbar">
@@ -610,7 +632,7 @@
                         <!-- 미로그인 화면 -->
                         <div id="cloud-logged-out-view" class="space-y-3">
                             <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
-                                <button id="btn-mode-login" onclick="setCloudAuthMode('login')" class="py-1.5 rounded-lg font-jua text-xs bg-indigo-500 text-white shadow">🔑 이어하기 (로그인)</button>
+                                <button id="btn-mode-login" onclick="setCloudAuthMode('login')" class="py-1.5 rounded-lg font-jua text-xs bg-indigo-500 text-white shadow">🔑 기존 왕국 로그인</button>
                                 <button id="btn-mode-register" onclick="setCloudAuthMode('register')" class="py-1.5 rounded-lg font-jua text-xs text-slate-600">✨ 새 왕국 등록</button>
                             </div>
 
@@ -621,12 +643,12 @@
                             <div class="space-y-2">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">왕국 닉네임</label>
-                                    <input id="input-cloud-nick" type="text" maxlength="16" placeholder="예: 수학왕민수" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
+                                    <input id="input-cloud-nick" type="text" maxlength="20" placeholder="예: 수학왕민수" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (숫자 4자리 권장)</label>
                                     <div class="relative">
-                                        <input id="input-cloud-pw" type="password" maxlength="16" placeholder="비밀번호 입력" class="w-full px-3 py-2.5 pr-12 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
+                                        <input id="input-cloud-pw" type="password" maxlength="20" placeholder="비밀번호 입력" class="w-full px-3 py-2.5 pr-12 rounded-xl border-2 border-slate-200 focus:border-indigo-400 outline-none text-sm font-bold">
                                         <button type="button" onclick="toggleCloudPwVisibility()" id="btn-toggle-pw" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">보기</button>
                                     </div>
                                 </div>
@@ -635,7 +657,7 @@
                             <div id="cloud-auth-msg" class="hidden text-xs font-bold rounded-xl px-3 py-2 text-center"></div>
 
                             <button id="btn-cloud-submit" onclick="cloudAuthSubmit()" class="btn-3d w-full py-3 rounded-2xl font-jua text-lg bg-gradient-to-r from-indigo-500 to-sky-500 text-white border-b-4 border-indigo-800 shadow">
-                                🔑 클라우드 이어하기
+                                🔑 기존 왕국 불러오기
                             </button>
                             <button onclick="closeModal('modal-cloud')" class="w-full py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">
                                 로그인 없이 바로 플레이
@@ -645,14 +667,14 @@
                         <!-- 로그인 상태 화면 -->
                         <div id="cloud-logged-in-view" class="hidden space-y-3">
                             <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 text-center">
-                                <div class="text-xs font-bold text-emerald-700">클라우드 연동 중</div>
+                                <div class="text-xs font-bold text-emerald-700">클라우드 자동 저장 연동 중</div>
                                 <div id="cloud-profile-nick" class="font-jua text-2xl text-slate-800 mt-0.5">수학왕</div>
                                 <div id="cloud-last-saved" class="text-[11px] font-bold text-slate-500 mt-1">최근 저장: 아직 없음</div>
                             </div>
 
                             <div class="space-y-2">
                                 <button onclick="cloudSaveNow(false)" class="btn-3d w-full py-2.5 rounded-2xl font-jua text-base bg-emerald-500 hover:bg-emerald-400 text-white border-b-4 border-emerald-700">
-                                    ☁️ 지금 바로 클라우드 저장
+                                    ☁️ 지금 저장
                                 </button>
                                 <button onclick="cloudReloadFromServer()" class="btn-3d w-full py-2.5 rounded-2xl font-jua text-base bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-4 border-sky-300">
                                     📥 클라우드에서 다시 불러오기
@@ -668,7 +690,7 @@
                             <summary class="font-bold text-slate-600 cursor-pointer select-none">⚙️ 서버 주소 설정 (Apps Script 웹 앱 URL)</summary>
                             <div class="mt-2.5 space-y-2">
                                 <p class="text-[11px] text-slate-500 leading-relaxed">
-                                    기본 클라우드 서버가 이미 연결되어 있습니다. 다른 서버를 쓰려면 아래 주소를 변경하고, 원래대로 돌리려면 [기본 주소 복원]을 눌러주세요.
+                                    기본 구글 시트 서버가 연결되어 있습니다. 개인 서버 URL을 쓰려면 아래에 입력하고, 원래대로 돌리려면 [기본 주소 복원]을 눌러주세요.
                                 </p>
                                 <input id="input-cloud-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
                                 <div class="grid grid-cols-2 gap-1.5">
@@ -706,12 +728,11 @@
         const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbx7G1mS5V9AjuL-yyw2eUNAST5wsfIEOXqilAoAoPpP-Tbhv2WpQyMISAz40baPRUUEDw/exec";
         const CLOUD_URL_KEY = 'math_tycoon_cloud_url';
         const CLOUD_SESSION_KEY = 'math_tycoon_cloud_session';
+        const SAVE_KEY = 'math_kingdom_tycoon_v5';
 
         /* =========================================================================
-           1. 게임 상수: 대륙 테마(5개+무한), 보스, 건물(9종), 업적
+           1. 게임 상수: 대륙 테마(5개+무한), 보스, 건물(9종), 업적, 1~6학년 단원
         ========================================================================= */
-        const SAVE_KEY = 'math_kingdom_tycoon_v3';
-
         const STAGES = [
             {
                 id: 1, name: '초원 왕국', icon: '🌿', title: '초원 탐험가',
@@ -719,7 +740,7 @@
                 headerBg: 'from-emerald-500 to-teal-600',
                 frameBg: 'from-emerald-300 to-teal-400',
                 castleIcon: '🪵', castleName: '나무 성', castleClick: 8,
-                enemies: [{ name: '슬라임', icon: '👾' }, { name: '고블린', icon: '👺' }],
+                meadowName: '초원 들판', forestName: '슬라임 숲', forestIcon: '👾',
                 boss: { name: '킹 슬라임 마왕', icon: '👑', hp: 5, reward: 3000, hitBonus: 120, crown: '🌿 초원 왕관' },
                 unlockBuilding: 'oasis'
             },
@@ -729,7 +750,7 @@
                 headerBg: 'from-amber-500 to-orange-600',
                 frameBg: 'from-amber-200 to-orange-300',
                 castleIcon: '🏰', castleName: '돌 성', castleClick: 20,
-                enemies: [{ name: '사막 전갈', icon: '🦂' }, { name: '고대 미라', icon: '🤕' }],
+                meadowName: '모래 언덕', forestName: '전갈 협곡', forestIcon: '🦂',
                 boss: { name: '파라오 스콜피온', icon: '🦂', hp: 6, reward: 7500, hitBonus: 250, crown: '🏜️ 사막 왕관' },
                 unlockBuilding: 'icefort'
             },
@@ -738,8 +759,8 @@
                 bodyBg: 'from-sky-400 to-blue-700',
                 headerBg: 'from-sky-500 to-blue-600',
                 frameBg: 'from-cyan-200 to-sky-400',
-                castleIcon: '👑', castleName: '황금 성', castleClick: 45,
-                enemies: [{ name: '눈사람 예티', icon: '☃️' }, { name: '서리 기사', icon: '🥶' }],
+                castleIcon: '💎', castleName: '수정 성', castleClick: 45,
+                meadowName: '눈꽃 벌판', forestName: '서리 숲', forestIcon: '☃️',
                 boss: { name: '서리 거인 대왕', icon: '❄️', hp: 7, reward: 15000, hitBonus: 450, crown: '❄️ 얼음 왕관' },
                 unlockBuilding: 'dragontower'
             },
@@ -748,8 +769,8 @@
                 bodyBg: 'from-rose-600 to-purple-900',
                 headerBg: 'from-rose-600 to-purple-700',
                 frameBg: 'from-orange-400 to-rose-600',
-                castleIcon: '🌩️', castleName: '하늘 성', castleClick: 90,
-                enemies: [{ name: '화염 임프', icon: '🔥' }, { name: '용암 골렘', icon: '🗿' }],
+                castleIcon: '👑', castleName: '황금 성', castleClick: 90,
+                meadowName: '화산 지대', forestName: '용암 동굴', forestIcon: '🔥',
                 boss: { name: '불꽃 드래곤 로드', icon: '🐉', hp: 8, reward: 30000, hitBonus: 800, crown: '🌋 화산 왕관' },
                 unlockBuilding: null
             },
@@ -758,33 +779,73 @@
                 bodyBg: 'from-indigo-900 to-fuchsia-900',
                 headerBg: 'from-indigo-700 to-purple-800',
                 frameBg: 'from-indigo-400 to-purple-600',
-                castleIcon: '✨', castleName: '별빛 궁전', castleClick: 160,
-                enemies: [{ name: '별빛 외계인', icon: '👽' }, { name: '운석 골렘', icon: '☄️' }],
+                castleIcon: '✨', castleName: '하늘 성', castleClick: 160,
+                meadowName: '은하 초원', forestName: '운석 숲', forestIcon: '👽',
                 boss: { name: '은하계 수학 마신', icon: '👾', hp: 9, reward: 50000, hitBonus: 1500, crown: '🌌 우주 왕관' },
                 unlockBuilding: null
             }
         ];
 
         const BUILDINGS = {
-            farm: { id: 'farm', name: '햇살 농장', icon: '🌾', cost: 50, income: 6, unlockStage: 1, desc: '싱싱한 작물을 키워 기본 골드를 모아요.' },
-            bakery: { id: 'bakery', name: '고소한 빵집', icon: '🥐', cost: 160, income: 18, unlockStage: 1, desc: '맛있는 빵을 팔아 골드를 벌어요.' },
-            icecream: { id: 'icecream', name: '아이스크림 가게', icon: '🍦', cost: 400, income: 45, unlockStage: 1, desc: '달콤한 인기 만점 아이스크림 가게!' },
-            park: { id: 'park', name: '반짝 놀이공원', icon: '🎡', cost: 950, income: 115, unlockStage: 1, desc: '왕국 최고의 수익을 내는 기본 명소!' },
-            tower: { id: 'tower', name: '마법 방어탑', icon: '🗼', cost: 300, income: 12, unlockStage: 1, desc: '침략 제한시간 +5초 & 자동 방어막 충전!' },
-            lab: { id: 'lab', name: '수학 연구소', icon: '💎', cost: 450, income: 20, unlockStage: 1, desc: '정답 보너스 골드 증가 & 피버 빠른 충전!' },
-            oasis: { id: 'oasis', name: '오아시스 시장', icon: '🌴', cost: 1600, income: 220, unlockStage: 2, desc: '[Stage 2 해금] 높은 수익 + 보물상자 출현율 UP!' },
-            icefort: { id: 'icefort', name: '얼음 성채', icon: '❄️', cost: 3200, income: 450, unlockStage: 3, desc: '[Stage 3 해금] 높은 수익 + 침략 지연 & 방어시간 대폭 UP!' },
-            dragontower: { id: 'dragontower', name: '드래곤 탑', icon: '🐉', cost: 6500, income: 950, unlockStage: 4, desc: '[Stage 4 해금] 엄청난 수익 + 정답 보너스 대폭 UP!' }
+            farm:        { id: 'farm',        name: '농장',           icon: '🌾', cost: 50,   income: 6,   unlockStage: 1, desc: '싱싱한 작물을 키워 기본 골드를 모아요.' },
+            bakery:      { id: 'bakery',      name: '빵집',           icon: '🥐', cost: 160,  income: 18,  unlockStage: 1, desc: '고소한 빵을 팔아 골드를 벌어요.' },
+            icecream:    { id: 'icecream',    name: '아이스크림 가게', icon: '🍦', cost: 400,  income: 45,  unlockStage: 1, desc: '달콤한 인기 만점 아이스크림 가게!' },
+            park:        { id: 'park',        name: '놀이공원',       icon: '🎡', cost: 950,  income: 115, unlockStage: 1, desc: '왕국 최고의 수익을 내는 기본 명소!' },
+            tower:       { id: 'tower',       name: '마법 방어탑',    icon: '🗼', cost: 300,  income: 12,  unlockStage: 1, desc: '침략 방어시간 +5초 & 주기적 자동 방어막 충전!' },
+            lab:         { id: 'lab',         name: '수학 연구소',    icon: '💎', cost: 450,  income: 20,  unlockStage: 1, desc: '정답 보너스 골드 증가 & 피버 타임 빠른 충전!' },
+            oasis:       { id: 'oasis',       name: '오아시스 시장',  icon: '🌴', cost: 1600, income: 220, unlockStage: 2, desc: '[Stage 2 해금] 높은 수익 + 보물상자 출현율 UP!' },
+            icefort:     { id: 'icefort',     name: '얼음 성채',      icon: '❄️', cost: 3200, income: 450, unlockStage: 3, desc: '[Stage 3 해금] 높은 수익 + 방어시간 대폭 UP!' },
+            dragontower: { id: 'dragontower', name: '드래곤 탑',      icon: '🐉', cost: 6500, income: 950, unlockStage: 4, desc: '[Stage 4 해금] 최고 수익 + 보스전 추가 공격력 +1!' }
         };
 
         const ACHIEVEMENTS = [
-            { id: 'first_land', title: '첫 영토 정복', desc: '새로운 땅 1칸 정복하기', reward: 100, check: s => getConqueredCount(s) >= 2 || s.stage > 1 },
-            { id: 'combo_5', title: '불타는 5콤보', desc: '5문제 연속 정답 달성', reward: 200, check: s => s.stats.maxCombo >= 5 },
-            { id: 'build_6', title: '왕국 건축가', desc: '건물 6개 이상 짓기', reward: 300, check: s => getBuildingCount(s) >= 6 },
-            { id: 'boss_1', title: '첫 보스 처치!', desc: '대륙 보스 1마리 물리치기', reward: 500, check: s => s.stats.bossesDefeated >= 1 },
-            { id: 'boss_3', title: '전설의 용사', desc: '대륙 보스 3마리 물리치기', reward: 1500, check: s => s.stats.bossesDefeated >= 3 },
-            { id: 'solve_50', title: '초등 2학년 수학 박사', desc: '수학 문제 총 50개 맞히기', reward: 1000, check: s => s.stats.totalSolved >= 50 }
+            { id: 'first_land', title: '첫 영토 정복', desc: '새로운 땅 1칸 정복하기', reward: 100,  check: s => getConqueredCount(s) >= 2 || s.stage > 1 },
+            { id: 'combo_5',    title: '불타는 5콤보', desc: '5문제 연속 정답 달성',   reward: 200,  check: s => s.stats.maxCombo >= 5 },
+            { id: 'build_6',    title: '왕국 건축가',  desc: '건물 6개 이상 짓기',     reward: 300,  check: s => getBuildingCount(s) >= 6 },
+            { id: 'boss_1',     title: '첫 보스 처치!', desc: '대륙 보스 1마리 물리치기', reward: 500,  check: s => s.stats.bossesDefeated >= 1 },
+            { id: 'boss_3',     title: '전설의 용사',  desc: '대륙 보스 3마리 물리치기', reward: 1500, check: s => s.stats.bossesDefeated >= 3 },
+            { id: 'solve_50',   title: '초등 수학 박사', desc: '수학 문제 총 50개 맞히기', reward: 1000, check: s => s.stats.totalSolved >= 50 }
         ];
+
+        // 2022 개정 초등 1~6학년 수학 단원 매핑
+        const GRADE_CURRICULUM = {
+            1: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g1_addsub',  label: '➕ 덧셈·뺄셈' },
+                { id: 'g1_twodigit',label: '🔢 두 자리 수' },
+                { id: 'g1_clock',   label: '⏰ 시계·규칙' }
+            ],
+            2: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g2_addsub',  label: '➕ 덧셈·뺄셈' },
+                { id: 'g2_mult',    label: '✖️ 구구단' },
+                { id: 'g2_place',   label: '📏 수·길이·시간' }
+            ],
+            3: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g3_addsub',  label: '➕ 덧셈·뺄셈' },
+                { id: 'g3_muldiv',  label: '➗ 곱셈·나눗셈' },
+                { id: 'g3_frac',    label: '🍰 분수·소수·도형' }
+            ],
+            4: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g4_big',     label: '🔢 큰 수·곱나' },
+                { id: 'g4_frac',    label: '🍰 분수·소수' },
+                { id: 'g4_angle',   label: '📐 각도·도형' }
+            ],
+            5: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g5_mix',     label: '🧮 혼합·약배수' },
+                { id: 'g5_frac',    label: '🍰 분수 연산' },
+                { id: 'g5_area',    label: '📐 넓이·평균·소수' }
+            ],
+            6: [
+                { id: 'all',        label: '🌈 전체' },
+                { id: 'g6_div',     label: '➗ 분·소 나눗셈' },
+                { id: 'g6_ratio',   label: '📊 비·백분율' },
+                { id: 'g6_vol',     label: '🧊 원·입체' }
+            ]
+        };
 
         /* =========================================================================
            2. Web Audio API 효과음 합성기
@@ -797,7 +858,9 @@
                     const AC = window.AudioContext || window.webkitAudioContext;
                     if (AC) this.ctx = new AC();
                 }
-                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
             },
             tone(freq, type, dur, vol = 0.14, delay = 0) {
                 if (!this.enabled) return;
@@ -810,23 +873,25 @@
                     o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
                     g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
                     g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
-                    o.connect(g); g.connect(this.ctx.destination);
+                    o.connect(g);
+                    g.connect(this.ctx.destination);
                     o.start(this.ctx.currentTime + delay);
                     o.stop(this.ctx.currentTime + delay + dur);
                 } catch (e) {}
             },
-            tap() { this.tone(520, 'sine', 0.06, 0.1); },
-            coin() { this.tone(987, 'sine', 0.07, 0.11, 0); this.tone(1318, 'sine', 0.13, 0.11, 0.05); },
-            build() { this.tone(330, 'triangle', 0.08, 0.15, 0); this.tone(440, 'triangle', 0.08, 0.15, 0.07); this.tone(660, 'triangle', 0.14, 0.15, 0.14); },
+            tap()     { this.tone(540, 'sine', 0.06, 0.1); },
+            spin()    { this.tone(680, 'triangle', 0.05, 0.09); },
+            coin()    { this.tone(987, 'sine', 0.07, 0.11, 0); this.tone(1318, 'sine', 0.13, 0.11, 0.05); },
+            build()   { this.tone(330, 'triangle', 0.08, 0.15, 0); this.tone(440, 'triangle', 0.08, 0.15, 0.07); this.tone(660, 'triangle', 0.14, 0.15, 0.14); },
             correct() { this.tone(523, 'triangle', 0.1, 0.16, 0); this.tone(659, 'triangle', 0.1, 0.16, 0.08); this.tone(784, 'triangle', 0.2, 0.18, 0.16); },
-            wrong() { this.tone(260, 'sawtooth', 0.13, 0.12, 0); this.tone(190, 'sawtooth', 0.2, 0.12, 0.12); },
-            hit() { this.tone(150, 'square', 0.12, 0.2, 0); this.tone(95, 'sawtooth', 0.18, 0.2, 0.06); },
-            fever() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.15, 0.16, i * 0.07)); },
+            wrong()   { this.tone(260, 'sawtooth', 0.13, 0.12, 0); this.tone(185, 'sawtooth', 0.22, 0.12, 0.12); },
+            hit()     { this.tone(150, 'square', 0.12, 0.18, 0); this.tone(95, 'sawtooth', 0.18, 0.18, 0.06); },
+            fever()   { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.15, 0.16, i * 0.07)); },
             victory() { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.18, 0.18, i * 0.1)); }
         };
 
         /* =========================================================================
-           3. 게임 상태 관리
+           3. 게임 상태 & 로컬 저장소 관리 (구버전 자동 호환)
         ========================================================================= */
         let state = null;
         let activeTileIdx = null;
@@ -836,7 +901,7 @@
         let currentProblem = null;
         let isAnswering = false;
 
-        // 실시간 휘발성 상태 (타이머용)
+        // 실시간 휘발성 상태
         let feverRemaining = 0;
         let invasion = null; // { tileIdx, remaining, isMiniBoss }
         let invasionCooldown = 35;
@@ -846,10 +911,10 @@
         let autoShieldCounter = 0;
 
         // 보스전 런타임 상태
-        let bossState = null; // { hp, maxHp, hearts, combo, earnedGold, problem }
+        let bossState = null;
 
         // 클라우드 연동 상태
-        let cloudAuthMode = 'login'; // 'login' | 'register'
+        let cloudAuthMode = 'login';
         let cloudState = {
             loggedIn: false,
             nickname: '',
@@ -880,17 +945,18 @@
 
         function createTilesForStage() {
             const tiles = [];
-            const treasureIdx = [2, 10, 14, 22];
-            const strongIdx = [0, 4, 20, 24];
+            const mineIdx = [2, 10, 14, 22];      // 황금 광산
+            const treasureIdx = [0, 4, 20, 24];   // 보물 구역 (2문제 고보상)
+            const forestIdx = [6, 8, 16, 18, 1, 3, 21, 23]; // 슬라임 숲
             for (let i = 0; i < 25; i++) {
-                let kind = 'normal';
+                let kind = 'meadow'; // 초원
                 if (i === 12) kind = 'castle';
-                else if (strongIdx.includes(i)) kind = 'strong';
                 else if (treasureIdx.includes(i)) kind = 'treasure';
+                else if (mineIdx.includes(i)) kind = 'mine';
+                else if (forestIdx.includes(i)) kind = 'forest';
                 tiles.push({
                     index: i,
                     kind,
-                    enemyVariant: i % 2,
                     conquered: i === 12,
                     building: null
                 });
@@ -903,11 +969,11 @@
                 stage: 1,
                 maxStageReached: 1,
                 gold: 60,
-                unit: 'all',
+                grade: 2,
+                topic: 'all',
                 combo: 0,
                 peaceMode: false,
                 sound: true,
-                bossDefeatedInStage: false,
                 bossIntroShown: false,
                 items: { shield: 1, hint: 1, ticket: 1 },
                 crowns: [],
@@ -917,15 +983,43 @@
             };
         }
 
+        function mergeWithDefaultState(p) {
+            const def = createDefaultState();
+            const merged = Object.assign(def, p || {});
+            merged.items = Object.assign(def.items, (p && p.items) || {});
+            merged.stats = Object.assign(def.stats, (p && p.stats) || {});
+            // 구버전 호환: grade 없으면 2학년 기본값
+            const g = Number(merged.grade);
+            merged.grade = (g >= 1 && g <= 6) ? g : 2;
+            const validTopics = GRADE_CURRICULUM[merged.grade].map(t => t.id);
+            if (!merged.topic || !validTopics.includes(merged.topic)) {
+                merged.topic = 'all';
+            }
+            if (!Array.isArray(merged.crowns)) merged.crowns = [];
+            if (!Array.isArray(merged.claimedAchievements)) merged.claimedAchievements = [];
+            if (!Array.isArray(merged.tiles) || merged.tiles.length !== 25) {
+                merged.tiles = createTilesForStage();
+            } else {
+                // 구버전 타일 kind 호환 ('normal' -> 'meadow', 'strong' -> 'treasure')
+                merged.tiles = merged.tiles.map((t, idx) => ({
+                    index: idx,
+                    kind: t.kind === 'normal' ? 'meadow' : t.kind === 'strong' ? 'treasure' : (t.kind || (idx === 12 ? 'castle' : 'meadow')),
+                    conquered: idx === 12 ? true : Boolean(t.conquered),
+                    building: (t.building && BUILDINGS[t.building.id]) ? { id: t.building.id, level: Math.min(3, Math.max(1, Number(t.building.level) || 1)) } : null
+                }));
+            }
+            return merged;
+        }
+
         function loadGame() {
-            const keys = [SAVE_KEY, 'math_kingdom_tycoon_v2', 'math_kingdom_tycoon_v1'];
+            const keys = [SAVE_KEY, 'math_kingdom_tycoon_v3', 'math_kingdom_tycoon_v2', 'math_kingdom_tycoon_v1'];
             for (const k of keys) {
                 try {
                     const raw = localStorage.getItem(k);
                     if (raw) {
-                        const p = JSON.parse(raw);
-                        if (p && Array.isArray(p.tiles) && p.tiles.length === 25) {
-                            state = mergeWithDefaultState(p);
+                        const parsed = JSON.parse(raw);
+                        if (parsed && Array.isArray(parsed.tiles) && parsed.tiles.length === 25) {
+                            state = mergeWithDefaultState(parsed);
                             SoundFX.enabled = state.sound;
                             return;
                         }
@@ -935,155 +1029,878 @@
             state = createDefaultState();
         }
 
-        function mergeWithDefaultState(p) {
-            const def = createDefaultState();
-            const merged = Object.assign(def, p);
-            merged.items = Object.assign(def.items, p.items || {});
-            merged.stats = Object.assign(def.stats, p.stats || {});
-            if (!Array.isArray(merged.crowns)) merged.crowns = [];
-            if (!Array.isArray(merged.claimedAchievements)) merged.claimedAchievements = [];
-            if (!Array.isArray(merged.tiles) || merged.tiles.length !== 25) merged.tiles = createTilesForStage();
-            return merged;
-        }
-
         function saveGame() {
-            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) {}
         }
 
         /* =========================================================================
-           4. 초등학교 2학년 수학 문제 생성기 (스테이지별 미션 변주)
+           4. 초등 1~6학년 통합 수학 문제 생성기 (2022 개정 교육과정)
+              - 모든 문제 100% 정확한 정답, 4개 중복 없는 그럴듯한 보기, 단계별 힌트 제공
         ========================================================================= */
         function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
+        function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+        function lcm(a, b) { return Math.abs(a * b) / gcd(a, b); }
 
-        function makeChoices(ans, type = 'num') {
-            const set = new Set([ans]);
-            let guard = 0;
-            while (set.size < 4 && guard < 80) {
-                guard++;
-                const offsets = type === 'mult'
-                    ? [-9, -8, -7, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 7, 8, 9]
-                    : type === 'place'
-                        ? [-100, -10, -1, 1, 10, 100, -20, 20]
-                        : [-10, -3, -2, -1, 1, 2, 3, 10, -5, 5];
-                const c = ans + offsets[randInt(0, offsets.length - 1)];
-                if (c > 0 && c !== ans) set.add(c);
-            }
-            let fb = ans + 1;
-            while (set.size < 4) set.add(fb++);
-            return Array.from(set).sort(() => Math.random() - 0.5);
+        function fmtFrac(n, d) {
+            const g = gcd(n, d);
+            n /= g; d /= g;
+            return d === 1 ? String(n) : `${n}/${d}`;
         }
 
-        function generateMathProblem() {
-            let unit = state.unit;
-            if (unit === 'all') {
-                const pool = ['addsub', 'mult', 'place_time'];
-                unit = pool[randInt(0, pool.length - 1)];
-            }
-            // 스테이지가 올라갈수록 문장제/빈칸(□) 비중 증가
-            const advChance = Math.min(0.25 + (state.stage - 1) * 0.15, 0.7);
+        function fmtDec(num, maxDigits = 2) {
+            const f = Math.pow(10, maxDigits);
+            return String(Math.round(num * f) / f);
+        }
 
-            if (unit === 'addsub') {
-                if (Math.random() < advChance) {
-                    // □ 채우기
-                    const a = randInt(14, 48);
-                    const ans = randInt(12, 46);
-                    const sum = a + ans;
+        function shuffle(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 정수 기반 중복 없는 4지선다 생성기
+        function makeNumChoices(ans, mode = 'num', suffix = '', allowZero = false) {
+            const ansStr = `${ans}${suffix}`;
+            const set = new Set([ansStr]);
+            const numAns = Number(ans);
+            const minVal = allowZero ? 0 : 1;
+
+            const offsetMap = {
+                num:   [-10, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 10],
+                mult:  [-9, -8, -7, -6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 7, 8, 9],
+                place: [-100, -20, -10, -1, 1, 10, 20, 100],
+                big:   [-1000, -500, -100, -50, -10, 10, 50, 100, 500, 1000],
+                angle: [-30, -20, -15, -10, -5, 5, 10, 15, 20, 30]
+            };
+            const offsets = offsetMap[mode] || offsetMap.num;
+
+            let guard = 0;
+            while (set.size < 4 && guard < 150) {
+                guard++;
+                const c = numAns + pick(offsets);
+                if (c >= minVal && `${c}${suffix}` !== ansStr) {
+                    set.add(`${c}${suffix}`);
+                }
+            }
+            let step = 1;
+            while (set.size < 4) {
+                const c = numAns + step;
+                if (c >= minVal) set.add(`${c}${suffix}`);
+                step++;
+            }
+            return shuffle(Array.from(set));
+        }
+
+        // 문자열/분수/소수 기반 중복 없는 4지선다 생성기
+        function makeCustomChoices(ansStr, candidates) {
+            const set = new Set([String(ansStr)]);
+            for (const c of candidates) {
+                if (set.size >= 4) break;
+                if (c !== undefined && c !== null && String(c).trim() !== '' && String(c) !== String(ansStr)) {
+                    set.add(String(c));
+                }
+            }
+            let k = 1;
+            while (set.size < 4) {
+                set.add(`${k++}`);
+            }
+            return shuffle(Array.from(set));
+        }
+
+        // --- 1학년 문제 생성기 ---
+        function genGrade1(topic) {
+            const t = topic === 'all' ? pick(['g1_addsub', 'g1_twodigit', 'g1_clock']) : topic;
+
+            if (t === 'g1_addsub') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    // 받아올림 있는 한 자리 덧셈
+                    const a = randInt(5, 9);
+                    const b = randInt(11 - a, 9);
+                    const ans = a + b;
                     return {
-                        tag: '빈칸(□) 채우기',
-                        question: `${a} + □ = ${sum}\n□ 안에 알맞은 수는?`,
-                        answer: ans,
-                        hint: `${sum}에서 ${a}을(를) 빼면 □를 구할 수 있어요!`,
-                        choices: makeChoices(ans, 'num')
+                        tag: '1학년 · 덧셈 (받아올림)',
+                        question: `${a} + ${b} = ?`,
+                        answer: String(ans),
+                        hint: `${a}에 ${10 - a}을(를) 더해 10을 만든 뒤, 남은 ${b - (10 - a)}을(를) 더해요!`,
+                        choices: makeNumChoices(ans)
+                    };
+                } else if (r === 2) {
+                    // 받아내림 있는 뺄셈
+                    const a = randInt(11, 18);
+                    const b = randInt(a - 9, 9);
+                    const ans = a - b;
+                    return {
+                        tag: '1학년 · 뺄셈 (받아내림)',
+                        question: `${a} - ${b} = ?`,
+                        answer: String(ans),
+                        hint: `10에서 ${b}을(를) 빼면 ${10 - b}! 여기에 남은 ${a - 10}을(를) 더해 보세요!`,
+                        choices: makeNumChoices(ans)
+                    };
+                } else {
+                    // 세 수의 계산
+                    const a = randInt(2, 6), b = randInt(2, 6), c = randInt(1, 5);
+                    if (Math.random() < 0.5) {
+                        const ans = a + b + c;
+                        return {
+                            tag: '1학년 · 세 수의 계산',
+                            question: `${a} + ${b} + ${c} = ?`,
+                            answer: String(ans),
+                            hint: `앞에서부터 차례로! ${a} + ${b} = ${a + b}, 여기에 ${c}을(를) 더해요!`,
+                            choices: makeNumChoices(ans)
+                        };
+                    } else {
+                        const subC = randInt(1, a + b - 2);
+                        const ans = a + b - subC;
+                        return {
+                            tag: '1학년 · 세 수의 계산',
+                            question: `${a} + ${b} - ${subC} = ?`,
+                            answer: String(ans),
+                            hint: `먼저 ${a} + ${b} = ${a + b}을 구한 뒤 ${subC}을(를) 빼세요!`,
+                            choices: makeNumChoices(ans)
+                        };
+                    }
+                }
+            }
+
+            if (t === 'g1_twodigit') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    // 10개씩 묶음과 낱개
+                    const tens = randInt(2, 9), ones = randInt(1, 9);
+                    const ans = tens * 10 + ones;
+                    return {
+                        tag: '1학년 · 두 자리 수',
+                        question: `10개씩 묶음 ${tens}개와\n낱개 ${ones}개는 얼마일까요?`,
+                        answer: String(ans),
+                        hint: `십의 자리는 ${tens}, 일의 자리는 ${ones}이므로 ${ans}이에요!`,
+                        choices: makeNumChoices(ans, 'place')
+                    };
+                } else if (r === 2) {
+                    // 두 자리 수 크기 비교
+                    const pool = new Set();
+                    while (pool.size < 4) pool.add(randInt(15, 98));
+                    const nums = Array.from(pool);
+                    const findMax = Math.random() < 0.5;
+                    const ans = findMax ? Math.max(...nums) : Math.min(...nums);
+                    return {
+                        tag: '1학년 · 수 크기 비교',
+                        question: findMax ? `다음 중 가장 큰 수는\n어느 것일까요?` : `다음 중 가장 작은 수는\n어느 것일까요?`,
+                        answer: String(ans),
+                        hint: '십의 자리 숫자를 먼저 비교하고, 같으면 일의 자리 숫자를 비교해요!',
+                        choices: shuffle(nums.map(String))
+                    };
+                } else {
+                    // 받아올림 없는 두 자리 덧셈
+                    const a1 = randInt(1, 6), a0 = randInt(1, 5);
+                    const b1 = randInt(1, 8 - a1), b0 = randInt(1, 9 - a0);
+                    const a = a1 * 10 + a0, b = b1 * 10 + b0, ans = a + b;
+                    return {
+                        tag: '1학년 · 두 자리 덧셈',
+                        question: `${a} + ${b} = ?`,
+                        answer: String(ans),
+                        hint: `십의 자리끼리(${a1}+${b1}=${a1 + b1}), 일의 자리끼리(${a0}+${b0}=${a0 + b0}) 더해요!`,
+                        choices: makeNumChoices(ans)
                     };
                 }
+            }
+
+            // g1_clock: 시계 보기, 규칙 찾기, 생활 문장제
+            const r = randInt(1, 3);
+            if (r === 1) {
+                const h = randInt(1, 11);
                 if (Math.random() < 0.5) {
-                    // 받아올림 두 자리 덧셈
+                    const ans = `${h}시 30분`;
+                    return {
+                        tag: '1학년 · 시계 보기',
+                        question: `짧은바늘이 ${h}와 ${h + 1} 사이,\n긴바늘이 6에 있으면 몇 시?`,
+                        answer: ans,
+                        hint: '긴바늘이 6을 가리키면 30분이에요! 짧은바늘이 막 지난 숫자를 읽어요.',
+                        choices: makeCustomChoices(ans, [`${h}시`, `${h + 1}시 30분`, `${h + 1}시`, `${h === 1 ? 12 : h - 1}시 30분`])
+                    };
+                } else {
+                    const ans = `${h}시`;
+                    return {
+                        tag: '1학년 · 시계 보기',
+                        question: `짧은바늘이 ${h},\n긴바늘이 12에 있으면 몇 시?`,
+                        answer: ans,
+                        hint: '긴바늘이 12를 가리키면 딱 정시예요!',
+                        choices: makeCustomChoices(ans, [`${h}시 30분`, `${h + 1}시`, `${h === 1 ? 12 : h - 1}시`, `${h + 1}시 30분`])
+                    };
+                }
+            } else if (r === 2) {
+                const step = pick([2, 3, 5]);
+                const start = randInt(2, 10);
+                const seq = [start, start + step, start + step * 2, start + step * 3];
+                const ans = start + step * 4;
+                return {
+                    tag: '1학년 · 규칙 찾기',
+                    question: `${seq.join(' - ')} - □\n□에 알맞은 수는?`,
+                    answer: String(ans),
+                    hint: `수가 ${step}씩 커지고 있어요! ${seq[3]} + ${step}을 계산해요.`,
+                    choices: makeNumChoices(ans)
+                };
+            } else {
+                const a = randInt(5, 9), b = randInt(3, 8), ans = a + b;
+                return {
+                    tag: '1학년 · 문장제',
+                    question: `사과가 ${a}개 있었는데\n${b}개를 더 받았습니다. 모두 몇 개?`,
+                    answer: `${ans}개`,
+                    hint: `더 받았으니 ${a} + ${b}를 계산해요!`,
+                    choices: makeNumChoices(ans, 'num', '개')
+                };
+            }
+        }
+
+        // --- 2학년 문제 생성기 ---
+        function genGrade2(topic) {
+            const t = topic === 'all' ? pick(['g2_addsub', 'g2_mult', 'g2_place']) : topic;
+
+            if (t === 'g2_addsub') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    // 받아올림 있는 두 자리 덧셈
                     const a1 = randInt(1, 7), a0 = randInt(4, 9);
                     const b1 = randInt(1, 8 - a1), b0 = randInt(10 - a0, 9);
                     const a = a1 * 10 + a0, b = b1 * 10 + b0, ans = a + b;
                     return {
-                        tag: '두 자리 덧셈',
+                        tag: '2학년 · 두 자리 덧셈',
                         question: `${a} + ${b} = ?`,
-                        answer: ans,
-                        hint: `일의 자리 ${a0}+${b0}=${a0+b0}에서 10을 받아올림해 보세요!`,
-                        choices: makeChoices(ans, 'num')
+                        answer: String(ans),
+                        hint: `일의 자리 ${a0}+${b0}=${a0 + b0}에서 10을 십의 자리로 받아올림해요!`,
+                        choices: makeNumChoices(ans)
                     };
-                } else {
-                    // 받아내림 두 자리 뺄셈
+                } else if (r === 2) {
+                    // 받아내림 있는 두 자리 뺄셈
                     const a1 = randInt(3, 9), a0 = randInt(0, 7);
                     const b1 = randInt(1, a1 - 1), b0 = randInt(a0 + 1, 9);
                     const a = a1 * 10 + a0, b = b1 * 10 + b0, ans = a - b;
                     return {
-                        tag: '두 자리 뺄셈',
+                        tag: '2학년 · 두 자리 뺄셈',
                         question: `${a} - ${b} = ?`,
-                        answer: ans,
-                        hint: `십의 자리에서 10을 빌려와 ${a0+10}-${b0}부터 계산해요!`,
-                        choices: makeChoices(ans, 'num')
+                        answer: String(ans),
+                        hint: `십의 자리에서 10을 빌려와 ${a0 + 10}-${b0}=${a0 + 10 - b0}부터 계산해요!`,
+                        choices: makeNumChoices(ans)
                     };
-                }
-            }
-
-            if (unit === 'mult') {
-                const a = randInt(2, 9), b = randInt(2, 9), ans = a * b;
-                if (Math.random() < advChance) {
-                    const stories = [
-                        `사탕이 ${a}개씩 ${b}봉지 있으면\n모두 몇 개일까요?`,
-                        `초콜릿이 한 상자에 ${a}개씩!\n${b}상자에는 모두 몇 개?`,
-                        `토끼 ${b}마리가 당근을 ${a}개씩 먹었어요.\n모두 몇 개 먹었을까요?`,
-                        `연필이 ${a}자루씩 ${b}묶음 있어요.\n모두 몇 자루일까요?`
-                    ];
+                } else {
+                    // □ 채우기
+                    const a = randInt(14, 48), ans = randInt(12, 46), sum = a + ans;
                     return {
-                        tag: '구구단 문장제',
-                        question: stories[randInt(0, stories.length - 1)],
-                        answer: ans,
-                        hint: `${a} × ${b} 구구단을 외워보세요!`,
-                        choices: makeChoices(ans, 'mult')
+                        tag: '2학년 · □ 채우기',
+                        question: `${a} + □ = ${sum}\n□ 안에 알맞은 수는?`,
+                        answer: String(ans),
+                        hint: `${sum}에서 ${a}을(를) 빼면 □를 구할 수 있어요!`,
+                        choices: makeNumChoices(ans)
                     };
                 }
-                return {
-                    tag: '구구단',
-                    question: `${a} × ${b} = ?`,
-                    answer: ans,
-                    hint: `${a}을(를) ${b}번 더한 수예요!`,
-                    choices: makeChoices(ans, 'mult')
-                };
             }
 
-            // 세 자리 수 · 길이 · 시간
+            if (t === 'g2_mult') {
+                const a = randInt(2, 9), b = randInt(2, 9), ans = a * b;
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    return {
+                        tag: '2학년 · 구구단',
+                        question: `${a} × ${b} = ?`,
+                        answer: String(ans),
+                        hint: `${a}단 구구단을 떠올려 보세요! (${a}을 ${b}번 더한 수)`,
+                        choices: makeNumChoices(ans, 'mult')
+                    };
+                } else if (r === 2) {
+                    return {
+                        tag: '2학년 · 구구단 문장제',
+                        question: `사탕이 ${a}개씩 ${b}봉지 있으면\n모두 몇 개일까요?`,
+                        answer: `${ans}개`,
+                        hint: `${a}개씩 ${b}묶음이니 ${a} × ${b}를 계산해요!`,
+                        choices: makeNumChoices(ans, 'mult', '개')
+                    };
+                } else {
+                    return {
+                        tag: '2학년 · 구구단 □',
+                        question: `□ × ${b} = ${ans}\n□ 안에 알맞은 수는?`,
+                        answer: String(a),
+                        hint: `${b}단에서 곱이 ${ans}가 되는 수를 찾아보세요!`,
+                        choices: makeNumChoices(a)
+                    };
+                }
+            }
+
+            // g2_place: 세 자리 수, 길이(m/cm), 시각과 시간
             const r = randInt(1, 3);
             if (r === 1) {
-                const h = randInt(1, 9), t = randInt(0, 9), o = randInt(0, 9);
-                const ans = h * 100 + t * 10 + o;
+                const h = randInt(1, 9), t10 = randInt(0, 9), o = randInt(0, 9);
+                const ans = h * 100 + t10 * 10 + o;
                 return {
-                    tag: '세 자리 수',
-                    question: `100이 ${h}개, 10이 ${t}개, 1이 ${o}개인 수는?`,
-                    answer: ans,
-                    hint: `백의 자리 ${h}, 십의 자리 ${t}, 일의 자리 ${o}를 차례로 써요!`,
-                    choices: makeChoices(ans, 'place')
+                    tag: '2학년 · 세 자리 수',
+                    question: `100이 ${h}개, 10이 ${t10}개, 1이 ${o}개인 수는?`,
+                    answer: String(ans),
+                    hint: `백의 자리 ${h}, 십의 자리 ${t10}, 일의 자리 ${o}를 차례로 써요!`,
+                    choices: makeNumChoices(ans, 'place')
                 };
             } else if (r === 2) {
                 const m = randInt(1, 4), cm = randInt(5, 95), ans = m * 100 + cm;
                 return {
-                    tag: '길이 재기',
+                    tag: '2학년 · 길이 재기',
                     question: `${m}m ${cm}cm는 모두 몇 cm일까요?`,
-                    answer: ans,
-                    hint: `1m는 100cm예요! ${m}m는 ${m * 100}cm랍니다.`,
-                    choices: makeChoices(ans, 'place')
+                    answer: `${ans}cm`,
+                    hint: `1m는 100cm예요! ${m}m(${m * 100}cm) + ${cm}cm를 계산해요.`,
+                    choices: makeNumChoices(ans, 'place', 'cm')
                 };
             } else {
-                const hr = randInt(1, 2), min = randInt(1, 11) * 5, ans = hr * 60 + min;
+                const hr = randInt(1, 9), min = randInt(1, 9) * 5, addM = randInt(2, 6) * 5;
+                const totalMin = hr * 60 + min + addM;
+                const fmtT = tm => {
+                    const hh = Math.floor(tm / 60), mm = tm % 60;
+                    return mm === 0 ? `${hh}시` : `${hh}시 ${mm}분`;
+                };
+                const ans = fmtT(totalMin);
                 return {
-                    tag: '시각과 시간',
-                    question: `${hr}시간 ${min}분은 모두 몇 분일까요?`,
+                    tag: '2학년 · 시각과 시간',
+                    question: `${hr}시 ${min}분에서\n${addM}분 뒤는 몇 시 몇 분일까요?`,
                     answer: ans,
-                    hint: `1시간은 60분이에요! ${hr * 60} + ${min}을 계산해요.`,
-                    choices: makeChoices(ans, 'num')
+                    hint: `${min}분 + ${addM}분 = ${min + addM}분! 60분이 넘으면 1시간이 올라가요.`,
+                    choices: makeCustomChoices(ans, [fmtT(totalMin + 10), fmtT(totalMin - 10), fmtT(totalMin + 15), fmtT(totalMin + 60)])
                 };
             }
         }
 
+        // --- 3학년 문제 생성기 ---
+        function genGrade3(topic) {
+            const t = topic === 'all' ? pick(['g3_addsub', 'g3_muldiv', 'g3_frac']) : topic;
+
+            if (t === 'g3_addsub') {
+                if (Math.random() < 0.5) {
+                    const a = randInt(235, 589), b = randInt(148, 396), ans = a + b;
+                    return {
+                        tag: '3학년 · 세 자리 덧셈',
+                        question: `${a} + ${b} = ?`,
+                        answer: String(ans),
+                        hint: '일의 자리부터 차례로 더하고 10이 넘으면 앞자리로 받아올림해요!',
+                        choices: makeNumChoices(ans, 'place')
+                    };
+                } else {
+                    const a = randInt(512, 945), b = randInt(168, 489), ans = a - b;
+                    return {
+                        tag: '3학년 · 세 자리 뺄셈',
+                        question: `${a} - ${b} = ?`,
+                        answer: String(ans),
+                        hint: '일의 자리부터 빼고, 부족하면 앞자리에서 10을 받아내림해요!',
+                        choices: makeNumChoices(ans, 'place')
+                    };
+                }
+            }
+
+            if (t === 'g3_muldiv') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    const a = randInt(13, 49), b = randInt(3, 9), ans = a * b;
+                    return {
+                        tag: '3학년 · 두자리×한자리',
+                        question: `${a} × ${b} = ?`,
+                        answer: String(ans),
+                        hint: `(${Math.floor(a / 10) * 10} × ${b}) + (${a % 10} × ${b})로 나누어 계산해 보세요!`,
+                        choices: makeNumChoices(ans, 'mult')
+                    };
+                } else if (r === 2) {
+                    const b = randInt(3, 9), q = randInt(6, 16), a = b * q;
+                    return {
+                        tag: '3학년 · 나눗셈',
+                        question: `${a} ÷ ${b} = ?`,
+                        answer: String(q),
+                        hint: `${b}에 어떤 수를 곱하면 ${a}가 될지 생각해 보세요!`,
+                        choices: makeNumChoices(q)
+                    };
+                } else {
+                    const b = randInt(4, 9), q = randInt(3, 9), rem = randInt(1, b - 1), a = b * q + rem;
+                    return {
+                        tag: '3학년 · 나머지 구하기',
+                        question: `${a} ÷ ${b}의 나머지는 얼마일까요?`,
+                        answer: String(rem),
+                        hint: `${b} × ${q} = ${b * q}이에요. ${a}에서 ${b * q}을(를) 빼면 나머지가 나와요!`,
+                        choices: makeNumChoices(rem, 'num', '', true)
+                    };
+                }
+            }
+
+            // g3_frac: 단위분수·소수 비교, mm/km/시간, 원의 지름·반지름
+            const r = randInt(1, 4);
+            if (r === 1) {
+                const dens = shuffle([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+                const findMax = Math.random() < 0.5;
+                const targetD = findMax ? Math.min(...dens) : Math.max(...dens);
+                const ans = `1/${targetD}`;
+                return {
+                    tag: '3학년 · 단위분수 비교',
+                    question: findMax ? '다음 분수 중 가장 큰 분수는?' : '다음 분수 중 가장 작은 분수는?',
+                    answer: ans,
+                    hint: '분자가 1인 단위분수는 분모가 작을수록 크고, 분모가 클수록 작아요!',
+                    choices: shuffle(dens.map(d => `1/${d}`))
+                };
+            } else if (r === 2) {
+                const cnt = randInt(12, 48);
+                const ans = fmtDec(cnt / 10, 1);
+                return {
+                    tag: '3학년 · 소수 이해',
+                    question: `0.1이 ${cnt}개이면\n소수로 얼마일까요?`,
+                    answer: ans,
+                    hint: `0.1이 10개면 1이에요! ${Math.floor(cnt / 10)}과 0.${cnt % 10}을 합쳐 보세요.`,
+                    choices: makeCustomChoices(ans, [fmtDec((cnt + 1) / 10, 1), fmtDec((cnt - 1) / 10, 1), fmtDec((cnt + 10) / 10, 1), String(cnt)])
+                };
+            } else if (r === 3) {
+                if (Math.random() < 0.5) {
+                    const cm = randInt(2, 9), mm = randInt(1, 9), ans = cm * 10 + mm;
+                    return {
+                        tag: '3학년 · 길이 단위 (mm)',
+                        question: `${cm}cm ${mm}mm는\n모두 몇 mm일까요?`,
+                        answer: `${ans}mm`,
+                        hint: `1cm는 10mm예요! ${cm}cm = ${cm * 10}mm랍니다.`,
+                        choices: makeNumChoices(ans, 'place', 'mm')
+                    };
+                } else {
+                    const km = randInt(1, 4), m = randInt(1, 9) * 100, ans = km * 1000 + m;
+                    return {
+                        tag: '3학년 · 길이 단위 (km)',
+                        question: `${km}km ${m}m는\n모두 몇 m일까요?`,
+                        answer: `${ans}m`,
+                        hint: `1km는 1000m예요! ${km}000 + ${m}을 계산해요.`,
+                        choices: makeNumChoices(ans, 'big', 'm')
+                    };
+                }
+            } else {
+                const rad = randInt(3, 14), dia = rad * 2;
+                if (Math.random() < 0.5) {
+                    return {
+                        tag: '3학년 · 원의 지름',
+                        question: `반지름이 ${rad}cm인 원의\n지름은 몇 cm일까요?`,
+                        answer: `${dia}cm`,
+                        hint: '원의 지름은 반지름의 2배예요!',
+                        choices: makeNumChoices(dia, 'num', 'cm')
+                    };
+                } else {
+                    return {
+                        tag: '3학년 · 원의 반지름',
+                        question: `지름이 ${dia}cm인 원의\n반지름은 몇 cm일까요?`,
+                        answer: `${rad}cm`,
+                        hint: '원의 반지름은 지름을 반(÷2)으로 나눈 길이예요!',
+                        choices: makeNumChoices(rad, 'num', 'cm')
+                    };
+                }
+            }
+        }
+
+        // --- 4학년 문제 생성기 ---
+        function genGrade4(topic) {
+            const t = topic === 'all' ? pick(['g4_big', 'g4_frac', 'g4_angle']) : topic;
+
+            if (t === 'g4_big') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    const man = randInt(2, 9), cheon = randInt(1, 9), ans = man * 10000 + cheon * 1000;
+                    return {
+                        tag: '4학년 · 큰 수',
+                        question: `10000이 ${man}개, 1000이 ${cheon}개인 수는?`,
+                        answer: String(ans),
+                        hint: `${man}만 ${cheon}천을 자리 수에 맞춰 써보세요!`,
+                        choices: makeNumChoices(ans, 'big')
+                    };
+                } else if (r === 2) {
+                    const a = randInt(12, 34), b = randInt(11, 24), ans = a * b;
+                    return {
+                        tag: '4학년 · 두자리×두자리',
+                        question: `${a} × ${b} = ?`,
+                        answer: String(ans),
+                        hint: `(${a} × ${Math.floor(b / 10) * 10}) + (${a} × ${b % 10})을 계산해 더해 보세요!`,
+                        choices: makeNumChoices(ans, 'place')
+                    };
+                } else {
+                    // 세 자리 ÷ 두 자리 (정확히 나누어떨어지는 3자리 피제수 보장)
+                    const b = pick([12, 15, 16, 20, 25, 30]);
+                    const minQ = Math.ceil(100 / b);
+                    const q = randInt(minQ, 18);
+                    const a = b * q;
+                    return {
+                        tag: '4학년 · 세자리÷두자리',
+                        question: `${a} ÷ ${b}의 몫은?`,
+                        answer: String(q),
+                        hint: `${b} × □ = ${a}가 되는 몫을 찾아보세요!`,
+                        choices: makeNumChoices(q)
+                    };
+                }
+            }
+
+            if (t === 'g4_frac') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    // 동분모 분수 덧셈/뺄셈 (소수 분모 사용하여 기약분수 유지)
+                    const d = pick([5, 7, 11]);
+                    if (Math.random() < 0.5) {
+                        const a = randInt(1, Math.floor(d / 2)), b = randInt(1, d - a - 1);
+                        const sum = a + b;
+                        const ans = `${sum}/${d}`;
+                        return {
+                            tag: '4학년 · 분수 덧셈',
+                            question: `${a}/${d} + ${b}/${d} = ?`,
+                            answer: ans,
+                            hint: `분모 ${d}는 그대로 두고 분자끼리(${a} + ${b}) 더해요!`,
+                            choices: makeCustomChoices(ans, [`${sum + 1}/${d}`, `${Math.max(1, sum - 1)}/${d}`, `${sum}/${d * 2}`, `${a + b + 2}/${d}`])
+                        };
+                    } else {
+                        const a = randInt(3, d - 1), b = randInt(1, a - 1);
+                        const diff = a - b;
+                        const ans = `${diff}/${d}`;
+                        return {
+                            tag: '4학년 · 분수 뺄셈',
+                            question: `${a}/${d} - ${b}/${d} = ?`,
+                            answer: ans,
+                            hint: `분모 ${d}는 그대로 두고 분자끼리(${a} - ${b}) 빼세요!`,
+                            choices: makeCustomChoices(ans, [`${diff + 1}/${d}`, `${Math.max(1, diff - 1)}/${d}`, `${a + b}/${d}`, `${diff}/${d + 1}`])
+                        };
+                    }
+                } else if (r === 2) {
+                    // 가분수 ↔ 대분수
+                    const d = pick([3, 4, 5, 7]), w = randInt(1, 4), rem = randInt(1, d - 1), num = w * d + rem;
+                    if (Math.random() < 0.5) {
+                        const ans = `${w}와 ${rem}/${d}`;
+                        return {
+                            tag: '4학년 · 가분수→대분수',
+                            question: `가분수 ${num}/${d}을(를)\n대분수로 나타내면?`,
+                            answer: ans,
+                            hint: `${num} ÷ ${d}의 몫(${w})이 자연수, 나머지(${rem})가 분자예요!`,
+                            choices: makeCustomChoices(ans, [`${w + 1}와 ${rem}/${d}`, `${w}와 ${rem === 1 ? 2 : rem - 1}/${d}`, `${rem}와 ${w}/${d}`, `${w + 1}와 ${rem === 1 ? 2 : rem - 1}/${d}`])
+                        };
+                    } else {
+                        const ans = `${num}/${d}`;
+                        return {
+                            tag: '4학년 · 대분수→가분수',
+                            question: `대분수 ${w}와 ${rem}/${d}을(를)\n가분수로 나타내면?`,
+                            answer: ans,
+                            hint: `(${w} × ${d}) + ${rem} = ${num}이 새 분자가 돼요!`,
+                            choices: makeCustomChoices(ans, [`${num + 1}/${d}`, `${num - 1}/${d}`, `${w + rem}/${d}`, `${num + d}/${d}`])
+                        };
+                    }
+                } else {
+                    // 소수 두 자리 덧·뺄셈
+                    const aInt = randInt(125, 395), bInt = randInt(112, 285);
+                    if (Math.random() < 0.5) {
+                        const ansInt = aInt + bInt;
+                        const ans = fmtDec(ansInt / 100, 2);
+                        return {
+                            tag: '4학년 · 소수 덧셈',
+                            question: `${fmtDec(aInt / 100, 2)} + ${fmtDec(bInt / 100, 2)} = ?`,
+                            answer: ans,
+                            hint: '소수점의 위치를 세로로 맞추어 더해 보세요!',
+                            choices: makeCustomChoices(ans, [fmtDec((ansInt + 10) / 100, 2), fmtDec((ansInt - 10) / 100, 2), fmtDec((ansInt + 1) / 100, 2), fmtDec((ansInt + 100) / 100, 2)])
+                        };
+                    } else {
+                        const big = Math.max(aInt, bInt) + 35, small = Math.min(aInt, bInt);
+                        const ansInt = big - small;
+                        const ans = fmtDec(ansInt / 100, 2);
+                        return {
+                            tag: '4학년 · 소수 뺄셈',
+                            question: `${fmtDec(big / 100, 2)} - ${fmtDec(small / 100, 2)} = ?`,
+                            answer: ans,
+                            hint: '소수점 자리를 똑바로 맞추어 뒤에서부터 빼세요!',
+                            choices: makeCustomChoices(ans, [fmtDec((ansInt + 10) / 100, 2), fmtDec(Math.max(5, ansInt - 10) / 100, 2), fmtDec((ansInt + 1) / 100, 2), fmtDec((ansInt + 20) / 100, 2)])
+                        };
+                    }
+                }
+            }
+
+            // g4_angle: 삼각형/사각형 각도, 예각/직각/둔각
+            const r = randInt(1, 3);
+            if (r === 1) {
+                const a = randInt(35, 75), b = randInt(35, 75), ans = 180 - a - b;
+                return {
+                    tag: '4학년 · 삼각형 각도',
+                    question: `삼각형의 두 각이 ${a}°, ${b}°일 때\n나머지 한 각은?`,
+                    answer: `${ans}°`,
+                    hint: `삼각형 세 각의 합은 180°예요! 180 - (${a} + ${b})를 계산해요.`,
+                    choices: makeNumChoices(ans, 'angle', '°')
+                };
+            } else if (r === 2) {
+                const a = randInt(70, 110), b = randInt(70, 110), c = randInt(60, 100), ans = 360 - a - b - c;
+                return {
+                    tag: '4학년 · 사각형 각도',
+                    question: `사각형의 세 각이 ${a}°, ${b}°, ${c}°일 때\n나머지 한 각은?`,
+                    answer: `${ans}°`,
+                    hint: `사각형 네 각의 합은 360°예요! 360 - (${a}+${b}+${c})를 구해요.`,
+                    choices: makeNumChoices(ans, 'angle', '°')
+                };
+            } else {
+                const deg = pick([35, 55, 90, 120, 150]);
+                const ans = deg < 90 ? '예각' : deg === 90 ? '직각' : '둔각';
+                return {
+                    tag: '4학년 · 각의 종류',
+                    question: `크기가 ${deg}°인 각을\n무슨 각이라고 할까요?`,
+                    answer: ans,
+                    hint: '0°~90° 미만은 예각, 90°는 직각, 90° 초과~180° 미만은 둔각이에요!',
+                    choices: shuffle(['예각', '직각', '둔각', '평각'])
+                };
+            }
+        }
+
+        // --- 5학년 문제 생성기 ---
+        function genGrade5(topic) {
+            const t = topic === 'all' ? pick(['g5_mix', 'g5_frac', 'g5_area']) : topic;
+
+            if (t === 'g5_mix') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    const a = randInt(3, 8), b = randInt(2, 6), c = randInt(2, 5);
+                    const prod = (a + b) * c;
+                    const base = prod + randInt(6, 28);
+                    const ans = base - prod;
+                    return {
+                        tag: '5학년 · 혼합계산',
+                        question: `${base} - (${a} + ${b}) × ${c} = ?`,
+                        answer: String(ans),
+                        hint: `1) 괄호 (${a}+${b}=${a + b}) → 2) 곱셈 (${a + b}×${c}=${prod}) → 3) 뺄셈 순서로 계산해요!`,
+                        choices: makeNumChoices(ans)
+                    };
+                } else if (r === 2) {
+                    const g = pick([4, 6, 8, 9, 12]);
+                    const [m1, m2] = pick([[2, 3], [3, 4], [3, 5], [2, 5]]);
+                    const x = g * m1, y = g * m2;
+                    return {
+                        tag: '5학년 · 최대공약수',
+                        question: `${x}과(와) ${y}의\n최대공약수는 얼마일까요?`,
+                        answer: String(g),
+                        hint: `${x}와 ${y}를 동시에 나누어떨어지게 하는 가장 큰 공약수를 찾아요!`,
+                        choices: makeNumChoices(g)
+                    };
+                } else {
+                    const [a, b] = pick([[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [6, 10], [10, 15], [12, 18]]);
+                    const ans = lcm(a, b);
+                    return {
+                        tag: '5학년 · 최소공배수',
+                        question: `${a}과(와) ${b}의\n최소공배수는 얼마일까요?`,
+                        answer: String(ans),
+                        hint: `${a}의 배수와 ${b}의 배수 중 가장 작은 공통 배수를 찾아요!`,
+                        choices: makeNumChoices(ans)
+                    };
+                }
+            }
+
+            if (t === 'g5_frac') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    const [n, d] = pick([[1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [4, 7], [5, 8]]);
+                    const mult = randInt(2, 5);
+                    const ans = `${n}/${d}`;
+                    return {
+                        tag: '5학년 · 약분하기',
+                        question: `${n * mult}/${d * mult}을(를)\n기약분수로 나타내면?`,
+                        answer: ans,
+                        hint: `분자와 분모를 최대공약수 ${mult}(으)로 똑같이 나누어요!`,
+                        choices: makeCustomChoices(ans, [`${n + 1}/${d}`, `${n}/${d + 1}`, `${n * 2}/${d * 2}`, `${Math.max(1, n - 1)}/${d}`])
+                    };
+                } else if (r === 2) {
+                    const pairs = [
+                        [1, 2, 1, 3, '+'], [1, 2, 1, 4, '+'], [1, 3, 1, 6, '+'],
+                        [2, 3, 1, 6, '+'], [1, 4, 1, 6, '+'], [1, 2, 1, 5, '+'],
+                        [2, 3, 1, 2, '-'], [3, 4, 1, 3, '-'], [5, 6, 1, 4, '-'], [4, 5, 1, 2, '-']
+                    ];
+                    const [n1, d1, n2, d2, op] = pick(pairs);
+                    const num = op === '+' ? (n1 * d2 + n2 * d1) : (n1 * d2 - n2 * d1);
+                    const den = d1 * d2;
+                    const ans = fmtFrac(num, den);
+                    const cd = lcm(d1, d2);
+                    return {
+                        tag: `5학년 · 이분모 ${op === '+' ? '덧셈' : '뺄셈'}`,
+                        question: `${n1}/${d1} ${op} ${n2}/${d2} = ?\n(기약분수로)`,
+                        answer: ans,
+                        hint: `분모를 ${cd}(으)로 통분한 뒤 분자끼리 ${op === '+' ? '더하고' : '빼고'} 약분해요!`,
+                        choices: makeCustomChoices(ans, [fmtFrac(num + 1, den), fmtFrac(Math.max(1, num - 1), den), fmtFrac(num + 2, den), `${n1 + n2}/${d1 + d2}`])
+                    };
+                } else {
+                    const pairs = [[2, 3, 3, 4], [3, 5, 5, 6], [4, 5, 5, 8], [2, 5, 3, 4], [3, 4, 2, 9], [5, 6, 3, 10]];
+                    const [n1, d1, n2, d2] = pick(pairs);
+                    const num = n1 * n2, den = d1 * d2;
+                    const ans = fmtFrac(num, den);
+                    return {
+                        tag: '5학년 · 분수의 곱셈',
+                        question: `${n1}/${d1} × ${n2}/${d2} = ?\n(기약분수로)`,
+                        answer: ans,
+                        hint: '분자는 분자끼리, 분모는 분모끼리 곱한 뒤 약분해요!',
+                        choices: makeCustomChoices(ans, [fmtFrac(num + 1, den), fmtFrac(Math.max(1, num - 1), den), fmtFrac(n1 + n2, den), `${n1}/${d2}`])
+                    };
+                }
+            }
+
+            // g5_area: 삼각형/사다리꼴 넓이, 평균, 소수 곱셈
+            const r = randInt(1, 4);
+            if (r === 1) {
+                const base = randInt(3, 10) * 2, h = randInt(3, 10), ans = (base * h) / 2;
+                return {
+                    tag: '5학년 · 삼각형 넓이',
+                    question: `밑변이 ${base}cm, 높이가 ${h}cm인\n삼각형의 넓이는?`,
+                    answer: `${ans}cm²`,
+                    hint: '삼각형의 넓이 = 밑변 × 높이 ÷ 2예요!',
+                    choices: makeNumChoices(ans, 'num', 'cm²')
+                };
+            } else if (r === 2) {
+                const top = randInt(3, 8), bot = randInt(top + 2, 14), h = randInt(2, 6) * 2;
+                const ans = ((top + bot) * h) / 2;
+                return {
+                    tag: '5학년 · 사다리꼴 넓이',
+                    question: `윗변 ${top}cm, 아랫변 ${bot}cm, 높이 ${h}cm인\n사다리꼴의 넓이는?`,
+                    answer: `${ans}cm²`,
+                    hint: `사다리꼴 넓이 = (윗변 + 아랫변) × 높이 ÷ 2 = (${top}+${bot}) × ${h} ÷ 2!`,
+                    choices: makeNumChoices(ans, 'num', 'cm²')
+                };
+            } else if (r === 3) {
+                const avg = randInt(6, 16), d1 = randInt(1, 4), d2 = randInt(1, 4);
+                const nums = [avg - d1, avg + d1, avg - d2, avg + d2];
+                return {
+                    tag: '5학년 · 평균 구하기',
+                    question: `${nums.join(', ')}의\n평균은 얼마일까요?`,
+                    answer: String(avg),
+                    hint: `자료를 모두 더한 값(${avg * 4})을 자료의 수(4)로 나누어요!`,
+                    choices: makeNumChoices(avg)
+                };
+            } else {
+                const a10 = randInt(12, 46), b = randInt(2, 6);
+                const ans = fmtDec((a10 * b) / 10, 1);
+                return {
+                    tag: '5학년 · 소수의 곱셈',
+                    question: `${fmtDec(a10 / 10, 1)} × ${b} = ?`,
+                    answer: ans,
+                    hint: `${a10} × ${b} = ${a10 * b}을 구한 뒤 소수점을 왼쪽으로 한 칸 옮겨요!`,
+                    choices: makeCustomChoices(ans, [fmtDec((a10 * b + 10) / 10, 1), fmtDec((a10 * b - 10) / 10, 1), fmtDec((a10 * b + 2) / 10, 1), String(a10 * b)])
+                };
+            }
+        }
+
+        // --- 6학년 문제 생성기 ---
+        function genGrade6(topic) {
+            const t = topic === 'all' ? pick(['g6_div', 'g6_ratio', 'g6_vol']) : topic;
+
+            if (t === 'g6_div') {
+                if (Math.random() < 0.5) {
+                    const pairs = [[3, 4, 1, 2], [4, 5, 2, 5], [2, 3, 4, 9], [5, 6, 5, 12], [3, 5, 3, 10], [3, 8, 3, 4]];
+                    const [n1, d1, n2, d2] = pick(pairs);
+                    const num = n1 * d2, den = d1 * n2;
+                    const ans = fmtFrac(num, den);
+                    return {
+                        tag: '6학년 · 분수 나눗셈',
+                        question: `${n1}/${d1} ÷ ${n2}/${d2} = ?\n(기약분수로)`,
+                        answer: ans,
+                        hint: `나누는 분수를 뒤집어 ${n1}/${d1} × ${d2}/${n2}로 계산하고 약분해요!`,
+                        choices: makeCustomChoices(ans, [fmtFrac(n1 * n2, d1 * d2), fmtFrac(num + 1, den), fmtFrac(den, num), fmtFrac(num + den, den)])
+                    };
+                } else {
+                    const div10 = pick([2, 3, 4, 5, 6, 8]), q = randInt(3, 14), num10 = div10 * q;
+                    return {
+                        tag: '6학년 · 소수 나눗셈',
+                        question: `${fmtDec(num10 / 10, 1)} ÷ ${fmtDec(div10 / 10, 1)} = ?`,
+                        answer: String(q),
+                        hint: `두 수에 똑같이 10을 곱해 ${num10} ÷ ${div10}으로 계산해요!`,
+                        choices: makeNumChoices(q)
+                    };
+                }
+            }
+
+            if (t === 'g6_ratio') {
+                const r = randInt(1, 3);
+                if (r === 1) {
+                    const base = pick([20, 25, 50]);
+                    const part = randInt(3, base - 3);
+                    const pct = (part / base) * 100;
+                    return {
+                        tag: '6학년 · 백분율',
+                        question: `${base}에 대한 ${part}의 비율을\n백분율로 나타내면?`,
+                        answer: `${pct}%`,
+                        hint: `비율(${part} ÷ ${base})에 100을 곱해 %로 나타내요!`,
+                        choices: makeNumChoices(pct, 'num', '%')
+                    };
+                } else if (r === 2) {
+                    const a = randInt(2, 5), b = randInt(a + 1, 8), mult = randInt(2, 5);
+                    const ans = b * mult;
+                    return {
+                        tag: '6학년 · 비례식',
+                        question: `${a} : ${b} = ${a * mult} : □\n□ 안에 알맞은 수는?`,
+                        answer: String(ans),
+                        hint: `외항의 곱과 내항의 곱은 같아요! (${a}×□ = ${b}×${a * mult})`,
+                        choices: makeNumChoices(ans)
+                    };
+                } else {
+                    const price = pick([1000, 2000, 4000, 5000, 8000]), rate = pick([10, 20, 25, 30, 50]);
+                    const disc = (price * rate) / 100;
+                    const ans = price - disc;
+                    return {
+                        tag: '6학년 · 할인 가격',
+                        question: `${price.toLocaleString()}원짜리 공책을 ${rate}% 할인하면\n얼마에 살 수 있을까요?`,
+                        answer: `${ans}원`,
+                        hint: `할인 금액(${disc}원)을 원래 가격(${price}원)에서 빼세요!`,
+                        choices: makeNumChoices(ans, 'big', '원')
+                    };
+                }
+            }
+
+            // g6_vol: 원의 넓이(π=3), 직육면체 부피, 각기둥 모서리/면
+            const r = randInt(1, 3);
+            if (r === 1) {
+                const rad = randInt(2, 8), ans = rad * rad * 3;
+                return {
+                    tag: '6학년 · 원의 넓이',
+                    question: `반지름이 ${rad}cm인 원의 넓이는?\n(원주율 = 3)`,
+                    answer: `${ans}cm²`,
+                    hint: `원의 넓이 = 반지름 × 반지름 × 원주율 = ${rad} × ${rad} × 3!`,
+                    choices: makeNumChoices(ans, 'num', 'cm²')
+                };
+            } else if (r === 2) {
+                const w = randInt(3, 7), l = randInt(2, 6), h = randInt(2, 5), ans = w * l * h;
+                return {
+                    tag: '6학년 · 직육면체 부피',
+                    question: `가로 ${w}cm, 세로 ${l}cm, 높이 ${h}cm인\n직육면체의 부피는?`,
+                    answer: `${ans}cm³`,
+                    hint: `직육면체 부피 = 가로 × 세로 × 높이 = ${w} × ${l} × ${h}!`,
+                    choices: makeNumChoices(ans, 'num', 'cm³')
+                };
+            } else {
+                const n = pick([3, 4, 5, 6]);
+                const names = { 3: '삼각기둥', 4: '사각기둥', 5: '오각기둥', 6: '육각기둥' };
+                if (Math.random() < 0.5) {
+                    const ans = n * 3;
+                    return {
+                        tag: '6학년 · 각기둥 모서리',
+                        question: `${names[n]}의 모서리는\n모두 몇 개일까요?`,
+                        answer: `${ans}개`,
+                        hint: `각기둥의 모서리 수 = 한 밑면의 변의 수(${n}) × 3이에요!`,
+                        choices: makeNumChoices(ans, 'num', '개')
+                    };
+                } else {
+                    const ans = n + 2;
+                    return {
+                        tag: '6학년 · 각기둥 면의 수',
+                        question: `${names[n]}의 면은\n모두 몇 개일까요?`,
+                        answer: `${ans}개`,
+                        hint: `각기둥의 면의 수 = 옆면(${n}개) + 밑면(2개) = ${n} + 2예요!`,
+                        choices: makeNumChoices(ans, 'num', '개')
+                    };
+                }
+            }
+        }
+
+        function generateMathProblem() {
+            const g = state.grade || 2;
+            const topic = state.topic || 'all';
+            if (g === 1) return genGrade1(topic);
+            if (g === 2) return genGrade2(topic);
+            if (g === 3) return genGrade3(topic);
+            if (g === 4) return genGrade4(topic);
+            if (g === 5) return genGrade5(topic);
+            return genGrade6(topic);
+        }
+
         /* =========================================================================
-           5. 계산 유틸리티 (수익, 건물 효과, 인접 타일)
+           5. 계산 유틸리티 (수익, 건물 효과, 철거 환급, 인접 타일)
         ========================================================================= */
         function getConqueredCount(s = state) { return s.tiles.filter(t => t.conquered).length; }
         function getBuildingCount(s = state) { return s.tiles.filter(t => t.building !== null).length; }
@@ -1092,7 +1909,7 @@
         function getBuildingIncome(b) {
             const def = BUILDINGS[b.id];
             const lvMult = [0, 1, 2.2, 4][b.level] || 1;
-            const stageMult = 1 + (state.stage - 1) * 0.35;
+            const stageMult = 1 + (state.stage - 1) * 0.4;
             const feverMult = feverRemaining > 0 ? 2 : 1;
             return Math.round(def.income * lvMult * stageMult * feverMult);
         }
@@ -1102,18 +1919,28 @@
             return Math.round(def.cost * (b.level === 1 ? 1.8 : 3.2));
         }
 
+        function getDemolishRefund(b) {
+            const def = BUILDINGS[b.id];
+            let invested = def.cost;
+            if (b.level >= 2) invested += Math.round(def.cost * 1.8);
+            if (b.level >= 3) invested += Math.round(def.cost * 3.2);
+            return Math.round(invested * 0.5);
+        }
+
         function getTotalPassiveIncome() {
             return state.tiles.reduce((sum, t) => sum + (t.building ? getBuildingIncome(t.building) : 0), 0);
         }
 
         function getAnswerBonusGold() {
-            const labs = countBuildingType('lab');
-            const dragons = countBuildingType('dragontower');
-            return labs * 25 + dragons * 120;
+            return countBuildingType('lab') * 25 + countBuildingType('dragontower') * 120;
         }
 
         function getDefenseExtraSeconds() {
             return countBuildingType('tower') * 5 + countBuildingType('icefort') * 10;
+        }
+
+        function getBossBaseDamage() {
+            return 1 + countBuildingType('dragontower');
         }
 
         function isAdjacentConquered(idx) {
@@ -1127,7 +1954,11 @@
         }
 
         function isAnyModalOpen() {
-            const ids = ['modal-math', 'modal-boss-intro', 'modal-boss-battle', 'modal-boss-victory', 'modal-build', 'modal-upgrade', 'modal-shop', 'modal-roulette', 'modal-codex', 'modal-settings', 'modal-cloud'];
+            const ids = [
+                'modal-math', 'modal-boss-intro', 'modal-boss-battle', 'modal-boss-victory',
+                'modal-build', 'modal-upgrade', 'modal-shop', 'modal-roulette',
+                'modal-codex', 'modal-settings', 'modal-cloud'
+            ];
             return ids.some(id => !document.getElementById(id).classList.contains('hidden'));
         }
 
@@ -1139,7 +1970,7 @@
         }
 
         /* =========================================================================
-           6. 화면 렌더링 & 테마 적용
+           6. 화면 렌더링 & 대륙 테마 적용
         ========================================================================= */
         function applyStageTheme() {
             const st = getStageInfo();
@@ -1171,7 +2002,7 @@
 
             const pBtn = document.getElementById('btn-peace');
             if (state.peaceMode) {
-                pBtn.textContent = '🛡️ 평화모드';
+                pBtn.textContent = '🛡️ 평화';
                 pBtn.className = 'btn-3d px-2 h-8 bg-emerald-500/90 text-white rounded-xl border-b-2 border-emerald-800/60 text-[11px] font-bold flex items-center gap-1';
             } else {
                 pBtn.textContent = '⚔️ 침략ON';
@@ -1195,11 +2026,25 @@
         }
 
         function renderUnitBar() {
-            document.querySelectorAll('.unit-btn').forEach(btn => {
-                const active = btn.dataset.unit === state.unit;
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                const active = Number(btn.dataset.grade) === state.grade;
                 btn.className = active
-                    ? 'unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs bg-indigo-500 text-white shadow'
-                    : 'unit-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs text-slate-600 hover:bg-slate-100';
+                    ? 'grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs bg-amber-400 text-amber-950 shadow font-bold'
+                    : 'grade-btn py-1.5 rounded-xl font-jua text-[11px] sm:text-xs text-slate-500 hover:bg-slate-100';
+            });
+
+            const unitBar = document.getElementById('unit-bar');
+            const topics = GRADE_CURRICULUM[state.grade] || GRADE_CURRICULUM[2];
+            unitBar.innerHTML = '';
+            topics.forEach(t => {
+                const btn = document.createElement('button');
+                const active = state.topic === t.id;
+                btn.className = active
+                    ? 'unit-btn py-1.5 rounded-xl font-jua text-[10px] sm:text-xs bg-indigo-500 text-white shadow truncate px-1'
+                    : 'unit-btn py-1.5 rounded-xl font-jua text-[10px] sm:text-xs text-slate-600 hover:bg-slate-100 truncate px-1';
+                btn.textContent = t.label;
+                btn.onclick = () => selectTopic(t.id);
+                unitBar.appendChild(btn);
             });
         }
 
@@ -1231,7 +2076,7 @@
                 btn.id = `tile-${idx}`;
                 btn.className = 'relative w-full h-full rounded-2xl border-2 flex flex-col items-center justify-center transition-transform active:scale-95 shadow-sm';
 
-                // 침략당한 타일 최우선 표시
+                // 1) 침략당한 타일 최우선
                 if (invasion && invasion.tileIdx === idx) {
                     btn.classList.add('bg-rose-200', 'border-rose-500', 'tile-invaded', 'border-b-4');
                     btn.innerHTML = `
@@ -1243,7 +2088,7 @@
                     return;
                 }
 
-                // 깜짝 보물상자 표시
+                // 2) 깜짝 보물상자
                 if (chest && chest.tileIdx === idx) {
                     btn.classList.add('bg-amber-200', 'border-amber-500', 'tile-attackable', 'border-b-4');
                     btn.innerHTML = `
@@ -1255,6 +2100,7 @@
                     return;
                 }
 
+                // 3) 정복된 타일
                 if (tile.conquered) {
                     if (tile.kind === 'castle') {
                         btn.classList.add('bg-gradient-to-b', 'from-amber-200', 'to-amber-300', 'border-amber-500', 'border-b-4');
@@ -1281,17 +2127,16 @@
                         btn.onclick = () => openBuildModal(idx);
                     }
                 } else if (isAdjacentConquered(idx)) {
-                    const enemy = st.enemies[tile.enemyVariant];
-                    const icon = tile.kind === 'treasure' ? '💎' : tile.kind === 'strong' ? '👹' : enemy.icon;
-                    const probs = tile.kind === 'strong' ? 2 : 1;
-                    const bg = tile.kind === 'treasure' ? 'bg-yellow-200 border-yellow-500' : tile.kind === 'strong' ? 'bg-purple-200 border-purple-500' : 'bg-white/90 border-amber-400';
-                    btn.classList.add(...bg.split(' '), 'tile-attackable', 'border-b-4');
+                    // 4) 인접 공격 가능 타일 (초원 / 슬라임 숲 / 황금 광산 / 보물 구역)
+                    const meta = getTileMeta(tile, st);
+                    btn.classList.add(...meta.bg.split(' '), 'tile-attackable', 'border-b-4');
                     btn.innerHTML = `
-                        <span class="text-2xl sm:text-3xl drop-shadow">${icon}</span>
-                        <span class="font-jua text-[9px] bg-slate-800/80 text-white px-1.5 rounded-full">${probs}문제</span>
+                        <span class="text-2xl sm:text-3xl drop-shadow">${meta.icon}</span>
+                        <span class="font-jua text-[9px] bg-slate-800/80 text-white px-1.5 rounded-full">${meta.probs}문제</span>
                     `;
                     btn.onclick = () => startConquest(idx);
                 } else {
+                    // 5) 안개 타일
                     btn.classList.add('tile-fog', 'border-white/50', 'opacity-80');
                     btn.innerHTML = `<span class="text-base opacity-60">☁️</span><span class="text-[9px] font-bold text-slate-600">🔒</span>`;
                     btn.onclick = () => { SoundFX.tap(); showToast('옆에 있는 반짝이는 땅부터 정복해 주세요!'); };
@@ -1299,6 +2144,19 @@
 
                 grid.appendChild(btn);
             });
+        }
+
+        function getTileMeta(tile, st) {
+            if (tile.kind === 'mine') {
+                return { icon: '⛏️', name: '황금 광산', probs: 1, baseReward: 160, bg: 'bg-yellow-200 border-yellow-500' };
+            }
+            if (tile.kind === 'treasure') {
+                return { icon: '💎', name: '보물 수호 구역', probs: 2, baseReward: 280, bg: 'bg-purple-200 border-purple-500' };
+            }
+            if (tile.kind === 'forest') {
+                return { icon: st.forestIcon, name: st.forestName, probs: 1, baseReward: 100, bg: 'bg-sky-100 border-amber-400' };
+            }
+            return { icon: st.icon, name: st.meadowName, probs: 1, baseReward: 80, bg: 'bg-white/95 border-amber-400' };
         }
 
         function spawnFloat(idx, text, colorClass = 'text-amber-300') {
@@ -1317,11 +2175,15 @@
             d.className = 'bg-slate-800/95 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-2xl shadow-lg animate-modal text-center';
             d.textContent = msg;
             c.appendChild(d);
-            setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity 0.3s'; setTimeout(() => d.remove(), 300); }, 2200);
+            setTimeout(() => {
+                d.style.opacity = '0';
+                d.style.transition = 'opacity 0.3s';
+                setTimeout(() => d.remove(), 300);
+            }, 2200);
         }
 
         /* =========================================================================
-           7. 메인 타이머 루프 (2초 수익, 1초 피버/침략/보물상자)
+           7. 메인 타이머 루프 (2초 자동 수익, 1초 피버/침략/보물상자/자동방어막)
         ========================================================================= */
         function clickCastle(idx) {
             const st = getStageInfo();
@@ -1353,7 +2215,7 @@
         setInterval(() => {
             if (!state) return;
 
-            // 피버 타임 감소
+            // 피버 타임
             if (feverRemaining > 0) {
                 feverRemaining--;
                 if (feverRemaining === 0) {
@@ -1363,7 +2225,7 @@
                 renderBanners();
             }
 
-            // 모달이 열려 있으면 침략/보물상자 타이머 안전 일시정지
+            // 모달 열려 있으면 침략/보물상자 타이머 반드시 일시정지
             if (isAnyModalOpen()) return;
 
             // 마법 방어탑 자동 방어막 충전
@@ -1377,7 +2239,7 @@
                 }
             }
 
-            // 침략 처리
+            // 삐뚤이 왕국 침략
             if (invasion) {
                 invasion.remaining--;
                 if (invasion.remaining <= 0) {
@@ -1389,6 +2251,7 @@
                     saveGame();
                     renderAll();
                     showToast('😢 시간이 초과되어 땅을 빼앗겼어요! 다시 되찾아와요!');
+                    scheduleCloudSave();
                 } else {
                     renderBanners();
                     const el = document.getElementById(`tile-${invasion.tileIdx}`);
@@ -1409,7 +2272,7 @@
                             renderMap();
                             showToast('🛡️ 자동 방어막이 삐뚤이 왕국의 침략을 막아냈어요!');
                         } else {
-                            const target = candidates[randInt(0, candidates.length - 1)];
+                            const target = pick(candidates);
                             const isMiniBoss = state.stage >= 2 && Math.random() < 0.35;
                             invasion = {
                                 tileIdx: target.index,
@@ -1426,7 +2289,7 @@
                 }
             }
 
-            // 깜짝 보물상자 처리
+            // 깜짝 보물상자
             if (chest) {
                 chest.remaining--;
                 if (chest.remaining <= 0) {
@@ -1444,20 +2307,19 @@
                 if (chestCooldown <= 0) {
                     const empties = state.tiles.filter(t => t.conquered && t.kind !== 'castle' && !t.building && (!invasion || invasion.tileIdx !== t.index));
                     if (empties.length > 0) {
-                        const target = empties[randInt(0, empties.length - 1)];
+                        const target = pick(empties);
                         chest = { tileIdx: target.index, remaining: 15 };
                         SoundFX.coin();
                         renderMap();
-                        showToast('🎁 깜짝 보물상자가 나타났어요! 빨리 눌러보세요!');
+                        showToast('🎁 깜짝 보물상자가 나타났어요! 15초 안에 눌러보세요!');
                     }
-                    const oasisBonus = countBuildingType('oasis') * 4;
-                    chestCooldown = Math.max(14, 32 - oasisBonus);
+                    chestCooldown = Math.max(14, 32 - countBuildingType('oasis') * 4);
                 }
             }
         }, 1000);
 
         /* =========================================================================
-           8. 수학 문제 풀이 (땅 정복 / 침략 방어 / 보물상자)
+           8. 수학 문제 풀이 (정복 / 침략 방어 / 보물상자)
         ========================================================================= */
         function startConquest(idx) {
             SoundFX.tap();
@@ -1465,16 +2327,15 @@
             mathMode = 'conquest';
             const tile = state.tiles[idx];
             const st = getStageInfo();
+            const meta = getTileMeta(tile, st);
             mathStep = 0;
-            mathTotal = tile.kind === 'strong' ? 2 : 1;
+            mathTotal = meta.probs;
 
-            const baseReward = tile.kind === 'treasure' ? 180 : tile.kind === 'strong' ? 260 : 80;
-            const est = Math.round(baseReward * (1 + (state.stage - 1) * 0.5));
-
+            const est = Math.round(meta.baseReward * (1 + (state.stage - 1) * 0.5));
             document.getElementById('math-header').className = 'bg-gradient-to-r from-indigo-500 to-sky-500 px-4 py-3 text-white flex justify-between items-center';
-            document.getElementById('math-icon').textContent = tile.kind === 'treasure' ? '💎' : tile.kind === 'strong' ? '👹' : st.enemies[tile.enemyVariant].icon;
-            document.getElementById('math-title').textContent = tile.kind === 'treasure' ? '보물 광산 정복' : tile.kind === 'strong' ? '강력한 수호자 정복' : `${st.enemies[tile.enemyVariant].name} 구역`;
-            document.getElementById('math-subtitle').textContent = `정복 보상: +${est}G (+보너스!)`;
+            document.getElementById('math-icon').textContent = meta.icon;
+            document.getElementById('math-title').textContent = `${meta.name} 정복`;
+            document.getElementById('math-subtitle').textContent = `정복 보상: +${est.toLocaleString()}G (+보너스!)`;
             document.getElementById('btn-math-shield').classList.add('hidden');
 
             loadMathProblem();
@@ -1494,6 +2355,7 @@
             document.getElementById('math-subtitle').textContent = invasion.isMiniBoss ? '막으면 2배 대박 골드!' : '문제를 맞혀 땅을 지켜요!';
             document.getElementById('btn-math-shield').classList.remove('hidden');
             document.getElementById('math-shield-cnt').textContent = state.items.shield;
+            document.getElementById('btn-math-shield').disabled = state.items.shield <= 0;
 
             loadMathProblem();
             document.getElementById('modal-math').classList.remove('hidden');
@@ -1509,7 +2371,7 @@
             document.getElementById('math-header').className = 'bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-3 text-white flex justify-between items-center';
             document.getElementById('math-icon').textContent = '🎁';
             document.getElementById('math-title').textContent = '깜짝 보물상자 열기!';
-            document.getElementById('math-subtitle').textContent = '1문제만 맞히면 대박 선물!';
+            document.getElementById('math-subtitle').textContent = '1문제만 맞히면 골드 & 티켓 선물!';
             document.getElementById('btn-math-shield').classList.add('hidden');
 
             loadMathProblem();
@@ -1544,10 +2406,11 @@
             const colors = ['bg-sky-500 border-sky-700', 'bg-emerald-500 border-emerald-700', 'bg-amber-500 border-amber-700', 'bg-rose-500 border-rose-700'];
             currentProblem.choices.forEach((val, i) => {
                 const b = document.createElement('button');
-                b.dataset.val = val;
-                b.className = `btn-3d py-3.5 rounded-2xl font-jua text-2xl text-white border-b-4 shadow ${colors[i]}`;
+                b.dataset.val = String(val);
+                const textSize = String(val).length >= 7 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
+                b.className = `btn-3d py-3.5 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
                 b.textContent = val;
-                b.onclick = () => submitMathAnswer(val);
+                b.onclick = () => submitMathAnswer(String(val));
                 box.appendChild(b);
             });
         }
@@ -1557,7 +2420,7 @@
             if (state.combo > 0 && state.combo % threshold === 0 && feverRemaining <= 0) {
                 feverRemaining = 20;
                 SoundFX.fever();
-                showToast('🔥 피버 타임 발동! 20초간 수익 2배!');
+                showToast('🔥 피버 타임 발동! 20초간 골드 수익 2배!');
             }
         }
 
@@ -1567,7 +2430,7 @@
             const fb = document.getElementById('math-feedback');
             const card = document.getElementById('math-card');
 
-            if (val === currentProblem.answer) {
+            if (String(val) === String(currentProblem.answer)) {
                 SoundFX.correct();
                 state.combo++;
                 state.stats.totalSolved++;
@@ -1575,7 +2438,7 @@
                 triggerFeverCheck();
 
                 fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-300';
-                fb.textContent = '🎉 정답이에요! 멋져요!';
+                fb.textContent = '🎉 정답이에요! 아주 잘했어요!';
                 fb.classList.remove('hidden');
 
                 mathStep++;
@@ -1597,7 +2460,7 @@
                 fb.innerHTML = `아쉬워요! 정답은 <b>${currentProblem.answer}</b>!<br>💡 ${currentProblem.hint}`;
                 fb.classList.remove('hidden');
 
-                setTimeout(() => loadMathProblem(), 1650);
+                setTimeout(() => loadMathProblem(), 1700);
             }
         }
 
@@ -1605,16 +2468,17 @@
             closeMathModal();
             const bonus = getAnswerBonusGold();
             const stageMult = 1 + (state.stage - 1) * 0.5;
+            const feverMult = feverRemaining > 0 ? 2 : 1;
 
             if (mathMode === 'conquest') {
                 const tile = state.tiles[activeTileIdx];
+                const meta = getTileMeta(tile, getStageInfo());
                 tile.conquered = true;
-                const base = tile.kind === 'treasure' ? 180 : tile.kind === 'strong' ? 260 : 80;
-                const reward = Math.round(base * stageMult) + bonus;
+                const reward = Math.round((meta.baseReward * stageMult + bonus) * feverMult);
                 addGold(reward);
                 renderAll();
                 SoundFX.build();
-                showToast(`🚩 정복 성공! +${reward}G 획득!`);
+                showToast(`🚩 ${meta.name} 정복! +${reward.toLocaleString()}G 획득!`);
                 spawnFloat(activeTileIdx, `+${reward}G 🎉`);
                 scheduleCloudSave();
 
@@ -1624,22 +2488,23 @@
                     setTimeout(() => openBossIntroModal(), 600);
                 }
             } else if (mathMode === 'defense') {
-                const reward = Math.round((invasion.isMiniBoss ? 250 : 120) * stageMult) + bonus;
+                const reward = Math.round(((invasion.isMiniBoss ? 250 : 120) * stageMult + bonus) * feverMult);
                 invasion = null;
                 addGold(reward);
                 renderAll();
                 SoundFX.victory();
-                showToast(`🛡️ 침략 방어 성공! +${reward}G 획득!`);
+                showToast(`🛡️ 침략 방어 성공! +${reward.toLocaleString()}G 획득!`);
                 scheduleCloudSave();
             } else if (mathMode === 'chest') {
                 chest = null;
-                const reward = Math.round(250 * stageMult) + bonus;
+                const reward = Math.round((250 * stageMult + bonus) * feverMult);
                 addGold(reward);
-                if (Math.random() < 0.4) {
-                    state.items.hint++;
-                    showToast(`🎁 보물상자! +${reward}G & 🔍힌트 +1!`);
+                if (Math.random() < 0.5) {
+                    state.items.ticket++;
+                    showToast(`🎁 보물상자! +${reward.toLocaleString()}G & 🎫룰렛 티켓 +1!`);
                 } else {
-                    showToast(`🎁 보물상자! +${reward}G 획득!`);
+                    state.items.hint++;
+                    showToast(`🎁 보물상자! +${reward.toLocaleString()}G & 🔍힌트 +1!`);
                 }
                 saveGame();
                 renderAll();
@@ -1650,14 +2515,27 @@
 
         function useHintInMath() {
             if (state.items.hint <= 0 || isAnswering) return;
-            const btns = Array.from(document.querySelectorAll('#math-choices button')).filter(b => Number(b.dataset.val) !== currentProblem.answer && !b.disabled);
-            if (btns.length < 2) return;
+            const btns = Array.from(document.querySelectorAll('#math-choices button'))
+                .filter(b => String(b.dataset.val) !== String(currentProblem.answer) && !b.disabled);
+            if (btns.length === 0) return;
+
             state.items.hint--;
             SoundFX.tap();
-            btns.slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
+            shuffle(btns).slice(0, 2).forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-25', 'line-through');
+            });
+
+            // 힌트 돋보기 사용 시 수학 풀이 힌트도 즉시 표시
+            const fb = document.getElementById('math-feedback');
+            fb.className = 'mb-3 rounded-xl px-3 py-2 text-center text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+            fb.textContent = `🔍 힌트: ${currentProblem.hint}`;
+            fb.classList.remove('hidden');
+
             document.getElementById('math-hint-cnt').textContent = state.items.hint;
             document.getElementById('btn-math-hint').disabled = true;
-            updateHeaderUI(); saveGame();
+            updateHeaderUI();
+            saveGame();
         }
 
         function useShieldInDefense() {
@@ -1668,10 +2546,12 @@
             finishMathSuccess();
         }
 
-        function closeMathModal() { document.getElementById('modal-math').classList.add('hidden'); }
+        function closeMathModal() {
+            document.getElementById('modal-math').classList.add('hidden');
+        }
 
         /* =========================================================================
-           9. 대륙 보스전 시스템 (HP, 하트, 크리티컬, 코인 폭포)
+           9. 대륙 보스전 시스템 (HP, 드래곤 탑 추가 데미지, 3콤보 2배 크리티컬, 코인 폭포)
         ========================================================================= */
         function openBossIntroModal() {
             SoundFX.tap();
@@ -1681,6 +2561,16 @@
             document.getElementById('boss-intro-hp').textContent = `HP ${st.boss.hp}`;
             document.getElementById('boss-intro-reward').textContent = `${st.boss.reward.toLocaleString()}G + 타격 보너스`;
             document.getElementById('boss-intro-crown').textContent = `${st.boss.crown} + 룰렛 티켓 2장`;
+
+            const dragonCnt = countBuildingType('dragontower');
+            const dEl = document.getElementById('boss-intro-dragon');
+            if (dragonCnt > 0) {
+                dEl.textContent = `🐉 드래곤 탑 ${dragonCnt}개 효과: 기본 공격력 ${1 + dragonCnt}배!`;
+                dEl.classList.remove('hidden');
+            } else {
+                dEl.classList.add('hidden');
+            }
+
             document.getElementById('modal-boss-intro').classList.remove('hidden');
         }
 
@@ -1693,7 +2583,8 @@
                 hearts: 3,
                 combo: 0,
                 earnedGold: 0,
-                answering: false
+                answering: false,
+                problem: null
             };
             document.getElementById('boss-avatar').textContent = st.boss.icon;
             document.getElementById('boss-name-label').textContent = st.boss.name;
@@ -1703,10 +2594,14 @@
         }
 
         function updateBossUI() {
+            const baseDmg = getBossBaseDamage();
             document.getElementById('boss-hearts').textContent = '❤️'.repeat(bossState.hearts) + '🖤'.repeat(3 - bossState.hearts);
             document.getElementById('boss-combo-badge').textContent = `🔥 ${bossState.combo}콤보`;
             document.getElementById('boss-hp-text').textContent = `${bossState.hp} / ${bossState.maxHp}`;
             document.getElementById('boss-hp-bar').style.width = `${(bossState.hp / bossState.maxHp) * 100}%`;
+            document.getElementById('boss-atk-info').textContent = baseDmg > 1
+                ? `기본 데미지 ${baseDmg} (3콤보 🔥2배!)`
+                : '3콤보 시 🔥2배 크리티컬!';
             document.getElementById('boss-earned-gold').textContent = `누적 +${bossState.earnedGold.toLocaleString()}G`;
             document.getElementById('boss-hint-cnt').textContent = state.items.hint;
             document.getElementById('boss-shield-cnt').textContent = state.items.shield;
@@ -1726,10 +2621,11 @@
             const colors = ['bg-sky-500 border-sky-700', 'bg-emerald-500 border-emerald-700', 'bg-amber-500 border-amber-700', 'bg-rose-500 border-rose-700'];
             bossState.problem.choices.forEach((val, i) => {
                 const b = document.createElement('button');
-                b.dataset.val = val;
-                b.className = `btn-3d py-3 rounded-2xl font-jua text-2xl text-white border-b-4 shadow ${colors[i]}`;
+                b.dataset.val = String(val);
+                const textSize = String(val).length >= 7 ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl';
+                b.className = `btn-3d py-3 px-2 rounded-2xl font-jua ${textSize} text-white border-b-4 shadow ${colors[i]}`;
                 b.textContent = val;
-                b.onclick = () => submitBossAnswer(val);
+                b.onclick = () => submitBossAnswer(String(val));
                 box.appendChild(b);
             });
             updateBossUI();
@@ -1741,7 +2637,6 @@
             const hitGold = st.boss.hitBonus * dmg + getAnswerBonusGold();
             bossState.earnedGold += hitGold;
 
-            // 타격 이펙트 & 흔들림
             SoundFX.hit();
             const card = document.getElementById('boss-battle-card');
             card.classList.remove('animate-shake'); void card.offsetWidth; card.classList.add('animate-shake');
@@ -1764,27 +2659,31 @@
             bossState.answering = true;
             const fb = document.getElementById('boss-feedback');
 
-            if (val === bossState.problem.answer) {
+            if (String(val) === String(bossState.problem.answer)) {
                 bossState.combo++;
                 state.combo++;
                 state.stats.totalSolved++;
                 if (state.combo > state.stats.maxCombo) state.stats.maxCombo = state.combo;
 
                 const isCrit = bossState.combo >= 3;
-                const dmg = isCrit ? 2 : 1;
+                const dmg = getBossBaseDamage() * (isCrit ? 2 : 1);
                 fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-emerald-100 text-emerald-700';
-                fb.textContent = isCrit ? '🔥 크리티컬! 2배 데미지 공격!' : '⚔️ 명중! 보스에게 데미지!';
+                fb.textContent = isCrit
+                    ? `🔥 크리티컬! 보스에게 ${dmg} 데미지 공격!`
+                    : `⚔️ 명중! 보스에게 ${dmg} 데미지!`;
                 fb.classList.remove('hidden');
+                saveGame();
                 dealBossDamage(dmg, isCrit);
             } else {
                 SoundFX.wrong();
                 bossState.combo = 0;
                 state.combo = 0;
                 bossState.hearts--;
+                saveGame();
                 updateBossUI();
 
                 fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-rose-100 text-rose-700';
-                fb.innerHTML = `보스의 반격! 정답은 <b>${bossState.problem.answer}</b>! (${bossState.problem.hint})`;
+                fb.innerHTML = `보스의 반격! 정답은 <b>${bossState.problem.answer}</b>!<br>💡 ${bossState.problem.hint}`;
                 fb.classList.remove('hidden');
 
                 if (bossState.hearts <= 0) {
@@ -1792,34 +2691,50 @@
                         document.getElementById('modal-boss-battle').classList.add('hidden');
                         const pity = Math.max(100, bossState.earnedGold);
                         addGold(pity);
-                        showToast(`💪 아깝게 패배! 참여 보너스 +${pity}G 획득! 다시 도전해봐요!`);
+                        showToast(`💪 아깝게 패배! 참여 보너스 +${pity.toLocaleString()}G 획득! 다시 도전해봐요!`);
                     }, 1500);
                 } else {
-                    setTimeout(() => loadBossProblem(), 1600);
+                    setTimeout(() => loadBossProblem(), 1650);
                 }
             }
         }
 
         function useHintInBoss() {
             if (state.items.hint <= 0 || bossState.answering) return;
-            const btns = Array.from(document.querySelectorAll('#boss-choices button')).filter(b => Number(b.dataset.val) !== bossState.problem.answer && !b.disabled);
-            if (btns.length < 2) return;
+            const btns = Array.from(document.querySelectorAll('#boss-choices button'))
+                .filter(b => String(b.dataset.val) !== String(bossState.problem.answer) && !b.disabled);
+            if (btns.length === 0) return;
+
             state.items.hint--;
             SoundFX.tap();
-            btns.slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('opacity-25', 'line-through'); });
-            updateBossUI(); updateHeaderUI(); saveGame();
+            shuffle(btns).slice(0, 2).forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-25', 'line-through');
+            });
+
+            const fb = document.getElementById('boss-feedback');
+            fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-amber-100 text-amber-900';
+            fb.textContent = `🔍 힌트: ${bossState.problem.hint}`;
+            fb.classList.remove('hidden');
+
+            document.getElementById('btn-boss-hint').disabled = true;
+            updateBossUI();
+            updateHeaderUI();
+            saveGame();
         }
 
         function useShieldStrikeInBoss() {
             if (state.items.shield <= 0 || bossState.answering) return;
             bossState.answering = true;
             state.items.shield--;
+            const dmg = getBossBaseDamage();
             const fb = document.getElementById('boss-feedback');
             fb.className = 'mb-2.5 rounded-xl px-3 py-1.5 text-center text-xs font-bold bg-sky-100 text-sky-700';
-            fb.textContent = '🛡️ 방패 강타! 보스에게 1 데미지!';
+            fb.textContent = `🛡️ 방패 강타! 보스에게 ${dmg} 데미지!`;
             fb.classList.remove('hidden');
-            updateHeaderUI(); saveGame();
-            dealBossDamage(1, false);
+            updateHeaderUI();
+            saveGame();
+            dealBossDamage(dmg, false);
         }
 
         function retreatBossBattle() {
@@ -1871,7 +2786,7 @@
         }
 
         /* =========================================================================
-           10. 건설 / 업그레이드 / 부수기(철거)
+           10. 건설 / 업그레이드 / 부수기(철거, 50% 환급)
         ========================================================================= */
         function openBuildModal(idx) {
             SoundFX.tap();
@@ -1906,7 +2821,7 @@
 
         function buildOnTile(id) {
             const b = BUILDINGS[id];
-            if (state.gold < b.cost) return;
+            if (!b || state.gold < b.cost) return;
             state.gold -= b.cost;
             state.tiles[activeTileIdx].building = { id, level: 1 };
             SoundFX.build();
@@ -1921,13 +2836,14 @@
             SoundFX.tap();
             activeTileIdx = idx;
             const b = state.tiles[idx].building;
+            if (!b) return;
             const def = BUILDINGS[b.id];
 
             document.getElementById('upg-icon').textContent = def.icon;
             document.getElementById('upg-big-icon').textContent = def.icon;
             document.getElementById('upg-title').textContent = `${def.name} Lv.${b.level}`;
             document.getElementById('upg-desc').textContent = def.desc;
-            document.getElementById('upg-cur-income').textContent = `+${getBuildingIncome(b)}G`;
+            document.getElementById('upg-cur-income').textContent = `+${getBuildingIncome(b).toLocaleString()}G`;
 
             const btn = document.getElementById('btn-do-upgrade');
             const nextRow = document.getElementById('upg-next-row');
@@ -1941,7 +2857,7 @@
                 nextRow.classList.remove('hidden');
                 const cost = getUpgradeCost(b);
                 const canAfford = state.gold >= cost;
-                document.getElementById('upg-next-income').textContent = `+${getBuildingIncome({ id: b.id, level: b.level + 1 })}G`;
+                document.getElementById('upg-next-income').textContent = `+${getBuildingIncome({ id: b.id, level: b.level + 1 }).toLocaleString()}G`;
                 btn.textContent = `⬆️ 업그레이드 (${cost.toLocaleString()}G)`;
                 btn.disabled = !canAfford;
                 btn.className = canAfford
@@ -1949,7 +2865,7 @@
                     : 'w-full py-3 rounded-2xl font-jua text-lg bg-slate-200 text-slate-400 cursor-not-allowed';
             }
 
-            const refund = Math.round(def.cost * 0.5);
+            const refund = getDemolishRefund(b);
             document.getElementById('btn-demolish').textContent = `🔨 건물 부수기 (+${refund.toLocaleString()}G 환급)`;
             document.getElementById('modal-upgrade').classList.remove('hidden');
         }
@@ -1972,18 +2888,18 @@
         function demolishSelectedBuilding() {
             const b = state.tiles[activeTileIdx].building;
             if (!b) return;
-            const refund = Math.round(BUILDINGS[b.id].cost * 0.5);
+            const refund = getDemolishRefund(b);
             state.tiles[activeTileIdx].building = null;
             addGold(refund);
             SoundFX.tap();
             closeModal('modal-upgrade');
             renderAll();
-            showToast(`🔨 건물을 부수고 +${refund.toLocaleString()}G를 돌려받았어요!`);
+            showToast(`🔨 건물을 부수고 +${refund.toLocaleString()}G(50%)를 돌려받았어요!`);
             scheduleCloudSave();
         }
 
         /* =========================================================================
-           11. 상점 / 룰렛 / 도감·업적 / 설정
+           11. 상점 / 룰렛 / 도감·업적 / 학년·단원 전환 / 설정
         ========================================================================= */
         function openShopModal() {
             SoundFX.tap();
@@ -2020,7 +2936,7 @@
                 state.gold -= 200;
             } else {
                 SoundFX.wrong();
-                showToast('티켓이나 200G가 필요해요!');
+                showToast('룰렛 티켓이나 200G가 필요해요!');
                 return;
             }
             isSpinning = true;
@@ -2028,10 +2944,10 @@
             document.getElementById('roulette-ticket-cnt').textContent = state.items.ticket;
 
             const rewards = [
-                { icon: '💰', label: '대박 골드 +500G!', fn: () => addGold(500 * state.stage) },
-                { icon: '🪙', label: '보너스 골드 +250G!', fn: () => addGold(250 * state.stage) },
-                { icon: '🛡️', label: '만능 방패 +1개!', fn: () => state.items.shield++ },
-                { icon: '🔍', label: '힌트 돋보기 +2개!', fn: () => state.items.hint += 2 },
+                { icon: '💰', label: `대박 골드 +${(500 * state.stage).toLocaleString()}G!`, fn: () => addGold(500 * state.stage) },
+                { icon: '🪙', label: `보너스 골드 +${(250 * state.stage).toLocaleString()}G!`, fn: () => addGold(250 * state.stage) },
+                { icon: '🛡️', label: '만능 방패 +1개!', fn: () => { state.items.shield++; } },
+                { icon: '🔍', label: '힌트 돋보기 +2개!', fn: () => { state.items.hint += 2; } },
                 { icon: '🔥', label: '피버 타임 즉시 발동!', fn: () => { feverRemaining = 20; SoundFX.fever(); } }
             ];
 
@@ -2040,11 +2956,11 @@
                 const r = rewards[ticks % rewards.length];
                 document.getElementById('roulette-emoji').textContent = r.icon;
                 document.getElementById('roulette-label').textContent = r.label;
-                SoundFX.tap();
+                SoundFX.spin();
                 ticks++;
                 if (ticks >= 14) {
                     clearInterval(iv);
-                    const win = rewards[randInt(0, rewards.length - 1)];
+                    const win = pick(rewards);
                     document.getElementById('roulette-emoji').textContent = win.icon;
                     document.getElementById('roulette-label').textContent = `🎉 ${win.label}`;
                     win.fn();
@@ -2070,7 +2986,7 @@
                 const got = state.crowns.includes(st.boss.crown);
                 const d = document.createElement('div');
                 d.className = `p-2 rounded-2xl border-2 text-center ${got ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-200 opacity-50'}`;
-                d.innerHTML = `<div class="text-2xl">${got ? st.icon : '🔒'}</div><div class="text-[9px] font-bold text-slate-700 mt-0.5 truncate">${st.name.replace(' 왕국','')}</div>`;
+                d.innerHTML = `<div class="text-2xl">${got ? st.icon : '🔒'}</div><div class="text-[9px] font-bold text-slate-700 mt-0.5 truncate">${st.name.replace(' 왕국', '')}</div>`;
                 cBox.appendChild(d);
             });
 
@@ -2082,8 +2998,8 @@
                 const row = document.createElement('div');
                 row.className = `p-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 ${claimed ? 'bg-slate-50 border-slate-200 opacity-70' : unlocked ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-100'}`;
                 row.innerHTML = `
-                    <div>
-                        <div class="font-jua text-sm text-slate-800">${unlocked ? '🏆' : '🔒'} ${a.title}</div>
+                    <div class="min-w-0">
+                        <div class="font-jua text-sm text-slate-800 truncate">${unlocked ? '🏆' : '🔒'} ${a.title}</div>
                         <div class="text-[11px] text-slate-500">${a.desc}</div>
                     </div>
                     ${claimed
@@ -2098,19 +3014,29 @@
         }
 
         function claimAch(id) {
-            const a = ACHIEVEMENTS.find(x => x.id === id);
-            if (!a || state.claimedAchievements.includes(id)) return;
+            const ach = ACHIEVEMENTS.find(a => a.id === id);
+            if (!ach || !ach.check(state) || state.claimedAchievements.includes(id)) return;
             state.claimedAchievements.push(id);
-            SoundFX.coin();
-            addGold(a.reward);
+            addGold(ach.reward);
+            SoundFX.victory();
             openCodexModal();
-            showToast(`🏆 업적 보상 +${a.reward}G 획득!`);
+            showToast(`🏆 업적 달성! +${ach.reward.toLocaleString()}G 보상을 받았어요!`);
             scheduleCloudSave();
         }
 
-        function selectUnit(u) {
+        function selectGrade(g) {
             SoundFX.tap();
-            state.unit = u;
+            state.grade = g;
+            state.topic = 'all';
+            saveGame();
+            renderUnitBar();
+            showToast(`📚 초등학교 ${g}학년 수학으로 변경했어요!`);
+            scheduleCloudSave();
+        }
+
+        function selectTopic(t) {
+            SoundFX.tap();
+            state.topic = t;
             saveGame();
             renderUnitBar();
         }
@@ -2134,6 +3060,7 @@
 
         function openSettingsModal() {
             SoundFX.tap();
+            document.getElementById('stat-grade').textContent = `초등학교 ${state.grade}학년`;
             document.getElementById('stat-stage').textContent = `Stage ${state.stage} (${getStageInfo().name})`;
             document.getElementById('stat-solved').textContent = state.stats.totalSolved;
             document.getElementById('stat-combo').textContent = state.stats.maxCombo;
@@ -2149,18 +3076,28 @@
 
         function resetGameCompletely() {
             localStorage.removeItem(SAVE_KEY);
+            const prevGrade = state.grade;
             state = createDefaultState();
-            feverRemaining = 0; invasion = null; chest = null;
+            state.grade = prevGrade;
+            feverRemaining = 0;
+            invasion = null;
+            chest = null;
+            autoShieldReady = false;
+            autoShieldCounter = 0;
             saveGame();
             closeModal('modal-settings');
             renderAll();
             showToast('✨ 처음부터 새롭게 시작해요!');
+            scheduleCloudSave();
         }
 
-        function closeModal(id) { SoundFX.tap(); document.getElementById(id).classList.add('hidden'); }
+        function closeModal(id) {
+            SoundFX.tap();
+            document.getElementById(id).classList.add('hidden');
+        }
 
         /* =========================================================================
-           11-2. 구글 스프레드시트(Apps Script) 클라우드 저장 & 명예의 전당
+           12. 구글 스프레드시트(Apps Script) 클라우드 저장 & 명예의 전당
         ========================================================================= */
         function getCloudApiUrl() {
             const customUrl = (localStorage.getItem(CLOUD_URL_KEY) || '').trim();
@@ -2193,7 +3130,7 @@
             const dot = document.getElementById('cloud-status-dot');
             if (!lbl || !dot) return;
             if (!cloudState.loggedIn) {
-                lbl.textContent = '☁️ 클라우드 로그인';
+                lbl.textContent = '☁️ 클라우드';
                 dot.textContent = getCloudApiUrl() ? '이어하기' : '미설정';
             } else {
                 lbl.textContent = `☁️ ${cloudState.nickname}`;
@@ -2238,7 +3175,7 @@
             document.getElementById('cloud-auth-desc').textContent = isLogin
                 ? '등록한 닉네임과 비밀번호를 입력하면 다른 기기에서 하던 왕국을 바로 불러와요!'
                 : '새 닉네임과 비밀번호를 등록하면 지금 플레이 중인 왕국 데이터가 클라우드에 저장돼요!';
-            document.getElementById('btn-cloud-submit').textContent = isLogin ? '🔑 클라우드 이어하기' : '✨ 새 왕국 클라우드 등록';
+            document.getElementById('btn-cloud-submit').textContent = isLogin ? '🔑 기존 왕국 불러오기' : '✨ 새 왕국 클라우드 등록';
             document.getElementById('cloud-auth-msg').classList.add('hidden');
         }
 
@@ -2272,7 +3209,10 @@
         async function cloudAuthSubmit() {
             const nickname = document.getElementById('input-cloud-nick').value.trim();
             const password = document.getElementById('input-cloud-pw').value.trim();
-            if (!nickname || !password) { showCloudAuthMsg('닉네임과 비밀번호를 모두 입력해 주세요!'); return; }
+            if (!nickname || !password) {
+                showCloudAuthMsg('닉네임과 비밀번호를 모두 입력해 주세요!');
+                return;
+            }
 
             const btn = document.getElementById('btn-cloud-submit');
             btn.disabled = true;
@@ -2285,7 +3225,7 @@
 
                 const data = await callCloudApi(payload);
                 if (!data || (!data.ok && !data.success)) {
-                    showCloudAuthMsg((data && (data.error || data.message)) || '인증에 실패했어요. 다시 확인해 주세요.');
+                    showCloudAuthMsg((data && (data.error || data.message)) || '인증에 실패했어요. 닉네임과 비밀번호를 확인해 주세요.');
                     return;
                 }
 
@@ -2309,7 +3249,9 @@
                 SoundFX.correct();
                 updateCloudHeaderUI();
                 renderCloudAccountPanel();
-                showToast(cloudAuthMode === 'register' ? `☁️ '${cloudState.nickname}' 왕국 등록 완료!` : `☁️ '${cloudState.nickname}' 왕국을 불러왔어요!`);
+                showToast(cloudAuthMode === 'register'
+                    ? `☁️ '${cloudState.nickname}' 왕국 등록 완료!`
+                    : `☁️ '${cloudState.nickname}' 왕국을 불러왔어요!`);
                 closeModal('modal-cloud');
             } catch (err) {
                 showCloudAuthMsg(err.message || '클라우드 연결 중 오류가 발생했어요.');
@@ -2432,14 +3374,14 @@
 
         async function loadCloudLeaderboard() {
             const box = document.getElementById('leaderboard-list');
-            box.innerHTML = '<div class="py-6 text-slate-400">🏆 명예의 전당을 불러오는 중...</div>';
+            box.innerHTML = '<div class="py-6 text-slate-400">👑 명예의 전당을 불러오는 중...</div>';
             try {
                 const apiUrl = getCloudApiUrl();
                 if (!apiUrl) throw new Error('서버 주소가 설정되지 않았습니다.');
                 const res = await fetch(`${apiUrl}?action=ranking&limit=30`, { method: 'GET' });
                 if (!res.ok) throw new Error(`서버 응답 오류 (${res.status})`);
                 const data = await res.json();
-                const list = data && (data.ranking || data.rankings || data.leaderboard || data.players);
+                const list = data && (data.ranking || data.leaderboard || data.players);
                 if (!data || (!data.ok && !data.success) || !Array.isArray(list)) {
                     box.innerHTML = `<div class="py-4 text-rose-500">${(data && (data.error || data.message)) || '순위를 불러오지 못했어요.'}</div>`;
                     return;
@@ -2459,7 +3401,7 @@
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="font-jua text-base w-8 text-center shrink-0">${medal}</span>
                             <div class="min-w-0">
-                                <div class="font-jua text-sm text-slate-800 truncate">${r.nickname} ${isMe ? '<span class="text-[10px] text-amber-600">(나)</span>' : ''}</div>
+                                <div class="font-jua text-sm text-slate-800 truncate">${escapeHtml(r.nickname)} ${isMe ? '<span class="text-[10px] text-amber-600">(나)</span>' : ''}</div>
                                 <div class="text-[10px] font-bold text-slate-500">Stage ${r.stage} · 👑${r.crowns} · ✏️${solvedCnt}문제</div>
                             </div>
                         </div>
@@ -2472,35 +3414,39 @@
             }
         }
 
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
         async function restoreCloudSessionOnLoad() {
             if (!getCloudApiUrl()) return;
             try {
                 const raw = localStorage.getItem(CLOUD_SESSION_KEY);
-                if (raw) {
-                    const s = JSON.parse(raw);
-                    if (s && s.nickname && s.password) {
-                        cloudState.loggedIn = true;
-                        cloudState.nickname = s.nickname;
-                        cloudState.password = s.password;
-                        cloudState.status = 'saved';
-                        updateCloudHeaderUI();
-                        const data = await callCloudApi({ action: 'login', nickname: s.nickname, password: s.password });
-                        const loadedState = data && (data.state || data.data || data.saveData);
-                        if (data && (data.ok || data.success) && loadedState) {
-                            const parsed = typeof loadedState === 'string' ? JSON.parse(loadedState) : loadedState;
-                            state = mergeWithDefaultState(parsed);
-                            SoundFX.enabled = state.sound;
-                            cloudState.lastSavedAt = data.updatedAt || '';
-                            saveGame();
-                            renderAll();
-                        }
-                        return;
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                if (s && s.nickname && s.password) {
+                    cloudState.loggedIn = true;
+                    cloudState.nickname = s.nickname;
+                    cloudState.password = s.password;
+                    cloudState.status = 'saved';
+                    updateCloudHeaderUI();
+                    const data = await callCloudApi({ action: 'login', nickname: s.nickname, password: s.password });
+                    const loadedState = data && (data.state || data.data || data.saveData);
+                    if (data && (data.ok || data.success) && loadedState) {
+                        const parsed = typeof loadedState === 'string' ? JSON.parse(loadedState) : loadedState;
+                        state = mergeWithDefaultState(parsed);
+                        SoundFX.enabled = state.sound;
+                        cloudState.lastSavedAt = data.updatedAt || '';
+                        saveGame();
+                        renderAll();
                     }
                 }
             } catch (e) {}
         }
 
-        // 페이지 이탈 시 변경된 데이터 sendBeacon으로 자동 저장
+        // 페이지 이탈 시 변경사항 sendBeacon 자동 전송
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') sendCloudBeaconSave();
         });
@@ -2509,43 +3455,76 @@
         });
 
         /* =========================================================================
-           12. 코인 폭포 / 컨페티 애니메이션
+           13. 코인 폭포 & 컨페티 애니메이션
         ========================================================================= */
+        let fxAnimId = null;
         function startCoinWaterfall() {
             const canvas = document.getElementById('fx-canvas');
             canvas.classList.remove('hidden');
             const ctx = canvas.getContext('2d');
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
+            canvas.width = canvas.offsetWidth || window.innerWidth;
+            canvas.height = canvas.offsetHeight || window.innerHeight;
 
-            const coins = Array.from({ length: 65 }, () => ({
+            const confettiColors = ['#f43f5e', '#38bdf8', '#a855f7', '#34d399', '#fbbf24'];
+            const particles = Array.from({ length: 85 }, (_, i) => ({
+                isCoin: i < 55,
                 x: Math.random() * canvas.width,
                 y: Math.random() * -canvas.height,
-                r: randInt(7, 12),
+                r: randInt(7, 11),
+                w: randInt(7, 12),
+                h: randInt(5, 8),
+                rot: Math.random() * Math.PI,
+                vRot: (Math.random() - 0.5) * 0.2,
                 vy: Math.random() * 4 + 3,
-                vx: Math.random() * 2 - 1,
-                color: Math.random() < 0.7 ? '#fbbf24' : '#fde047'
+                vx: Math.random() * 2.4 - 1.2,
+                color: i < 55 ? (Math.random() < 0.7 ? '#fbbf24' : '#fde047') : pick(confettiColors)
             }));
 
+            if (fxAnimId) cancelAnimationFrame(fxAnimId);
             let frame = 0;
+
             function loop() {
                 frame++;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                coins.forEach(c => {
-                    c.y += c.vy; c.x += c.vx;
-                    ctx.beginPath();
-                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-                    ctx.fillStyle = c.color;
-                    ctx.fill();
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = '#d97706';
-                    ctx.stroke();
+                particles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    if (p.isCoin) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = '#d97706';
+                        ctx.stroke();
+                    } else {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    }
                 });
-                if (frame < 160) requestAnimationFrame(loop);
-                else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+                if (frame < 165) {
+                    fxAnimId = requestAnimationFrame(loop);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('hidden');
+                    fxAnimId = null;
+                }
             }
             loop();
         }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('fx-canvas');
+            if (canvas && !canvas.classList.contains('hidden')) {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+        });
 
         window.onload = function () {
             loadGame();
