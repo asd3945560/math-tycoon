@@ -67,6 +67,7 @@
   .btn-sky { background: #0ea5e9; color: #fff; border-bottom: 4px solid #0369a1; }
   .btn-purple { background: #a855f7; color: #fff; border-bottom: 4px solid #7e22ce; }
   .btn-soft { background: #e2e8f0; color: #334155; border-bottom: 3px solid #cbd5e1; }
+  .btn-gold-grad { background: linear-gradient(90deg, #f59e0b, #eab308, #f59e0b); color: #451a03; border-bottom: 4px solid #b45309; }
 
   /* Header */
   header {
@@ -105,7 +106,11 @@
   }
   .res-pill.pet-pill {
     cursor: pointer; background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.45);
-    justify-content: center; gap: 4px;
+    justify-content: center; gap: 4px; color: #fff;
+  }
+  .res-pill.pet-pill.shiny-pill {
+    background: linear-gradient(90deg, rgba(251,191,36,0.45), rgba(236,72,153,0.45), rgba(56,189,248,0.45));
+    border-color: #fde047;
   }
   .res-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .c-gold { color: #fde047; }
@@ -143,6 +148,7 @@
   }
   .banner.tip { background: #fff; border: 1px solid #e2e8f0; color: #475569; }
   .banner.fever { background: linear-gradient(90deg, #fbbf24, #fde047, #fbbf24); color: #78350f; border: 1.5px solid #f59e0b; }
+  .banner.storm { background: linear-gradient(90deg, #a855f7, #ec4899); color: #fff; border: 1.5px solid #d946ef; }
   .banner.invasion { background: #ffe4e6; color: #be123c; border: 1.5px solid #fb7185; }
   .banner.boss-ready {
     background: linear-gradient(90deg, #f43f5e, #f59e0b, #f43f5e); color: #fff;
@@ -180,6 +186,11 @@
     margin-top: 2px; line-height: 1.2; white-space: nowrap;
   }
   .tile.castle { background: linear-gradient(180deg, #fde68a, #fbbf24); border-color: #d97706; border-bottom-width: 4px; }
+  .tile.castle.skin-hanok { background: linear-gradient(180deg, #fef08a, #f59e0b); border-color: #b45309; box-shadow: 0 0 10px rgba(245,158,11,0.55); }
+  .tile.castle.skin-crystal { background: linear-gradient(180deg, #e0f2fe, #a855f7); border-color: #7e22ce; box-shadow: 0 0 12px rgba(168,85,247,0.6); }
+  .tile.castle.skin-cyber { background: linear-gradient(180deg, #1e1b4b, #4338ca); border-color: #38bdf8; box-shadow: 0 0 12px rgba(56,189,248,0.75); }
+  .tile.castle.skin-cyber .tile-tag { background: rgba(56,189,248,0.28) !important; color: #e0f2fe !important; }
+  .tile.castle.skin-diamond { background: linear-gradient(135deg, #fef08a, #f472b6, #38bdf8); border-color: #ffffff; box-shadow: 0 0 14px rgba(251,191,36,0.9); }
   .tile.built { background: linear-gradient(180deg, #d1fae5, #a7f3d0); border-color: #10b981; border-bottom-width: 4px; }
   .tile.empty { background: rgba(255,255,255,0.82); border: 2px dashed #10b981; }
   .tile.attackable { border-color: #f59e0b; border-bottom-width: 4px; animation: pulseGold 1.5s infinite; z-index: 4; }
@@ -301,16 +312,98 @@
     border: 1.5px solid #991b1b; padding: 1px 6px; border-radius: 6px; letter-spacing: 1px;
   }
 
-  /* Pet Cards */
+  /* Pet Cards & Shiny Aura */
   .pet-card {
     border-radius: 16px; border: 2px solid #e2e8f0; background: #fff;
-    padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    padding: 10px; display: flex; flex-direction: column; gap: 6px; position: relative;
   }
   .pet-card.equipped { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 2px rgba(245,158,11,0.25); }
+  .pet-card.pet-shiny {
+    background: linear-gradient(135deg, #fffbeb 0%, #fdf2f8 50%, #eff6ff 100%);
+    border-color: #f59e0b;
+    box-shadow: 0 0 14px rgba(251,191,36,0.45);
+  }
   .rarity-badge { font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px; }
   .r-common { background: #e2e8f0; color: #475569; }
   .r-rare { background: #dbeafe; color: #1d4ed8; }
   .r-legend { background: #fef08a; color: #a16207; }
+  .r-shiny {
+    background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+    color: #fff; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+    animation: shimmerBadge 2s infinite linear;
+  }
+  .shiny-ico-wrap {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 0 8px rgba(251,191,36,0.95));
+  }
+
+  /* Pity Gauge */
+  .pity-box {
+    background: linear-gradient(90deg, #1e1b4b, #312e81);
+    color: #fff; border-radius: 14px; padding: 9px 11px; margin-bottom: 10px;
+    border: 1.5px solid #6366f1;
+  }
+  .pity-bar-bg { height: 9px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .pity-bar-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8); transition: width 0.35s ease; border-radius: 99px; }
+
+  /* Interactive 3-Tap Egg Hatching Modal */
+  .hatch-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.88);
+    backdrop-filter: blur(5px); z-index: 50;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    transition: background 0.35s ease;
+  }
+  @media (min-width: 500px) { .hatch-overlay { position: absolute; } }
+  .hatch-overlay.legend-dark { background: radial-gradient(circle at center, rgba(251,191,36,0.28) 0%, rgba(2,6,23,0.97) 68%); }
+  .hatch-stage {
+    width: 100%; max-width: 340px; text-align: center; color: #fff; position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .egg-tap-zone {
+    width: 170px; height: 170px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.35s ease;
+  }
+  .egg-tap-zone:active { transform: scale(0.92); }
+  .egg-emoji { font-size: 96px; line-height: 1; position: relative; z-index: 2; transition: transform 0.15s ease; }
+  .egg-crack-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .egg-crack-svg.show { opacity: 1; }
+  .glow-common { box-shadow: 0 0 40px rgba(226,232,240,0.85), inset 0 0 28px rgba(255,255,255,0.6); }
+  .glow-rare { box-shadow: 0 0 55px rgba(56,189,248,0.95), inset 0 0 32px rgba(14,165,233,0.7); }
+  .glow-legend {
+    box-shadow: 0 0 70px rgba(251,191,36,1), 0 0 110px rgba(236,72,153,0.8), inset 0 0 40px rgba(254,240,138,0.9);
+    animation: pulseRainbow 1s infinite alternate;
+  }
+  .spotlight-rays {
+    position: absolute; width: 260px; height: 260px; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg 20deg, rgba(251,191,36,0.38) 20deg 40deg, transparent 40deg 60deg, rgba(251,191,36,0.38) 60deg 80deg, transparent 80deg 100deg, rgba(251,191,36,0.38) 100deg 120deg, transparent 120deg 140deg, rgba(251,191,36,0.38) 140deg 160deg, transparent 160deg 180deg, rgba(251,191,36,0.38) 180deg 200deg, transparent 200deg 220deg, rgba(251,191,36,0.38) 220deg 240deg, transparent 240deg 260deg, rgba(251,191,36,0.38) 260deg 280deg, transparent 280deg 300deg, rgba(251,191,36,0.38) 300deg 320deg, transparent 320deg 340deg, rgba(251,191,36,0.38) 340deg 360deg);
+    animation: spinSlow 6s linear infinite; pointer-events: none; z-index: 1;
+  }
+  .fakeout-flash {
+    position: fixed; inset: 0; background: #fff; z-index: 65; pointer-events: none;
+    animation: flashFade 0.55s ease-out forwards;
+  }
+  @media (min-width: 500px) { .fakeout-flash { position: absolute; } }
+
+  /* 10+1 Multi-Pull Card Grid */
+  .multi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px;
+  }
+  .pull-card {
+    aspect-ratio: 3 / 3.6; border-radius: 14px; border: 2px solid #cbd5e1;
+    background: linear-gradient(145deg, #334155, #1e293b);
+    color: #fff; cursor: pointer; padding: 6px 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    transition: transform 0.18s ease, box-shadow 0.2s ease; position: relative;
+  }
+  .pull-card:active { transform: scale(0.94); }
+  .pull-card.unopened.peek-rare { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,0.65); }
+  .pull-card.unopened.peek-legend { border-color: #fbbf24; box-shadow: 0 0 14px rgba(251,191,36,0.9); animation: pulseGold 1.2s infinite; }
+  .pull-card.opened { background: #fff; color: #1e293b; cursor: default; animation: cardFlip 0.26s ease; }
+  .pull-card.opened.card-rare { background: #eff6ff; border-color: #3b82f6; }
+  .pull-card.opened.card-legend { background: linear-gradient(135deg, #fef9c3, #fde68a); border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.55); }
+  .pull-card.opened.card-shiny { background: linear-gradient(135deg, #fef08a, #fbcfe8, #bae6fd); border-color: #ec4899; box-shadow: 0 0 14px rgba(236,72,153,0.65); }
 
   /* Lists & Inputs */
   .row-card {
@@ -333,7 +426,7 @@
   }
   #toast-wrap {
     position: fixed; top: 94px; left: 50%; transform: translateX(-50%);
-    width: 88%; max-width: 380px; z-index: 60; pointer-events: none;
+    width: 88%; max-width: 380px; z-index: 70; pointer-events: none;
     display: flex; flex-direction: column; align-items: center; gap: 6px;
   }
   @media (min-width: 500px) { #toast-wrap { position: absolute; } }
@@ -344,7 +437,7 @@
   }
   #fx-canvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 55;
+    pointer-events: none; z-index: 62;
   }
   @media (min-width: 500px) { #fx-canvas { position: absolute; } }
 
@@ -356,6 +449,10 @@
   @keyframes pulseRed {
     0%,100% { box-shadow: 0 0 0 2px #ef4444, 0 0 12px rgba(239,68,68,0.85); }
     50% { box-shadow: 0 0 0 4px #dc2626, 0 0 20px rgba(220,38,38,1); transform: scale(1.04); }
+  }
+  @keyframes pulseRainbow {
+    0% { box-shadow: 0 0 55px rgba(251,191,36,0.95), 0 0 90px rgba(236,72,153,0.75); }
+    100% { box-shadow: 0 0 75px rgba(56,189,248,0.95), 0 0 120px rgba(251,191,36,0.95); }
   }
   @keyframes pulseSoft { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
   @keyframes bounceSmall { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
@@ -378,11 +475,15 @@
   .anim-pop { animation: pop 0.3s ease; }
   @keyframes eggWobble {
     0%,100% { transform: rotate(0deg) scale(1); }
-    25% { transform: rotate(-14deg) scale(1.08); }
-    50% { transform: rotate(14deg) scale(1.12); }
-    75% { transform: rotate(-10deg) scale(1.08); }
+    25% { transform: rotate(-12deg) scale(1.06); }
+    50% { transform: rotate(12deg) scale(1.09); }
+    75% { transform: rotate(-8deg) scale(1.06); }
   }
-  .anim-wobble { animation: eggWobble 0.45s infinite; display: inline-block; }
+  .anim-wobble { animation: eggWobble 0.55s infinite; display: inline-block; }
+  @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes flashFade { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+  @keyframes cardFlip { 0% { transform: rotateY(90deg) scale(0.85); } 100% { transform: rotateY(0deg) scale(1); } }
+  @keyframes shimmerBadge { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
   @keyframes heartFloat {
     0% { opacity: 1; transform: translateY(0) scale(0.8); }
     100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
@@ -429,7 +530,7 @@
         <span>🎰</span><span>룰렛</span>
         <span id="badge-ticket" class="badge-cnt hidden">1</span>
       </button>
-      <button class="q-btn" onclick="openShopModal()"><span>🎒</span><span>상점</span></button>
+      <button class="q-btn" onclick="openShopModal('items')"><span>🎒</span><span>상점·강화</span></button>
       <button class="q-btn" onclick="openCloudModal('leaderboard')"><span>🏆</span><span>랭킹</span></button>
       <button class="q-btn" onclick="openCodexModal()">
         <span>📖</span><span>도감</span>
@@ -440,6 +541,7 @@
     <!-- Dynamic Status Banners -->
     <button id="banner-boss" class="banner boss-ready hidden" onclick="openBossIntro()">⚔️ 대륙 보스전 도전! (대박 골드 & 왕관)</button>
     <div id="banner-fever" class="banner fever hidden"><span>🔥 피버 타임! 골드 수익 2배!</span><span id="ui-fever-sec">20초</span></div>
+    <div id="banner-storm" class="banner storm hidden"><span>⚡ 황금 폭풍! 모든 수익 1.5배!</span><span id="ui-storm-sec">60초</span></div>
     <div id="banner-invasion" class="banner invasion hidden"><span id="ui-inv-msg">🚨 삐뚤이 왕국 침략!</span><span id="ui-inv-sec">25초</span></div>
     <div id="banner-tip" class="banner tip">
       <span id="ui-tip-msg" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💡 반짝이는 땅을 눌러 수학 문제로 정복해요!</span>
@@ -477,7 +579,7 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Math Quiz Modal (Conquest / Defense / Chest / Wanted Revenge) -->
+  <!-- Math Quiz Modal -->
   <div id="modal-math" class="modal-bg hidden">
     <div id="math-box" class="modal-box" style="border-color:#38bdf8;">
       <div id="math-hdr" class="modal-hdr" style="background:linear-gradient(90deg,#4f46e5,#0ea5e9);">
@@ -620,54 +722,125 @@
     </div>
   </div>
 
-  <!-- NEW v6: Guardian Pet Gacha & Evolution Modal -->
+  <!-- Guardian Pet Gacha, Evolution & Starlight Dust Shop Modal -->
   <div id="modal-pet" class="modal-bg hidden">
     <div class="modal-box" style="border-color:#f59e0b;">
       <div class="modal-hdr" style="background:linear-gradient(90deg,#f59e0b,#ec4899);">
         <span>🐾 수호 펫 뽑기 & 진화</span>
         <button class="modal-close" onclick="closeModal('modal-pet')">✕</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#f1f5f9;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:6px;background:#f1f5f9;">
         <button id="tab-pet-gacha" class="seg-btn active-unit" onclick="switchPetTab('gacha')">🥚 알 뽑기</button>
         <button id="tab-pet-list" class="seg-btn" onclick="switchPetTab('list')">🐾 내 펫 도감</button>
+        <button id="tab-pet-dust" class="seg-btn" onclick="switchPetTab('dust')">✨ 별빛 교환</button>
       </div>
       <div class="modal-body">
+        <!-- Gacha Panel -->
         <div id="pet-gacha-panel">
-          <div id="pet-hatch-stage" style="background:linear-gradient(135deg,#fffbeb,#fdf2f8);border:2px solid #fbcfe8;border-radius:18px;padding:16px;text-align:center;margin-bottom:12px;">
-            <div id="pet-hatch-ico" style="font-size:52px;">🥚</div>
-            <div id="pet-hatch-msg" style="font-size:13px;font-weight:900;color:#831843;margin-top:6px;">수호 펫 알을 뽑아 왕국 능력을 강화하세요!</div>
+          <div class="pity-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;">
+              <span>🌟 전설 확정 천장 게이지</span>
+              <span id="ui-pity-txt" style="color:#fde047;">0 / 10</span>
+            </div>
+            <div class="pity-bar-bg"><div id="ui-pity-bar" class="pity-bar-fill" style="width:0%;"></div></div>
+            <div style="font-size:10px;color:#cbd5e1;font-weight:700;margin-top:4px;display:flex;justify-content:space-between;">
+              <span>✨ 4.5% 초희귀 반짝이 · ⚡ 10% 역전 승급!</span>
+              <span id="ui-dust-mini" style="color:#fde047;">✨ 0가루</span>
+            </div>
           </div>
+
           <div class="row-card" style="flex-direction:column;align-items:stretch;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div style="font-weight:900;font-size:14px;">🥚 일반 수호 알</div>
                 <div style="font-size:11px;color:#64748b;font-weight:700;">일반 65% · 희귀 30% · 전설 5%</div>
               </div>
+              <span style="font-size:10px;font-weight:900;background:#e0f2fe;color:#0369a1;padding:3px 7px;border-radius:99px;">3단 탭 부화</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <button class="btn btn-amber" style="padding:9px;font-size:12px;" onclick="pullPetEgg('normal', 1)">1회 (500G)</button>
               <button class="btn btn-emerald" style="padding:9px;font-size:12px;" onclick="pullPetEgg('normal', 5)">5연속 (2,250G)</button>
             </div>
+            <button class="btn btn-primary" style="padding:10px;font-size:12px;width:100%;" onclick="pullPetEgg('normal', 11)">🔥 10+1 대량 뽑기 (4,500G · 희귀↑ 확정!)</button>
           </div>
+
           <div class="row-card" style="flex-direction:column;align-items:stretch;background:#fffbeb;border-color:#fcd34d;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div style="font-weight:900;font-size:14px;color:#b45309;">🌟 황금 전설 알</div>
                 <div style="font-size:11px;color:#92400e;font-weight:700;">희귀 55% · 전설 45% (고급 확정!)</div>
               </div>
+              <span style="font-size:10px;font-weight:900;background:#fef08a;color:#92400e;padding:3px 7px;border-radius:99px;">반짝이 2배!</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <button class="btn btn-purple" style="padding:9px;font-size:12px;" onclick="pullPetEgg('gold', 1)">1회 (15,000G)</button>
               <button class="btn btn-rose" style="padding:9px;font-size:12px;" onclick="pullPetEgg('gold', 5)">5연속 (68,000G)</button>
             </div>
+            <button class="btn btn-gold-grad" style="padding:10px;font-size:12px;width:100%;" onclick="pullPetEgg('gold', 11)">👑 10+1 황금 대량 뽑기 (135,000G · 전설↑)</button>
           </div>
         </div>
+
+        <!-- Pet List & Set Bonus Panel -->
         <div id="pet-list-panel" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <!-- Starlight Dust Exchange Panel -->
+        <div id="pet-dust-panel" class="hidden">
+          <div style="background:linear-gradient(135deg,#312e81,#581c87);color:#fff;border-radius:16px;padding:12px;margin-bottom:10px;text-align:center;">
+            <div style="font-size:11px;opacity:0.85;font-weight:700;">Lv.3 최고 레벨 펫 중복 획득 시 자동 변환!</div>
+            <div style="font-size:22px;font-weight:900;color:#fde047;margin-top:3px;">✨ 보유 별빛 가루: <span id="ui-dust-val">0</span></div>
+          </div>
+          <div id="dust-shop-list"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- NEW v6: Wrong-Answer Wanted Monster Revenge Modal -->
+  <!-- Interactive 3-Tap Egg Hatching Overlay -->
+  <div id="modal-hatch" class="hatch-overlay hidden">
+    <div id="hatch-stage" class="hatch-stage">
+      <div id="hatch-top-badge" style="font-size:12px;font-weight:900;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,0.18);">🥚 수호 펫 알 부화</div>
+      <div id="egg-tap-zone" class="egg-tap-zone" onclick="tapHatchEgg()">
+        <div id="hatch-rays" class="spotlight-rays hidden"></div>
+        <div id="hatch-egg-emoji" class="egg-emoji anim-wobble">🥚</div>
+        <!-- Crack SVG overlay -->
+        <svg id="crack-svg-1" class="egg-crack-svg" viewBox="0 0 100 100">
+          <path d="M50 22 L44 38 L55 48 L47 62" stroke="#1e293b" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg id="crack-svg-2" class="egg-crack-svg" viewBox="0 0 100 100">
+          <path d="M50 22 L44 38 L55 48 L47 62 L58 76 M32 45 L44 38 M68 54 L55 48" stroke="#fef08a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="hatch-result-info" style="min-height:76px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div id="hatch-main-txt" style="font-size:20px;font-weight:900;">알을 탭해서 깨뜨려 보세요!</div>
+        <div id="hatch-sub-txt" style="font-size:13px;color:#cbd5e1;font-weight:700;">남은 탭: 3회</div>
+      </div>
+      <div id="hatch-actions" class="hidden" style="display:flex;gap:8px;width:100%;">
+        <button class="btn btn-amber" style="flex:1;padding:12px;font-size:14px;" onclick="retrySingleHatch()">🥚 한 번 더!</button>
+        <button class="btn btn-emerald" style="flex:1;padding:12px;font-size:14px;" onclick="closeHatchModal()">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5x / 10+1 Multi-Pull Card Reveal Modal -->
+  <div id="modal-multi-pull" class="modal-bg hidden">
+    <div class="modal-box" style="border-color:#f59e0b;">
+      <div class="modal-hdr" style="background:linear-gradient(90deg,#4f46e5,#ec4899);">
+        <span id="multi-title">✨ 10+1 대량 부화 결과!</span>
+        <button class="modal-close" onclick="closeMultiPullModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11px;font-weight:800;color:#64748b;text-align:center;margin-bottom:8px;">카드를 하나씩 눌러 뒤집거나 모두 열기를 눌러보세요!</div>
+        <div id="multi-grid" class="multi-grid"></div>
+        <div id="multi-summary" class="hidden" style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:8px;font-size:11px;font-weight:800;color:#92400e;text-align:center;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-reveal-all" class="btn btn-amber" style="flex:1;padding:11px;font-size:14px;" onclick="revealAllMultiCards()">✨ 모두 열기!</button>
+          <button id="btn-multi-done" class="btn btn-emerald hidden" style="flex:1;padding:11px;font-size:14px;" onclick="closeMultiPullModal()">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wrong-Answer Wanted Monster Revenge Modal -->
   <div id="modal-wanted" class="modal-bg hidden">
     <div class="modal-box" style="border-color:#e11d48;">
       <div class="modal-hdr" style="background:linear-gradient(90deg,#be123c,#ea580c);">
@@ -682,7 +855,7 @@
     </div>
   </div>
 
-  <!-- NEW v6: Visit Friend Kingdom Modal -->
+  <!-- Visit Friend Kingdom Modal -->
   <div id="modal-visit" class="modal-bg hidden">
     <div class="modal-box" style="border-color:#6366f1;">
       <div id="visit-hdr" class="modal-hdr" style="background:linear-gradient(90deg,#4f46e5,#0ea5e9);">
@@ -707,44 +880,44 @@
     </div>
   </div>
 
-  <!-- Shop Modal -->
+  <!-- Upgraded 3-Tab Shop & Gold Sink Modal -->
   <div id="modal-shop" class="modal-bg hidden">
     <div class="modal-box" style="border-color:#0ea5e9;">
       <div class="modal-hdr" style="background:linear-gradient(90deg,#0ea5e9,#2563eb);">
-        <span>🎒 왕국 아이템 상점</span>
+        <span>🎒 왕국 상점 & 골드 투자</span>
         <button class="modal-close" onclick="closeModal('modal-shop')">✕</button>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:6px;background:#f1f5f9;">
+        <button id="tab-sh-items" class="seg-btn active-unit" onclick="switchShopTab('items')">🎒 아이템·버프</button>
+        <button id="tab-sh-research" class="seg-btn" onclick="switchShopTab('research')">🔬 왕국 연구</button>
+        <button id="tab-sh-skins" class="seg-btn" onclick="switchShopTab('skins')">🏰 성 스킨</button>
+      </div>
       <div class="modal-body">
-        <div class="row-card">
-          <div><div style="font-weight:900;">🛡️ 만능 방패 <span style="color:#0284c7;font-size:12px;">(보유 <span id="sh-shield">1</span>)</span></div><div style="font-size:11px;color:#64748b;">침략 즉시 격퇴 / 보스전 강타</div></div>
-          <button class="btn btn-sky" style="padding:8px 12px;" onclick="buyItem('shield',150)">150G</button>
-        </div>
-        <div class="row-card">
-          <div><div style="font-weight:900;">🔍 힌트 돋보기 <span style="color:#d97706;font-size:12px;">(보유 <span id="sh-hint">1</span>)</span></div><div style="font-size:11px;color:#64748b;">틀린 보기 2개 제거 & 풀이 힌트</div></div>
-          <button class="btn btn-amber" style="padding:8px 12px;" onclick="buyItem('hint',100)">100G</button>
-        </div>
-        <div class="row-card">
-          <div><div style="font-weight:900;">🎫 룰렛 티켓 <span style="color:#9333ea;font-size:12px;">(보유 <span id="sh-ticket">1</span>)</span></div><div style="font-size:11px;color:#64748b;">꽝 없는 행운의 룰렛 1회</div></div>
-          <button class="btn btn-purple" style="padding:8px 12px;" onclick="buyItem('ticket',200)">200G</button>
-        </div>
+        <div id="shop-items-panel"></div>
+        <div id="shop-research-panel" class="hidden"></div>
+        <div id="shop-skins-panel" class="hidden"></div>
       </div>
     </div>
   </div>
 
-  <!-- Roulette Modal -->
+  <!-- Roulette Modal (Normal + Golden High-Roller) -->
   <div id="modal-roulette" class="modal-bg hidden">
     <div class="modal-box" style="border-color:#a855f7;text-align:center;">
       <div class="modal-hdr" style="background:linear-gradient(90deg,#9333ea,#ec4899);">
         <span>🎰 꽝 없는 행운의 룰렛</span>
         <button class="modal-close" onclick="closeModal('modal-roulette')">✕</button>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;background:#f1f5f9;">
+        <button id="tab-rl-normal" class="seg-btn active-unit" onclick="setRouletteMode('normal')">🎰 일반 룰렛</button>
+        <button id="tab-rl-gold" class="seg-btn" onclick="setRouletteMode('gold')">👑 황금 룰렛 (1만G)</button>
+      </div>
       <div class="modal-body">
-        <div style="background:linear-gradient(135deg,#faf5ff,#fffbeb);border:3px solid #e9d5ff;border-radius:20px;padding:24px 12px;margin-bottom:12px;">
+        <div id="rl-stage-box" style="background:linear-gradient(135deg,#faf5ff,#fffbeb);border:3px solid #e9d5ff;border-radius:20px;padding:22px 12px;margin-bottom:12px;">
           <div id="rl-ico" style="font-size:56px;">🎁</div>
-          <div id="rl-lbl" style="font-size:18px;font-weight:900;color:#581c87;margin-top:6px;">버튼을 눌러 돌려보세요!</div>
+          <div id="rl-lbl" style="font-size:17px;font-weight:900;color:#581c87;margin-top:6px;">버튼을 눌러 돌려보세요!</div>
         </div>
-        <div style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:10px;">보유 티켓: <span id="rl-cnt" style="color:#9333ea;font-weight:900;">1</span>장 (없으면 200G)</div>
-        <button class="btn btn-purple" style="width:100%;padding:13px;font-size:16px;" onclick="spinRoulette()">🎰 룰렛 돌리기!</button>
+        <div id="rl-sub-info" style="font-size:12px;color:#64748b;font-weight:700;margin-bottom:10px;">보유 티켓: <span id="rl-cnt" style="color:#9333ea;font-weight:900;">1</span>장 (없으면 200G)</div>
+        <button id="btn-spin-rl" class="btn btn-purple" style="width:100%;padding:13px;font-size:16px;" onclick="spinRoulette()">🎰 룰렛 돌리기!</button>
       </div>
     </div>
   </div>
@@ -846,7 +1019,7 @@
 
 <script>
 /* =========================================================================
-   1. CONSTANTS & COMPATIBLE CLOUD CONFIG
+1. CONSTANTS & COMPATIBLE CLOUD CONFIG
 ========================================================================= */
 const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbx7G1mS5V9AjuL-yyw2eUNAST5wsfIEOXqilAoAoPpP-Tbhv2WpQyMISAz40baPRUUEDw/exec";
 const CLOUD_URL_KEY = 'math_tycoon_cloud_url';
@@ -888,7 +1061,7 @@ const BUILDINGS = {
   dragontower: { id:'dragontower', name:'드래곤 탑',      icon:'🐉', cost:6500, income:950, unlockStage:4, desc:'[Stage 4 해금] 최고 수익 + 보스전 공격력 +1!' }
 };
 
-/* NEW v6: 8 Collectible Guardian Pets with 3 Evolution Stages */
+/* 8 Collectible Guardian Pets with 3 Evolution Stages */
 const PETS = {
   chick:   { id:'chick',   rarity:'common', rLabel:'일반',
              stages:[{ico:'🐣',name:'아기 병아리'},{ico:'🐤',name:'황금 병아리'},{ico:'🦅',name:'태양 불사조'}],
@@ -920,6 +1093,27 @@ const PET_EVOLVE_COST = {
   rare:   { 1: { shards: 2, gold: 8000 },  2: { shards: 4, gold: 35000 } },
   legend: { 1: { shards: 2, gold: 25000 }, 2: { shards: 4, gold: 100000 } }
 };
+const PET_SETS = [
+  { id:'forest', name:'🌿 초원 친구들', req:['chick','puppy','rabbit'], desc:'건물 자동 수익 영구 +15%', type:'income', val:0.15 },
+  { id:'wisdom', name:'🔮 지혜의 수호자', req:['fox','owl','turtle'], desc:'정답 골드 영구 +20%', type:'answer', val:0.20 },
+  { id:'mythic', name:'👑 전설의 쌍벽', req:['dragon','unicorn'], desc:'모든 수익 영구 +30%', type:'all', val:0.30 }
+];
+const PITY_LIMIT = 10;
+
+/* NEW: Gold Sink Permanent Research & Castle Skins */
+const RESEARCH_LIST = [
+  { id:'finger', icon:'👆', name:'황금 손가락', maxLv:10, baseCost:1000, mult:2.1, desc: lv => `성 클릭 & 정답 골드 +${lv*15}%` },
+  { id:'engine', icon:'⚙️', name:'자동화 엔진', maxLv:10, baseCost:1500, mult:2.2, desc: lv => `건물 자동 수익 +${lv*15}%` },
+  { id:'fever',  icon:'🔥', name:'피버 증폭기', maxLv:10, baseCost:2000, mult:2.0, desc: lv => `피버 지속시간 +${lv*3}초` },
+  { id:'radar',  icon:'💎', name:'보물 탐지기', maxLv:10, baseCost:2500, mult:2.1, desc: lv => `보물상자·룰렛 보상 +${lv*20}%` }
+];
+const CASTLE_SKINS = [
+  { id:'default', icon:null, name:'기본 대륙 성', cost:0, bonus:0, cls:'', desc:'각 대륙의 기본 성 모습이에요.' },
+  { id:'hanok',   icon:'🏯', name:'황금 기와궁', cost:30000, bonus:0.10, cls:'skin-hanok', desc:'화려한 황금 기와! 모든 골드 영구 +10%' },
+  { id:'crystal', icon:'🔮', name:'수정 마법성', cost:150000, bonus:0.20, cls:'skin-crystal', desc:'신비로운 보랏빛 마법성! 모든 골드 영구 +20%' },
+  { id:'cyber',   icon:'🛸', name:'별빛 우주 요새', cost:800000, bonus:0.35, cls:'skin-cyber', desc:'미래형 우주 요새! 모든 골드 영구 +35%' },
+  { id:'diamond', icon:'👑', name:'다이아 대궁전', cost:3500000, bonus:0.60, cls:'skin-diamond', desc:'최고의 명예! 모든 골드 영구 +60%' }
+];
 
 const WANTED_ALIASES = [
   { emoji:'😈', name:'까불이 슬라임' },
@@ -938,7 +1132,8 @@ const ACHIEVEMENTS = [
   { id:'solve_50',   title:'초등 수학 박사', desc:'수학 문제 총 50개 맞히기', reward:1000, check: s => s.stats.totalSolved >= 50 },
   { id:'wanted_1',   title:'첫 오답 검거!', desc:'현상수배 복수전 1회 성공', reward:300,  check: s => (s.stats.wantedCleared||0) >= 1 },
   { id:'wanted_5',   title:'오답 사냥꾼',   desc:'현상수배 복수전 5회 성공', reward:1200, check: s => (s.stats.wantedCleared||0) >= 5 },
-  { id:'pet_1',      title:'수호 펫 친구',  desc:'수호 펫 알 1회 부화하기', reward:300,  check: s => (s.stats.petsHatched||0) >= 1 }
+  { id:'pet_1',      title:'수호 펫 친구',  desc:'수호 펫 알 1회 부화하기', reward:300,  check: s => (s.stats.petsHatched||0) >= 1 },
+  { id:'shiny_1',    title:'반짝이 행운아!', desc:'초희귀 ✨ 반짝이 펫 획득', reward:2500, check: s => Object.values(s.pets||{}).some(p => p && p.shiny) }
 ];
 
 const GRADE_CURRICULUM = {
@@ -951,7 +1146,7 @@ const GRADE_CURRICULUM = {
 };
 
 /* =========================================================================
-   2. WEB AUDIO SYNTH SFX
+2. WEB AUDIO SYNTH SFX (ENHANCED FOR EGG HATCHING & LEGENDARY FANFARE)
 ========================================================================= */
 const SFX = {
   ctx: null, enabled: true,
@@ -978,23 +1173,41 @@ const SFX = {
   wrong()   { this.tone(250,'sawtooth',0.12,0.11,0); this.tone(180,'sawtooth',0.2,0.11,0.11); },
   hit()     { this.tone(150,'square',0.11,0.16,0); this.tone(95,'sawtooth',0.16,0.16,0.06); },
   victory() { [523,659,784,1046,1318].forEach((f,i)=>this.tone(f,'triangle',0.16,0.16,i*0.09)); },
-  cheer()   { [587,740,880,1174].forEach((f,i)=>this.tone(f,'sine',0.12,0.13,i*0.06)); }
+  cheer()   { [587,740,880,1174].forEach((f,i)=>this.tone(f,'sine',0.12,0.13,i*0.06)); },
+  eggTap(step) {
+    // Rising drumroll tension on 1st and 2nd tap
+    const base = step === 1 ? 260 : 390;
+    [0, 0.05, 0.1].forEach((d, i) => this.tone(base + i*55, 'triangle', 0.07, 0.14, d));
+  },
+  fakeoutZap() {
+    // Dramatic lightning strike + rising shimmer
+    this.tone(140, 'sawtooth', 0.18, 0.2, 0);
+    [440, 587, 784, 1046, 1568].forEach((f, i) => this.tone(f, 'triangle', 0.14, 0.16, 0.06 + i*0.05));
+  },
+  legendFanfare() {
+    // Grand chord fanfare + starlight sparkles
+    const notes = [523, 659, 784, 1046, 784, 1046, 1318, 1568];
+    notes.forEach((f, i) => this.tone(f, i >= 5 ? 'sine' : 'triangle', 0.22, 0.17, i * 0.08));
+  }
 };
 
 /* =========================================================================
-   3. STATE & NORMALIZATION (v4/v5/v6 BACKWARDS COMPATIBLE)
+3. STATE & NORMALIZATION (v4/v5/v6 BACKWARDS COMPATIBLE)
 ========================================================================= */
 let state = null;
 let activeTileIdx = null;
 let mathMode = 'conquest'; // 'conquest' | 'defense' | 'chest' | 'wanted'
 let activeWantedId = null;
 let mathStep = 0, mathTotal = 1, currentProb = null, isAnswering = false;
-let feverSec = 0, invasion = null, invCool = 35, chest = null, chestCool = 28;
+let feverSec = 0, stormSec = 0, invasion = null, invCool = 35, chest = null, chestCool = 28;
 let autoShieldReady = false, autoShieldCnt = 0;
 let comboProtectUsed = 0;
 let bossState = null;
 let visitedFriend = null;
 let authMode = 'login';
+let rouletteMode = 'normal';
+let hatchSession = null;
+let multiPullSession = null;
 let cloud = { loggedIn:false, nickname:'', password:'', status:'idle', lastSavedAt:'', dirty:false, timer:null };
 
 function getStageInfo(num = state.stage) {
@@ -1003,6 +1216,16 @@ function getStageInfo(num = state.stage) {
   return {
     ...base, id: num, name: `별빛 우주 왕국 ★${loop}`, castleClick: base.castleClick * loop,
     boss: { ...base.boss, hp: base.boss.hp + (loop - 1), reward: base.boss.reward * loop, hitBonus: base.boss.hitBonus * loop }
+  };
+}
+
+function getCastleDisplay(st = getStageInfo()) {
+  const skinId = (state && state.equippedCastleSkin) || 'default';
+  const skin = CASTLE_SKINS.find(x => x.id === skinId) || CASTLE_SKINS[0];
+  return {
+    icon: skin.icon || st.castleIcon,
+    name: skin.id === 'default' ? st.castleName : skin.name,
+    cls: skin.cls || ''
   };
 }
 
@@ -1023,7 +1246,10 @@ function createDefaultState() {
     items: { shield: 1, hint: 1, ticket: 1 },
     crowns: [], claimedAchievements: [], tiles: createTiles(),
     stats: { totalSolved: 0, maxCombo: 0, bossesDefeated: 0, wantedCleared: 0, petsHatched: 0 },
-    pets: {}, equippedPet: null, wanted: [], cheersReceived: 0, cheeredToday: {}
+    pets: {}, equippedPet: null, petPity: 0, starDust: 0,
+    upgrades: { finger: 0, engine: 0, fever: 0, radar: 0 },
+    castleSkins: ['default'], equippedCastleSkin: 'default',
+    wanted: [], cheersReceived: 0, cheeredToday: {}
   };
 }
 
@@ -1032,6 +1258,7 @@ function normalizeState(raw) {
   const s = Object.assign(def, raw || {});
   s.items = Object.assign(def.items, (raw && raw.items) || {});
   s.stats = Object.assign(def.stats, (raw && raw.stats) || {});
+  s.upgrades = Object.assign(def.upgrades, (raw && raw.upgrades) || {});
   const g = Number(s.grade);
   s.grade = (g >= 1 && g <= 6) ? g : 2;
   const validT = GRADE_CURRICULUM[s.grade].map(x => x.id);
@@ -1040,6 +1267,10 @@ function normalizeState(raw) {
   if (!Array.isArray(s.claimedAchievements)) s.claimedAchievements = [];
   if (!s.pets || typeof s.pets !== 'object') s.pets = {};
   if (s.equippedPet && !s.pets[s.equippedPet]) s.equippedPet = null;
+  s.petPity = Math.max(0, Math.min(PITY_LIMIT - 1, Number(s.petPity) || 0));
+  s.starDust = Math.max(0, Number(s.starDust) || 0);
+  if (!Array.isArray(s.castleSkins) || !s.castleSkins.includes('default')) s.castleSkins = ['default'];
+  if (!s.castleSkins.includes(s.equippedCastleSkin)) s.equippedCastleSkin = 'default';
   if (!Array.isArray(s.wanted)) s.wanted = [];
   s.cheersReceived = Number(s.cheersReceived) || 0;
   if (!s.cheeredToday || typeof s.cheeredToday !== 'object') s.cheeredToday = {};
@@ -1079,43 +1310,68 @@ function saveGame() {
 }
 
 /* =========================================================================
-   4. PET PASSIVE CALCULATIONS
+4. PET, SHINY, SET, RESEARCH & SKIN MULTIPLIERS
 ========================================================================= */
 function getEquippedPetInfo() {
   if (!state || !state.equippedPet || !state.pets[state.equippedPet] || !PETS[state.equippedPet]) return null;
   const def = PETS[state.equippedPet];
   const own = state.pets[state.equippedPet];
   const lv = Math.min(3, Math.max(1, own.level || 1));
-  return { id: def.id, def, lv, stage: def.stages[lv - 1], desc: def.desc(lv) };
+  return { id: def.id, def, lv, shiny: Boolean(own.shiny), stage: def.stages[lv - 1], desc: def.desc(lv) };
+}
+
+function getGlobalGoldMult() {
+  // Owned castle skins (highest equipped or all owned? Equipped + shiny collection + mythic set + storm)
+  const skin = CASTLE_SKINS.find(x => x.id === state.equippedCastleSkin) || CASTLE_SKINS[0];
+  let mult = 1 + (skin.bonus || 0);
+  // Every unique shiny pet permanently adds +5% gold; equipped shiny adds +25%
+  const shinyCount = Object.values(state.pets || {}).filter(p => p && p.shiny).length;
+  mult += shinyCount * 0.05;
+  const eq = getEquippedPetInfo();
+  if (eq && eq.shiny) mult *= 1.25;
+  // Set bonus (type === 'all')
+  PET_SETS.filter(s => s.type === 'all' && s.req.every(id => state.pets[id])).forEach(s => { mult += s.val; });
+  if (stormSec > 0) mult *= 1.5;
+  return mult;
 }
 
 function getPetAnswerGoldMult() {
   const p = getEquippedPetInfo();
-  if (!p) return 1;
-  if (p.id === 'chick')   return 1 + [0, 0.2, 0.4, 0.7][p.lv];
-  if (p.id === 'dragon')  return 1 + [0, 0.5, 0.8, 1.2][p.lv];
-  if (p.id === 'unicorn') return 1 + [0, 0.4, 0.8, 1.5][p.lv];
-  return 1;
+  let m = 1;
+  if (p) {
+    if (p.id === 'chick')   m += [0, 0.2, 0.4, 0.7][p.lv];
+    if (p.id === 'dragon')  m += [0, 0.5, 0.8, 1.2][p.lv];
+    if (p.id === 'unicorn') m += [0, 0.4, 0.8, 1.5][p.lv];
+  }
+  PET_SETS.filter(s => s.type === 'answer' && s.req.every(id => state.pets[id])).forEach(s => { m += s.val; });
+  m += (state.upgrades.finger || 0) * 0.15;
+  return m * getGlobalGoldMult();
 }
 
 function getPetIncomeMult() {
   const p = getEquippedPetInfo();
-  if (!p) return 1;
-  if (p.id === 'puppy')   return 1 + [0, 0.15, 0.35, 0.6][p.lv];
-  if (p.id === 'unicorn') return 1 + [0, 0.4, 0.8, 1.5][p.lv];
-  return 1;
+  let m = 1;
+  if (p) {
+    if (p.id === 'puppy')   m += [0, 0.15, 0.35, 0.6][p.lv];
+    if (p.id === 'unicorn') m += [0, 0.4, 0.8, 1.5][p.lv];
+  }
+  PET_SETS.filter(s => s.type === 'income' && s.req.every(id => state.pets[id])).forEach(s => { m += s.val; });
+  m += (state.upgrades.engine || 0) * 0.15;
+  return m * getGlobalGoldMult();
 }
 
 function getPetChestRouletteMult() {
   const p = getEquippedPetInfo();
-  if (!p || p.id !== 'rabbit') return 1;
-  return 1 + [0, 0.25, 0.5, 1.0][p.lv];
+  let m = 1;
+  if (p && p.id === 'rabbit') m += [0, 0.25, 0.5, 1.0][p.lv];
+  m += (state.upgrades.radar || 0) * 0.20;
+  return m * getGlobalGoldMult();
 }
 
 function getPetFeverExtraSec() {
   const p = getEquippedPetInfo();
-  if (!p || p.id !== 'fox') return 0;
-  return [0, 5, 10, 18][p.lv];
+  const petSec = (p && p.id === 'fox') ? [0, 5, 10, 18][p.lv] : 0;
+  return petSec + (state.upgrades.fever || 0) * 3;
 }
 
 function getPetComboProtectMax() {
@@ -1139,7 +1395,7 @@ function getPetBossExtraDmg() {
 }
 
 /* =========================================================================
-   5. TEXTBOOK VERTICAL FRACTIONS & GRADES 1-6 MATH ENGINE
+5. TEXTBOOK VERTICAL FRACTIONS & GRADES 1-6 MATH ENGINE
 ========================================================================= */
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -1147,10 +1403,8 @@ function escapeHtml(str) {
 
 function formatMathHTML(text) {
   let safe = escapeHtml(String(text ?? ''));
-  // Mixed fractions like "2 1/3" or "2와 1/3"
   safe = safe.replace(/(^|[^\d])(\d+)\s+(\d+|□|\?)\/(\d+|□|\?)/g,
     '$1<span class="mixed-num"><span class="mixed-whole">$2</span><span class="frac"><span class="frac-num">$3</span><span class="frac-den">$4</span></span></span>');
-  // Simple or blank fractions like "5/6", "5/12", "□/5"
   safe = safe.replace(/(\d+|□|\?)\/(\d+|□|\?)/g,
     '<span class="frac"><span class="frac-num">$1</span><span class="frac-den">$2</span></span>');
   return safe.replace(/\n/g, '<br>');
@@ -1390,7 +1644,7 @@ function generateProblem() {
 }
 
 /* =========================================================================
-   6. TYCOON CALCULATIONS & RENDERING
+6. TYCOON CALCULATIONS & RENDERING
 ========================================================================= */
 function getConqueredCount(s = state) { return s.tiles.filter(t => t.conquered).length; }
 function getBuildingCount(s = state) { return s.tiles.filter(t => t.building).length; }
@@ -1420,7 +1674,8 @@ function isAdjConquered(idx) {
   return n.some(i => state.tiles[i].conquered);
 }
 function isAnyModalOpen() {
-  return Array.from(document.querySelectorAll('.modal-bg')).some(el => !el.classList.contains('hidden'));
+  const m1 = Array.from(document.querySelectorAll('.modal-bg, .hatch-overlay'));
+  return m1.some(el => !el.classList.contains('hidden'));
 }
 function addGold(amt) { state.gold += Math.round(amt); updateHeader(); checkBadges(); saveGame(); }
 
@@ -1438,9 +1693,10 @@ function renderAll() {
 
 function updateHeader() {
   const st = getStageInfo();
+  const cDisp = getCastleDisplay(st);
   document.getElementById('ui-stage-icon').textContent = st.icon;
   document.getElementById('ui-stage-name').textContent = `Stage ${st.id}. ${st.name}`;
-  document.getElementById('ui-castle-name').textContent = `${st.castleIcon} ${st.castleName}`;
+  document.getElementById('ui-castle-name').textContent = `${cDisp.icon} ${cDisp.name}`;
   document.getElementById('ui-title').textContent = st.title;
   document.getElementById('ui-gold').textContent = `${state.gold.toLocaleString()}G`;
   document.getElementById('ui-income').textContent = `+${getTotalIncome().toLocaleString()}G`;
@@ -1449,13 +1705,14 @@ function updateHeader() {
 
   const pet = getEquippedPetInfo();
   const petPill = document.getElementById('ui-pet-pill');
-  petPill.textContent = pet ? `${pet.stage.ico} Lv.${pet.lv}` : '🐾 펫 없음';
+  petPill.textContent = pet ? `${pet.shiny ? '✨' : ''}${pet.stage.ico} Lv.${pet.lv}` : '🐾 펫 없음';
+  petPill.classList.toggle('shiny-pill', Boolean(pet && pet.shiny));
 
   const pb = document.getElementById('btn-peace');
   pb.textContent = state.peaceMode ? '🛡️ 평화' : '⚔️ 침략';
   pb.className = `util-btn ${state.peaceMode ? 'peace-on' : 'peace-off'}`;
   document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
-  document.getElementById('app').classList.toggle('fever-on', feverSec > 0);
+  document.getElementById('app').classList.toggle('fever-on', feverSec > 0 || stormSec > 0);
   updateCloudUI();
 }
 
@@ -1485,12 +1742,14 @@ function renderBanners() {
   document.getElementById('banner-boss').classList.toggle('hidden', !all25);
   document.getElementById('banner-fever').classList.toggle('hidden', feverSec <= 0);
   if (feverSec > 0) document.getElementById('ui-fever-sec').textContent = `${feverSec}초`;
+  document.getElementById('banner-storm').classList.toggle('hidden', stormSec <= 0);
+  if (stormSec > 0) document.getElementById('ui-storm-sec').textContent = `${stormSec}초`;
   document.getElementById('banner-invasion').classList.toggle('hidden', !invasion);
   if (invasion) {
     document.getElementById('ui-inv-msg').textContent = invasion.isMiniBoss ? '😈 중간 보스 침략! (2문제)' : '🚨 삐뚤이 왕국 침략! 빨간 땅 클릭!';
     document.getElementById('ui-inv-sec').textContent = `${invasion.remaining}초`;
   }
-  document.getElementById('banner-tip').classList.toggle('hidden', all25 || feverSec > 0 || Boolean(invasion));
+  document.getElementById('banner-tip').classList.toggle('hidden', all25 || feverSec > 0 || stormSec > 0 || Boolean(invasion));
 }
 
 function getTileMeta(tile, st) {
@@ -1504,6 +1763,7 @@ function renderMap() {
   const grid = document.getElementById('map-grid');
   grid.innerHTML = '';
   const st = getStageInfo();
+  const cDisp = getCastleDisplay(st);
   state.tiles.forEach((tile, idx) => {
     const btn = document.createElement('button');
     btn.id = `tile-${idx}`;
@@ -1519,7 +1779,8 @@ function renderMap() {
     } else if (tile.conquered) {
       if (tile.kind === 'castle') {
         btn.classList.add('castle');
-        btn.innerHTML = `<span class="tile-emoji">${st.castleIcon}</span><span class="tile-tag" style="background:rgba(120,53,15,0.16);color:#78350f;">${st.castleName}</span>${autoShieldReady?'<span class="tile-corner">🛡️</span>':''}`;
+        if (cDisp.cls) btn.classList.add(cDisp.cls);
+        btn.innerHTML = `<span class="tile-emoji">${cDisp.icon}</span><span class="tile-tag" style="background:rgba(120,53,15,0.16);color:#78350f;">${cDisp.name}</span>${autoShieldReady?'<span class="tile-corner">🛡️</span>':''}`;
         btn.onclick = () => clickCastle(idx);
       } else if (tile.building) {
         const b = BUILDINGS[tile.building.id];
@@ -1576,14 +1837,15 @@ function showToast(msg) {
 }
 
 /* =========================================================================
-   7. TIMERS (PASSIVE GOLD, FEVER, INVASION, CHEST)
+7. TIMERS (PASSIVE GOLD, FEVER, STORM, INVASION, CHEST)
 ========================================================================= */
 function clickCastle(idx) {
-  const bonus = Math.round(getStageInfo().castleClick * (feverSec > 0 ? 2 : 1) * getPetIncomeMult());
+  const fingerM = 1 + (state.upgrades.finger || 0) * 0.15;
+  const bonus = Math.round(getStageInfo().castleClick * (feverSec > 0 ? 2 : 1) * fingerM * getGlobalGoldMult());
   SFX.coin(); addGold(bonus);
   const el = document.getElementById(`tile-${idx}`);
   if (el) { el.classList.remove('anim-pop'); void el.offsetWidth; el.classList.add('anim-pop'); }
-  spawnFloat(idx, `+${bonus}G ✨`);
+  spawnFloat(idx, `+${bonus.toLocaleString()}G ✨`);
 }
 
 setInterval(() => {
@@ -1606,6 +1868,11 @@ setInterval(() => {
   if (feverSec > 0) {
     feverSec--;
     if (feverSec === 0) { showToast('🔥 피버 타임이 종료되었어요!'); updateHeader(); }
+    renderBanners();
+  }
+  if (stormSec > 0) {
+    stormSec--;
+    if (stormSec === 0) { showToast('⚡ 황금 폭풍 버프가 종료되었어요!'); updateHeader(); }
     renderBanners();
   }
   if (isAnyModalOpen()) return;
@@ -1657,7 +1924,7 @@ setInterval(() => {
 }, 1000);
 
 /* =========================================================================
-   8. MATH QUIZ & NEW v6: WANTED MONSTER CAPTURE / REVENGE
+8. MATH QUIZ & WANTED MONSTER CAPTURE / REVENGE
 ========================================================================= */
 function captureWantedMonster(prob) {
   if (!prob || !prob.q) return;
@@ -1779,7 +2046,6 @@ function submitMathAnswer(val) {
     if (state.combo > state.stats.maxCombo) state.stats.maxCombo = state.combo;
     checkFever();
 
-    // Unicorn 15% bonus gold pouch
     const pet = getEquippedPetInfo();
     if (pet && pet.id === 'unicorn' && Math.random() < 0.15) {
       const pouch = 300 * state.stage;
@@ -1798,10 +2064,8 @@ function submitMathAnswer(val) {
     }, 600);
   } else {
     SFX.wrong();
-    // Capture wrong answer as Wanted Monster (except when already in wanted mode)
     if (mathMode !== 'wanted') captureWantedMonster(currentProb);
 
-    // Pet combo protection check
     const maxProt = getPetComboProtectMax();
     let protectedMsg = '';
     if (state.combo > 0 && comboProtectUsed < maxProt) {
@@ -1818,7 +2082,6 @@ function submitMathAnswer(val) {
     fb.classList.remove('hidden');
 
     if (mathMode === 'wanted') {
-      // Keep poster so student can try again
       setTimeout(() => { isAnswering = false; }, 1400);
     } else {
       setTimeout(() => loadMathProblem(), 1700);
@@ -1926,7 +2189,7 @@ function openWantedModal() {
 }
 
 /* =========================================================================
-   9. CONTINENT BOSS BATTLE
+9. CONTINENT BOSS BATTLE
 ========================================================================= */
 function openBossIntro() {
   SFX.tap();
@@ -1982,7 +2245,7 @@ function loadBossProb() {
   updateBossUI();
 }
 
-function hitBoss(dmg, isCrit) {
+function hitBoss(dmg) {
   const st = getStageInfo();
   bossState.hp = Math.max(0, bossState.hp - dmg);
   bossState.earned += Math.round((st.boss.hitBonus * dmg + getAnswerBonus()) * getPetAnswerGoldMult());
@@ -2005,7 +2268,7 @@ function submitBossAns(val) {
     fb.className = 'feedback-box fb-ok';
     fb.textContent = isCrit ? `🔥 크리티컬! 보스에게 ${dmg} 피해!` : `⚔️ 명중! 보스에게 ${dmg} 피해!`;
     fb.classList.remove('hidden'); saveGame();
-    hitBoss(dmg, isCrit);
+    hitBoss(dmg);
   } else {
     SFX.wrong(); captureWantedMonster(bossState.prob);
     bossState.combo = 0; state.combo = 0; bossState.hearts--;
@@ -2042,7 +2305,7 @@ function useShieldInBoss() {
   const dmg = getBossBaseDmg();
   const fb = document.getElementById('bb-fb');
   fb.className = 'feedback-box fb-ok'; fb.textContent = `🛡️ 방패 강타! ${dmg} 데미지!`;
-  fb.classList.remove('hidden'); updateHeader(); saveGame(); hitBoss(dmg, false);
+  fb.classList.remove('hidden'); updateHeader(); saveGame(); hitBoss(dmg);
 }
 
 function winBoss() {
@@ -2071,72 +2334,328 @@ function advanceToNextStage() {
 }
 
 /* =========================================================================
-   10. NEW v6: GUARDIAN PET GACHA, EVOLUTION & EQUIP
+10. GUARDIAN PET GACHA (3-TAP HATCH + FAKEOUT + PITY + 10+1 + SHINY + DUST)
 ========================================================================= */
 function openPetModal() {
   SFX.tap();
+  updatePityUI();
   switchPetTab('gacha');
   document.getElementById('modal-pet').classList.remove('hidden');
 }
 
-function switchPetTab(tab) {
-  const isG = tab === 'gacha';
-  document.getElementById('pet-gacha-panel').classList.toggle('hidden', !isG);
-  document.getElementById('pet-list-panel').classList.toggle('hidden', isG);
-  document.getElementById('tab-pet-gacha').className = `seg-btn ${isG ? 'active-unit' : ''}`;
-  document.getElementById('tab-pet-list').className = `seg-btn ${!isG ? 'active-unit' : ''}`;
-  if (!isG) renderPetList();
+function updatePityUI() {
+  const p = state.petPity || 0;
+  const txt = document.getElementById('ui-pity-txt');
+  const bar = document.getElementById('ui-pity-bar');
+  if (txt) txt.textContent = p >= PITY_LIMIT - 1 ? `🔥 ${p} / ${PITY_LIMIT} (다음 전설 확정!)` : `${p} / ${PITY_LIMIT}`;
+  if (bar) bar.style.width = `${Math.min(100, (p / PITY_LIMIT) * 100)}%`;
+  const dm = document.getElementById('ui-dust-mini');
+  if (dm) dm.textContent = `✨ ${state.starDust.toLocaleString()}가루`;
+  const dv = document.getElementById('ui-dust-val');
+  if (dv) dv.textContent = state.starDust.toLocaleString();
 }
 
-function rollSinglePet(eggType) {
-  const r = Math.random() * 100;
+function switchPetTab(tab) {
+  document.getElementById('pet-gacha-panel').classList.toggle('hidden', tab !== 'gacha');
+  document.getElementById('pet-list-panel').classList.toggle('hidden', tab !== 'list');
+  document.getElementById('pet-dust-panel').classList.toggle('hidden', tab !== 'dust');
+  document.getElementById('tab-pet-gacha').className = `seg-btn ${tab === 'gacha' ? 'active-unit' : ''}`;
+  document.getElementById('tab-pet-list').className = `seg-btn ${tab === 'list' ? 'active-unit' : ''}`;
+  document.getElementById('tab-pet-dust').className = `seg-btn ${tab === 'dust' ? 'active-unit' : ''}`;
+  updatePityUI();
+  if (tab === 'list') renderPetList();
+  if (tab === 'dust') renderDustShop();
+}
+
+function rollSinglePet(eggType, forceRarePlus = false) {
+  state.petPity = (state.petPity || 0) + 1;
   let rarity = 'common';
-  if (eggType === 'normal') rarity = r < 65 ? 'common' : r < 95 ? 'rare' : 'legend';
-  else rarity = r < 55 ? 'rare' : 'legend';
+  let fakeout = false;
+  let fakeRarity = 'common';
+
+  if (state.petPity >= PITY_LIMIT) {
+    rarity = 'legend';
+    state.petPity = 0;
+    if (Math.random() < 0.35) { fakeout = true; fakeRarity = 'rare'; }
+  } else {
+    const r = Math.random() * 100;
+    if (eggType === 'normal') {
+      rarity = r < 65 ? 'common' : r < 95 ? 'rare' : 'legend';
+      if (forceRarePlus && rarity === 'common') rarity = 'rare';
+    } else {
+      rarity = r < 55 ? 'rare' : 'legend';
+    }
+    // 10% chance of thrilling fake-out upgrade into Legend!
+    if (rarity !== 'legend' && Math.random() < 0.10) {
+      fakeout = true;
+      fakeRarity = rarity;
+      rarity = 'legend';
+    }
+    if (rarity === 'legend') state.petPity = 0;
+  }
+
   const pool = Object.values(PETS).filter(p => p.rarity === rarity);
-  return pick(pool);
+  const def = pick(pool);
+  const shinyChance = eggType === 'gold' ? 0.09 : 0.045;
+  const isShiny = Math.random() < shinyChance;
+
+  const isNew = !state.pets[def.id];
+  let dustGained = 0;
+  let shinyNew = false;
+
+  if (isNew) {
+    state.pets[def.id] = { count: 0, level: 1, shiny: isShiny };
+    if (isShiny) shinyNew = true;
+  } else {
+    const own = state.pets[def.id];
+    if (isShiny && !own.shiny) { own.shiny = true; shinyNew = true; }
+    if ((own.level || 1) >= 3) {
+      // Max level duplicate converts to Starlight Dust!
+      const baseDust = def.rarity === 'legend' ? 100 : def.rarity === 'rare' ? 30 : 10;
+      dustGained = baseDust * (isShiny ? 2 : 1);
+      state.starDust += dustGained;
+    } else {
+      own.count = (own.count || 0) + 1;
+    }
+  }
+  state.stats.petsHatched = (state.stats.petsHatched || 0) + 1;
+  if (!state.equippedPet) state.equippedPet = def.id;
+
+  return { def, isNew, isShiny, shinyNew, dustGained, fakeout, fakeRarity };
+}
+
+function getEggCost(eggType, count) {
+  if (eggType === 'normal') return count === 1 ? 500 : count === 5 ? 2250 : 4500;
+  return count === 1 ? 15000 : count === 5 ? 68000 : 135000;
 }
 
 function pullPetEgg(eggType, count) {
-  const cost = eggType === 'normal' ? (count === 1 ? 500 : 2250) : (count === 1 ? 15000 : 68000);
+  const cost = getEggCost(eggType, count);
   if (state.gold < cost) { SFX.wrong(); showToast(`골드가 부족해요! (${cost.toLocaleString()}G 필요)`); return; }
   state.gold -= cost;
-  SFX.tap();
 
-  const icoEl = document.getElementById('pet-hatch-ico');
-  const msgEl = document.getElementById('pet-hatch-msg');
-  icoEl.textContent = eggType === 'normal' ? '🥚' : '🌟';
-  icoEl.className = 'anim-wobble';
-  msgEl.textContent = '알이 흔들리고 있어요... 두근두근!';
-
-  setTimeout(() => {
-    icoEl.className = '';
+  if (count === 1) {
+    const res = rollSinglePet(eggType, false);
+    saveGame(); updateHeader(); updatePityUI(); checkBadges(); scheduleCloudSave();
+    openHatchModal(eggType, res);
+  } else {
     const results = [];
     for (let i = 0; i < count; i++) {
-      const def = rollSinglePet(eggType);
-      const isNew = !state.pets[def.id];
-      if (isNew) state.pets[def.id] = { count: 0, level: 1 };
-      else state.pets[def.id].count = (state.pets[def.id].count || 0) + 1;
-      state.stats.petsHatched = (state.stats.petsHatched || 0) + 1;
-      if (!state.equippedPet) state.equippedPet = def.id;
-      results.push({ def, isNew });
+      // Last bonus card in 10+1 guarantees Rare+ (and Gold 10+1 guarantees high chance)
+      const forceRarePlus = (count === 11 && i === 10);
+      results.push(rollSinglePet(eggType, forceRarePlus));
     }
-    const best = results.find(x => x.def.rarity === 'legend') || results.find(x => x.def.rarity === 'rare') || results[0];
-    icoEl.textContent = best.def.stages[0].ico;
-    msgEl.innerHTML = results.map(r => `${r.def.stages[0].ico} <b>${r.def.stages[0].name}</b> ${r.isNew ? '<span style="color:#e11d48;">NEW!</span>' : '<span style="color:#0284c7;">+1 조각</span>'}`).join(' · ');
-    SFX.victory();
-    saveGame(); updateHeader(); checkBadges(); scheduleCloudSave();
-  }, 480);
+    saveGame(); updateHeader(); updatePityUI(); checkBadges(); scheduleCloudSave();
+    openMultiPullModal(eggType, results);
+  }
 }
 
+/* ① Interactive 3-Tap Egg Hatching with Fakeout Upgrade */
+function openHatchModal(eggType, res) {
+  hatchSession = { eggType, res, taps: 0, done: false };
+  const ov = document.getElementById('modal-hatch');
+  ov.classList.remove('hidden', 'legend-dark');
+  document.getElementById('hatch-top-badge').textContent = eggType === 'gold' ? '🌟 황금 전설 알 부화' : '🥚 일반 수호 알 부화';
+  const zone = document.getElementById('egg-tap-zone');
+  zone.className = 'egg-tap-zone';
+  document.getElementById('hatch-rays').classList.add('hidden');
+  const em = document.getElementById('hatch-egg-emoji');
+  em.textContent = eggType === 'gold' ? '🌟' : '🥚';
+  em.className = 'egg-emoji anim-wobble';
+  document.getElementById('crack-svg-1').classList.remove('show');
+  document.getElementById('crack-svg-2').classList.remove('show');
+  document.getElementById('hatch-main-txt').textContent = '알을 탭해서 깨뜨려 보세요!';
+  document.getElementById('hatch-sub-txt').textContent = '남은 탭: 3회 (톡! 톡! 톡!)';
+  document.getElementById('hatch-actions').classList.add('hidden');
+  SFX.tap();
+}
+
+function tapHatchEgg() {
+  if (!hatchSession || hatchSession.done) return;
+  hatchSession.taps++;
+  const { res, taps } = hatchSession;
+  const zone = document.getElementById('egg-tap-zone');
+  const em = document.getElementById('hatch-egg-emoji');
+
+  if (taps === 1) {
+    SFX.eggTap(1);
+    document.getElementById('crack-svg-1').classList.add('show');
+    em.classList.remove('anim-shake'); void em.offsetWidth; em.classList.add('anim-shake');
+    document.getElementById('hatch-main-txt').textContent = '쩍! 알에 금이 갔어요!';
+    document.getElementById('hatch-sub-txt').textContent = '남은 탭: 2회 — 한 번 더 탭!';
+  } else if (taps === 2) {
+    SFX.eggTap(2);
+    document.getElementById('crack-svg-2').classList.add('show');
+    // Show hint glow (fakeRarity if fakeout is active!)
+    const hintR = res.fakeout ? res.fakeRarity : res.def.rarity;
+    zone.classList.add(`glow-${hintR}`);
+    em.classList.remove('anim-shake'); void em.offsetWidth; em.classList.add('anim-shake');
+    const lightLabel = hintR === 'legend' ? '🌈 찬란한 황금빛이 쏟아져 나와요!!' : hintR === 'rare' ? '💎 푸른빛이 새어 나와요!' : '✨ 하얀빛이 반짝여요!';
+    document.getElementById('hatch-main-txt').textContent = lightLabel;
+    document.getElementById('hatch-sub-txt').textContent = '마지막 1회! 지금 터뜨리세요!';
+  } else if (taps >= 3) {
+    hatchSession.done = true;
+    if (res.fakeout) {
+      // Dramatic fakeout upgrade flash!
+      SFX.fakeoutZap();
+      const flash = document.createElement('div');
+      flash.className = 'fakeout-flash';
+      document.getElementById('app').appendChild(flash);
+      setTimeout(() => flash.remove(), 550);
+      document.getElementById('hatch-top-badge').textContent = '⚡ 대역전 승급!! 전설 탄생!! ⚡';
+      setTimeout(() => revealHatchedPet(res), 260);
+    } else {
+      revealHatchedPet(res);
+    }
+  }
+}
+
+function revealHatchedPet(res) {
+  const ov = document.getElementById('modal-hatch');
+  const zone = document.getElementById('egg-tap-zone');
+  const em = document.getElementById('hatch-egg-emoji');
+  document.getElementById('crack-svg-1').classList.remove('show');
+  document.getElementById('crack-svg-2').classList.remove('show');
+  zone.className = `egg-tap-zone glow-${res.def.rarity}`;
+  em.className = 'egg-emoji anim-pop';
+  em.textContent = res.def.stages[0].ico;
+
+  const isEpic = res.def.rarity === 'legend' || res.isShiny;
+  if (isEpic) {
+    ov.classList.add('legend-dark');
+    document.getElementById('hatch-rays').classList.remove('hidden');
+    SFX.legendFanfare();
+    startCoinWaterfall();
+  } else {
+    SFX.victory();
+  }
+
+  const shinyTag = res.isShiny ? `<span class="r-shiny">✨ 초희귀 반짝이!</span> ` : '';
+  const statusTag = res.isNew ? '<span style="color:#fda4af;">NEW 획득!</span>'
+    : res.dustGained > 0 ? `<span style="color:#fde047;">✨ 별빛 가루 +${res.dustGained}</span>`
+    : '<span style="color:#7dd3fc;">진화 조각 +1</span>';
+
+  document.getElementById('hatch-main-txt').innerHTML = `${shinyTag}${res.def.stages[0].name} <span class="rarity-badge r-${res.def.rarity}">${res.def.rLabel}</span>`;
+  document.getElementById('hatch-sub-txt').innerHTML = `${statusTag} · ${res.def.desc(1)}${res.isShiny ? '<br><span style="color:#fde047;">✨ 반짝이 효과: 장착 시 모든 수익 +25%!</span>' : ''}`;
+  document.getElementById('hatch-actions').classList.remove('hidden');
+}
+
+function retrySingleHatch() {
+  if (!hatchSession) return;
+  const eggType = hatchSession.eggType;
+  const cost = getEggCost(eggType, 1);
+  if (state.gold < cost) { SFX.wrong(); showToast(`골드가 부족해요! (${cost.toLocaleString()}G 필요)`); return; }
+  state.gold -= cost;
+  const res = rollSinglePet(eggType, false);
+  saveGame(); updateHeader(); updatePityUI(); checkBadges(); scheduleCloudSave();
+  openHatchModal(eggType, res);
+}
+
+function closeHatchModal() {
+  SFX.tap();
+  document.getElementById('modal-hatch').classList.add('hidden');
+  hatchSession = null;
+}
+
+/* ② 5x / 10+1 Multi-Pull Card Flip Modal */
+function openMultiPullModal(eggType, results) {
+  multiPullSession = { eggType, results, opened: results.map(() => false) };
+  document.getElementById('multi-title').textContent = results.length === 11
+    ? (eggType === 'gold' ? '👑 10+1 황금 대량 부화!' : '🔥 10+1 대량 부화!')
+    : '🥚 5연속 부화 결과!';
+  document.getElementById('multi-summary').classList.add('hidden');
+  document.getElementById('btn-reveal-all').classList.remove('hidden');
+  document.getElementById('btn-multi-done').classList.add('hidden');
+  renderMultiGrid();
+  document.getElementById('modal-multi-pull').classList.remove('hidden');
+  SFX.tap();
+}
+
+function renderMultiGrid() {
+  const grid = document.getElementById('multi-grid');
+  grid.innerHTML = '';
+  multiPullSession.results.forEach((r, idx) => {
+    const isOpen = multiPullSession.opened[idx];
+    const card = document.createElement('button');
+    if (!isOpen) {
+      card.className = `pull-card unopened peek-${r.def.rarity}`;
+      card.innerHTML = `<span style="font-size:28px;">${multiPullSession.eggType === 'gold' ? '🌟' : '🥚'}</span><span style="font-size:10px;font-weight:900;opacity:0.85;">${idx === 10 ? '🎁 +1 보너스' : '탭해서 열기'}</span>`;
+      card.onclick = () => flipMultiCard(idx);
+    } else {
+      card.className = `pull-card opened card-${r.def.rarity} ${r.isShiny ? 'card-shiny' : ''}`;
+      const sub = r.isNew ? 'NEW!' : r.dustGained > 0 ? `✨+${r.dustGained}가루` : '+1조각';
+      card.innerHTML = `
+        ${r.isShiny ? '<span style="position:absolute;top:2px;right:4px;font-size:11px;">✨</span>' : ''}
+        <span style="font-size:28px;line-height:1;">${r.def.stages[0].ico}</span>
+        <span style="font-size:10px;font-weight:900;line-height:1.15;text-align:center;">${r.def.stages[0].name}</span>
+        <span class="rarity-badge r-${r.def.rarity}" style="font-size:9px;padding:1px 5px;">${r.isShiny ? '✨반짝이' : r.def.rLabel}</span>
+        <span style="font-size:9px;font-weight:800;color:#475569;">${sub}</span>`;
+    }
+    grid.appendChild(card);
+  });
+
+  if (multiPullSession.opened.every(Boolean)) {
+    document.getElementById('btn-reveal-all').classList.add('hidden');
+    document.getElementById('btn-multi-done').classList.remove('hidden');
+    const legends = multiPullSession.results.filter(x => x.def.rarity === 'legend').length;
+    const shinies = multiPullSession.results.filter(x => x.isShiny).length;
+    const dustSum = multiPullSession.results.reduce((a, x) => a + x.dustGained, 0);
+    const sumEl = document.getElementById('multi-summary');
+    sumEl.textContent = `🎉 요약: 전설 ${legends}마리 · ✨반짝이 ${shinies}마리${dustSum > 0 ? ` · 별빛 가루 +${dustSum}` : ''}`;
+    sumEl.classList.remove('hidden');
+  }
+}
+
+function flipMultiCard(idx) {
+  if (!multiPullSession || multiPullSession.opened[idx]) return;
+  multiPullSession.opened[idx] = true;
+  const r = multiPullSession.results[idx];
+  if (r.def.rarity === 'legend' || r.isShiny) { SFX.legendFanfare(); startCoinWaterfall(); }
+  else if (r.def.rarity === 'rare') SFX.correct();
+  else SFX.tap();
+  renderMultiGrid();
+}
+
+function revealAllMultiCards() {
+  if (!multiPullSession) return;
+  multiPullSession.opened = multiPullSession.opened.map(() => true);
+  const hasEpic = multiPullSession.results.some(r => r.def.rarity === 'legend' || r.isShiny);
+  if (hasEpic) { SFX.legendFanfare(); startCoinWaterfall(); }
+  else SFX.victory();
+  renderMultiGrid();
+}
+
+function closeMultiPullModal() {
+  SFX.tap();
+  document.getElementById('modal-multi-pull').classList.add('hidden');
+  multiPullSession = null;
+}
+
+/* Pet Collection List + Set Bonuses */
 function renderPetList() {
   const box = document.getElementById('pet-list-panel');
   box.innerHTML = '';
+
+  // Collection Set Bonuses Card
+  const setWrap = document.createElement('div');
+  setWrap.style.cssText = 'background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:9px;margin-bottom:4px;';
+  let setHtml = '<div style="font-size:12px;font-weight:900;color:#334155;margin-bottom:5px;">📚 펫 도감 세트 보너스 (영구 적용)</div>';
+  PET_SETS.forEach(s => {
+    const done = s.req.every(id => state.pets[id]);
+    setHtml += `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;padding:3px 0;color:${done ? '#059669' : '#94a3b8'};">
+      <span>${done ? '✅' : '🔒'} ${s.name}</span><span>${s.desc}</span></div>`;
+  });
+  const shinyCnt = Object.values(state.pets || {}).filter(p => p && p.shiny).length;
+  setHtml += `<div style="font-size:10px;font-weight:800;color:#d97706;margin-top:4px;border-top:1px dashed #cbd5e1;padding-top:4px;">✨ 수집한 반짝이 펫: ${shinyCnt}종 (영구 골드 +${shinyCnt * 5}%)</div>`;
+  setWrap.innerHTML = setHtml;
+  box.appendChild(setWrap);
+
   Object.values(PETS).forEach(def => {
     const own = state.pets[def.id];
     const card = document.createElement('div');
     const isEq = state.equippedPet === def.id;
-    card.className = `pet-card ${isEq ? 'equipped' : ''}`;
+    const isShiny = Boolean(own && own.shiny);
+    card.className = `pet-card ${isEq ? 'equipped' : ''} ${isShiny ? 'pet-shiny' : ''}`;
     if (!own) {
       card.style.opacity = '0.6';
       card.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">
@@ -2150,11 +2669,11 @@ function renderPetList() {
       card.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <span style="font-size:32px;">${stg.ico}</span>
+            <span class="${isShiny ? 'shiny-ico-wrap' : ''}" style="font-size:32px;">${stg.ico}</span>
             <div style="min-width:0;">
-              <div style="font-weight:900;font-size:13px;">${stg.name} <span style="color:#d97706;">Lv.${lv}</span> <span class="rarity-badge r-${def.rarity}">${def.rLabel}</span></div>
-              <div style="font-size:11px;color:#059669;font-weight:800;">${def.desc(lv)}</div>
-              <div style="font-size:10px;color:#64748b;font-weight:700;">보유 조각: ${shards}개 ${evo ? `(진화: ${evo.shards}조각 + ${evo.gold.toLocaleString()}G)` : '✨ 최종 진화 완료'}</div>
+              <div style="font-weight:900;font-size:13px;">${stg.name} <span style="color:#d97706;">Lv.${lv}</span> <span class="rarity-badge r-${def.rarity}">${def.rLabel}</span> ${isShiny ? '<span class="r-shiny">✨반짝이</span>' : ''}</div>
+              <div style="font-size:11px;color:#059669;font-weight:800;">${def.desc(lv)}${isShiny ? ' + 모든 수익 25%' : ''}</div>
+              <div style="font-size:10px;color:#64748b;font-weight:700;">보유 조각: ${shards}개 ${evo ? `(진화: ${evo.shards}조각 + ${evo.gold.toLocaleString()}G)` : '✨ 최종 진화 완료 (중복 시 별빛 가루!)'}</div>
             </div>
           </div>
         </div>
@@ -2165,6 +2684,53 @@ function renderPetList() {
     }
     box.appendChild(card);
   });
+}
+
+function renderDustShop() {
+  const box = document.getElementById('dust-shop-list');
+  const eq = getEquippedPetInfo();
+  const canAwakenShiny = Boolean(eq && !eq.shiny);
+  box.innerHTML = `
+    <div class="row-card">
+      <div>
+        <div style="font-weight:900;font-size:13px;">🐉 전설 드래곤 확정 소환</div>
+        <div style="font-size:11px;color:#64748b;">보유 시 진화 조각 +1 지급</div>
+      </div>
+      <button class="btn btn-purple" style="padding:8px 10px;font-size:12px;" ${state.starDust >= 120 ? '' : 'disabled'} onclick="buyDustItem('dragon', 120)">✨ 120</button>
+    </div>
+    <div class="row-card">
+      <div>
+        <div style="font-weight:900;font-size:13px;">🦄 전설 유니콘 확정 소환</div>
+        <div style="font-size:11px;color:#64748b;">보유 시 진화 조각 +1 지급</div>
+      </div>
+      <button class="btn btn-purple" style="padding:8px 10px;font-size:12px;" ${state.starDust >= 120 ? '' : 'disabled'} onclick="buyDustItem('unicorn', 120)">✨ 120</button>
+    </div>
+    <div class="row-card" style="background:#fffbeb;border-color:#fcd34d;">
+      <div>
+        <div style="font-weight:900;font-size:13px;color:#b45309;">✨ 장착 펫 반짝이 각성권</div>
+        <div style="font-size:11px;color:#92400e;">${eq ? (eq.shiny ? `${eq.stage.name}은(는) 이미 반짝이예요!` : `${eq.stage.ico} ${eq.stage.name}을(를) 초희귀 반짝이로 각성!`) : '먼저 펫을 장착해 주세요!'}</div>
+      </div>
+      <button class="btn btn-gold-grad" style="padding:8px 10px;font-size:12px;" ${canAwakenShiny && state.starDust >= 200 ? '' : 'disabled'} onclick="buyDustItem('shiny', 200)">✨ 200</button>
+    </div>`;
+}
+
+function buyDustItem(type, cost) {
+  if (state.starDust < cost) return;
+  if (type === 'shiny') {
+    const eq = getEquippedPetInfo();
+    if (!eq || eq.shiny) return;
+    state.starDust -= cost;
+    state.pets[eq.id].shiny = true;
+    SFX.legendFanfare(); startCoinWaterfall();
+    showToast(`✨ ${eq.stage.name}이(가) 초희귀 반짝이로 각성했어요!`);
+  } else {
+    state.starDust -= cost;
+    if (!state.pets[type]) state.pets[type] = { count: 0, level: 1, shiny: false };
+    else state.pets[type].count = (state.pets[type].count || 0) + 1;
+    SFX.victory();
+    showToast(`🌟 ${PETS[type].stages[0].ico} ${PETS[type].stages[0].name} 획득!`);
+  }
+  saveGame(); updateHeader(); updatePityUI(); renderDustShop(); checkBadges(); scheduleCloudSave();
 }
 
 function equipPet(id) {
@@ -2186,7 +2752,7 @@ function evolvePet(id) {
 }
 
 /* =========================================================================
-   11. BUILD, UPGRADE, DEMOLISH, SHOP, ROULETTE, CODEX, SETTINGS
+11. BUILD, UPGRADE, DEMOLISH, 3-TAB SHOP (GOLD SINKS), ROULETTE, CODEX
 ========================================================================= */
 function openBuildModal(idx) {
   SFX.tap(); activeTileIdx = idx;
@@ -2256,35 +2822,213 @@ function demolishSelectedBuilding() {
   showToast(`🔨 철거 완료! +${ref.toLocaleString()}G 환급!`); scheduleCloudSave();
 }
 
-function openShopModal() {
+/* Upgraded 3-Tab Shop with Gold Sinks */
+function openShopModal(tab = 'items') {
   SFX.tap();
-  document.getElementById('sh-shield').textContent = state.items.shield;
-  document.getElementById('sh-hint').textContent = state.items.hint;
-  document.getElementById('sh-ticket').textContent = state.items.ticket;
+  switchShopTab(tab);
   document.getElementById('modal-shop').classList.remove('hidden');
 }
+
+function switchShopTab(tab) {
+  document.getElementById('shop-items-panel').classList.toggle('hidden', tab !== 'items');
+  document.getElementById('shop-research-panel').classList.toggle('hidden', tab !== 'research');
+  document.getElementById('shop-skins-panel').classList.toggle('hidden', tab !== 'skins');
+  document.getElementById('tab-sh-items').className = `seg-btn ${tab === 'items' ? 'active-unit' : ''}`;
+  document.getElementById('tab-sh-research').className = `seg-btn ${tab === 'research' ? 'active-unit' : ''}`;
+  document.getElementById('tab-sh-skins').className = `seg-btn ${tab === 'skins' ? 'active-unit' : ''}`;
+  if (tab === 'items') renderShopItems();
+  if (tab === 'research') renderShopResearch();
+  if (tab === 'skins') renderShopSkins();
+}
+
+function renderShopItems() {
+  const feverCost = 1500 * state.stage;
+  const stormCost = 8000 * state.stage;
+  const festCost = 25000 * state.stage;
+  document.getElementById('shop-items-panel').innerHTML = `
+    <div class="row-card">
+      <div><div style="font-weight:900;">🛡️ 만능 방패 <span style="color:#0284c7;font-size:12px;">(보유 ${state.items.shield})</span></div><div style="font-size:11px;color:#64748b;">침략 즉시 격퇴 / 보스전 강타</div></div>
+      <button class="btn btn-sky" style="padding:8px 12px;" onclick="buyItem('shield',150)">150G</button>
+    </div>
+    <div class="row-card">
+      <div><div style="font-weight:900;">🔍 힌트 돋보기 <span style="color:#d97706;font-size:12px;">(보유 ${state.items.hint})</span></div><div style="font-size:11px;color:#64748b;">틀린 보기 2개 제거 & 풀이 힌트</div></div>
+      <button class="btn btn-amber" style="padding:8px 12px;" onclick="buyItem('hint',100)">100G</button>
+    </div>
+    <div class="row-card">
+      <div><div style="font-weight:900;">🎫 룰렛 티켓 <span style="color:#9333ea;font-size:12px;">(보유 ${state.items.ticket})</span></div><div style="font-size:11px;color:#64748b;">꽝 없는 행운의 룰렛 1회</div></div>
+      <button class="btn btn-purple" style="padding:8px 12px;" onclick="buyItem('ticket',200)">200G</button>
+    </div>
+    <div style="font-size:11px;font-weight:900;color:#64748b;margin:10px 0 6px;">🔥 스페셜 왕국 버프 (즉시 발동)</div>
+    <div class="row-card" style="background:#fffbeb;border-color:#fde68a;">
+      <div><div style="font-weight:900;color:#b45309;">🔥 즉시 피버 물약</div><div style="font-size:11px;color:#92400e;">피버 타임 +30초 즉시 발동 (수익 2배!)</div></div>
+      <button class="btn btn-amber" style="padding:8px 10px;font-size:12px;" onclick="buyBuff('fever',${feverCost})">${feverCost.toLocaleString()}G</button>
+    </div>
+    <div class="row-card" style="background:#faf5ff;border-color:#e9d5ff;">
+      <div><div style="font-weight:900;color:#7e22ce;">⚡ 황금 폭풍 주문서</div><div style="font-size:11px;color:#6b21a8;">60초간 모든 수익 1.5배 + 1분치 수익 즉시 수확!</div></div>
+      <button class="btn btn-purple" style="padding:8px 10px;font-size:12px;" onclick="buyBuff('storm',${stormCost})">${stormCost.toLocaleString()}G</button>
+    </div>
+    <div class="row-card" style="background:#fff1f2;border-color:#fecdd3;">
+      <div><div style="font-weight:900;color:#be123c;">🎆 왕국 대축제 폭죽</div><div style="font-size:11px;color:#9f1239;">티켓·방패·힌트 각 +3개 + 피버 30초!</div></div>
+      <button class="btn btn-rose" style="padding:8px 10px;font-size:12px;" onclick="buyBuff('festival',${festCost})">${festCost.toLocaleString()}G</button>
+    </div>`;
+}
+
+function getResearchCost(r, lv) { return Math.round(r.baseCost * Math.pow(r.mult, lv)); }
+
+function renderShopResearch() {
+  const box = document.getElementById('shop-research-panel');
+  box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#64748b;margin-bottom:8px;">다음 대륙으로 넘어가도 영구 유지되는 왕국 연구예요!</div>';
+  RESEARCH_LIST.forEach(r => {
+    const lv = state.upgrades[r.id] || 0;
+    const isMax = lv >= r.maxLv;
+    const cost = getResearchCost(r, lv);
+    box.insertAdjacentHTML('beforeend', `
+      <div class="row-card">
+        <div style="min-width:0;">
+          <div style="font-weight:900;font-size:13px;">${r.icon} ${r.name} <span style="color:#4f46e5;">Lv.${lv}/${r.maxLv}</span></div>
+          <div style="font-size:11px;color:#059669;font-weight:800;">현재: ${r.desc(lv)}</div>
+          ${!isMax ? `<div style="font-size:10px;color:#64748b;">다음: ${r.desc(lv + 1)}</div>` : ''}
+        </div>
+        <button class="btn ${isMax ? 'btn-soft' : state.gold >= cost ? 'btn-primary' : 'btn-soft'}" style="padding:8px 10px;font-size:11px;flex-shrink:0;" ${isMax || state.gold < cost ? 'disabled' : ''} onclick="buyResearch('${r.id}')">${isMax ? 'MAX' : cost.toLocaleString()+'G'}</button>
+      </div>`);
+  });
+}
+
+function renderShopSkins() {
+  const box = document.getElementById('shop-skins-panel');
+  box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#64748b;margin-bottom:8px;">중앙 성의 모습을 바꾸고 영구 골드 보너스를 받으세요!</div>';
+  CASTLE_SKINS.forEach(sk => {
+    const owned = state.castleSkins.includes(sk.id);
+    const eq = state.equippedCastleSkin === sk.id;
+    const ico = sk.icon || getStageInfo().castleIcon;
+    let btnHtml = '';
+    if (eq) btnHtml = `<button class="btn btn-soft" style="padding:8px 10px;font-size:11px;" disabled>✅ 장착 중</button>`;
+    else if (owned) btnHtml = `<button class="btn btn-emerald" style="padding:8px 10px;font-size:11px;" onclick="equipCastleSkin('${sk.id}')">장착하기</button>`;
+    else btnHtml = `<button class="btn ${state.gold >= sk.cost ? 'btn-gold-grad' : 'btn-soft'}" style="padding:8px 10px;font-size:11px;" ${state.gold >= sk.cost ? '' : 'disabled'} onclick="buyCastleSkin('${sk.id}')">${sk.cost.toLocaleString()}G</button>`;
+    box.insertAdjacentHTML('beforeend', `
+      <div class="row-card" style="${eq ? 'background:#fffbeb;border-color:#fbbf24;' : ''}">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span style="font-size:28px;">${ico}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:900;font-size:13px;">${sk.name}</div>
+            <div style="font-size:11px;color:#64748b;font-weight:700;">${sk.desc}</div>
+          </div>
+        </div>
+        ${btnHtml}
+      </div>`);
+  });
+}
+
 function buyItem(type, cost) {
   if (state.gold < cost) { SFX.wrong(); showToast('골드가 부족해요!'); return; }
-  state.gold -= cost; state.items[type]++; SFX.coin(); saveGame(); updateHeader(); openShopModal();
+  state.gold -= cost; state.items[type]++; SFX.coin(); saveGame(); updateHeader(); renderShopItems();
   showToast('🎒 아이템을 구매했어요!'); scheduleCloudSave();
 }
 
+function buyBuff(type, cost) {
+  if (state.gold < cost) { SFX.wrong(); showToast('골드가 부족해요!'); return; }
+  state.gold -= cost;
+  if (type === 'fever') {
+    feverSec += 30; SFX.victory();
+    showToast('🔥 즉시 피버 발동! (+30초)');
+  } else if (type === 'storm') {
+    stormSec += 60;
+    const instant = getTotalIncome() * 30;
+    if (instant > 0) state.gold += instant;
+    SFX.victory(); startCoinWaterfall();
+    showToast(`⚡ 황금 폭풍! 60초 1.5배${instant > 0 ? ` + 즉시 ${instant.toLocaleString()}G!` : '!'}`);
+  } else if (type === 'festival') {
+    state.items.ticket += 3; state.items.shield += 3; state.items.hint += 3; feverSec += 30;
+    SFX.legendFanfare(); startCoinWaterfall();
+    showToast('🎆 왕국 대축제! 아이템 각 +3 & 피버 +30초!');
+  }
+  saveGame(); renderAll(); renderShopItems(); scheduleCloudSave();
+}
+
+function buyResearch(id) {
+  const r = RESEARCH_LIST.find(x => x.id === id);
+  if (!r) return;
+  const lv = state.upgrades[id] || 0;
+  if (lv >= r.maxLv) return;
+  const cost = getResearchCost(r, lv);
+  if (state.gold < cost) { SFX.wrong(); showToast('골드가 부족해요!'); return; }
+  state.gold -= cost; state.upgrades[id] = lv + 1;
+  SFX.build(); saveGame(); renderAll(); renderShopResearch();
+  showToast(`🔬 ${r.name} Lv.${lv + 1} 연구 완료!`); scheduleCloudSave();
+}
+
+function buyCastleSkin(id) {
+  const sk = CASTLE_SKINS.find(x => x.id === id);
+  if (!sk || state.castleSkins.includes(id)) return;
+  if (state.gold < sk.cost) { SFX.wrong(); showToast('골드가 부족해요!'); return; }
+  state.gold -= sk.cost; state.castleSkins.push(id); state.equippedCastleSkin = id;
+  SFX.legendFanfare(); startCoinWaterfall(); saveGame(); renderAll(); renderShopSkins();
+  showToast(`🏰 ${sk.name} 구매 및 장착 완료!`); scheduleCloudSave();
+}
+
+function equipCastleSkin(id) {
+  if (!state.castleSkins.includes(id)) return;
+  state.equippedCastleSkin = id;
+  SFX.tap(); saveGame(); renderAll(); renderShopSkins();
+  showToast('🏰 성 스킨을 변경했어요!'); scheduleCloudSave();
+}
+
+/* Roulette (Normal + Golden High-Roller) */
 let spinning = false;
-function openRouletteModal() { SFX.tap(); document.getElementById('rl-cnt').textContent = state.items.ticket; document.getElementById('modal-roulette').classList.remove('hidden'); }
+function openRouletteModal() {
+  SFX.tap();
+  setRouletteMode(rouletteMode);
+  document.getElementById('modal-roulette').classList.remove('hidden');
+}
+
+function setRouletteMode(mode) {
+  if (spinning) return;
+  rouletteMode = mode;
+  const isGold = mode === 'gold';
+  document.getElementById('tab-rl-normal').className = `seg-btn ${!isGold ? 'active-unit' : ''}`;
+  document.getElementById('tab-rl-gold').className = `seg-btn ${isGold ? 'active-grade' : ''}`;
+  document.getElementById('rl-stage-box').style.background = isGold
+    ? 'linear-gradient(135deg,#fef08a,#fed7aa)' : 'linear-gradient(135deg,#faf5ff,#fffbeb)';
+  document.getElementById('rl-ico').textContent = isGold ? '👑' : '🎁';
+  document.getElementById('rl-lbl').textContent = isGold ? '황금 룰렛! 대박 골드 & 별빛 가루!' : '버튼을 눌러 돌려보세요!';
+  document.getElementById('rl-sub-info').innerHTML = isGold
+    ? '1회 비용: <b style="color:#b45309;">10,000G</b> (대박 골드 · ✨별빛 가루 · 황금 알!)'
+    : `보유 티켓: <span id="rl-cnt" style="color:#9333ea;font-weight:900;">${state.items.ticket}</span>장 (없으면 200G)`;
+  const btn = document.getElementById('btn-spin-rl');
+  btn.className = `btn ${isGold ? 'btn-gold-grad' : 'btn-purple'}`;
+  btn.textContent = isGold ? '👑 황금 룰렛 돌리기 (10,000G)' : '🎰 룰렛 돌리기!';
+}
+
 function spinRoulette() {
   if (spinning) return;
-  if (state.items.ticket > 0) state.items.ticket--;
-  else if (state.gold >= 200) state.gold -= 200;
-  else { SFX.wrong(); showToast('티켓이나 200G가 필요해요!'); return; }
-  spinning = true; updateHeader(); document.getElementById('rl-cnt').textContent = state.items.ticket;
+  const isGold = rouletteMode === 'gold';
+  if (isGold) {
+    if (state.gold < 10000) { SFX.wrong(); showToast('10,000G가 필요해요!'); return; }
+    state.gold -= 10000;
+  } else {
+    if (state.items.ticket > 0) state.items.ticket--;
+    else if (state.gold >= 200) state.gold -= 200;
+    else { SFX.wrong(); showToast('티켓이나 200G가 필요해요!'); return; }
+  }
+  spinning = true; updateHeader();
+  const cntEl = document.getElementById('rl-cnt');
+  if (cntEl) cntEl.textContent = state.items.ticket;
   const m = getPetChestRouletteMult();
-  const rewards = [
+
+  const rewards = isGold ? [
+    { ico:'💰', lbl:`초대박 잭팟 +${Math.round(35000*m).toLocaleString()}G!`, fn:()=>{ addGold(35000*m); startCoinWaterfall(); } },
+    { ico:'✨', lbl:'별빛 가루 +45개!', fn:()=>{ state.starDust += 45; } },
+    { ico:'🌟', lbl:'무료 황금 전설 알 1회!', fn:()=>{ const res = rollSinglePet('gold', false); setTimeout(()=>openHatchModal('gold', res), 350); } },
+    { ico:'🔥', lbl:'슈퍼 피버 45초 발동!', fn:()=>{ feverSec += 45; } },
+    { ico:'🛡️', lbl:'만능 방패 +5 & 힌트 +5!', fn:()=>{ state.items.shield += 5; state.items.hint += 5; } }
+  ] : [
     { ico:'💰', lbl:`대박 골드 +${Math.round(500*state.stage*m).toLocaleString()}G!`, fn:()=>addGold(500*state.stage*m) },
     { ico:'🪙', lbl:`보너스 골드 +${Math.round(250*state.stage*m).toLocaleString()}G!`, fn:()=>addGold(250*state.stage*m) },
     { ico:'🛡️', lbl:'만능 방패 +1개!', fn:()=>{ state.items.shield++; } },
     { ico:'🔍', lbl:'힌트 돋보기 +2개!', fn:()=>{ state.items.hint+=2; } },
     { ico:'🔥', lbl:'피버 타임 즉시 발동!', fn:()=>{ feverSec = 20 + getPetFeverExtraSec(); } }
   ];
+
   let ticks = 0;
   const iv = setInterval(() => {
     const r = rewards[ticks % rewards.length];
@@ -2328,13 +3072,14 @@ function claimAch(id) {
 
 function openSettingsModal() {
   SFX.tap();
+  const shinyCnt = Object.values(state.pets || {}).filter(p => p && p.shiny).length;
   document.getElementById('settings-stats').innerHTML = `
     <div>📚 학습 학년: 초등학교 ${state.grade}학년</div>
     <div>🚩 현재 대륙: Stage ${state.stage} (${getStageInfo().name})</div>
     <div>✏️ 총 맞힌 문제: ${state.stats.totalSolved}문제 (최고 ${state.stats.maxCombo}콤보)</div>
     <div>👑 처치한 보스: ${state.stats.bossesDefeated}마리</div>
-    <div>🎯 오답 검거: ${state.stats.wantedCleared||0}회 · 🐾 부화 펫: ${state.stats.petsHatched||0}마리</div>
-    <div>❤️ 받은 응원: ${state.cheersReceived||0}회</div>`;
+    <div>🎯 오답 검거: ${state.stats.wantedCleared||0}회 · 🐾 부화 펫: ${state.stats.petsHatched||0}마리 (✨반짝이 ${shinyCnt}종)</div>
+    <div>❤️ 받은 응원: ${state.cheersReceived||0}회 · ✨ 별빛 가루: ${state.starDust||0}</div>`;
   toggleResetBox(false);
   document.getElementById('modal-settings').classList.remove('hidden');
 }
@@ -2343,9 +3088,9 @@ function toggleResetBox(show) {
   document.getElementById('btn-reset-ask').classList.toggle('hidden', show);
 }
 function resetGame() {
-  localStorage.removeItem(SAVE_KEY);
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
   const prevG = state.grade; state = createDefaultState(); state.grade = prevG;
-  feverSec = 0; invasion = null; chest = null; comboProtectUsed = 0;
+  feverSec = 0; stormSec = 0; invasion = null; chest = null; comboProtectUsed = 0;
   saveGame(); closeModal('modal-settings'); renderAll(); showToast('✨ 새롭게 시작해요!'); scheduleCloudSave();
 }
 function togglePeaceMode() {
@@ -2356,9 +3101,9 @@ function toggleSound() { state.sound = !state.sound; SFX.enabled = state.sound; 
 function closeModal(id) { SFX.tap(); document.getElementById(id).classList.add('hidden'); }
 
 /* =========================================================================
-   12. CLOUD SYNC (12s DEBOUNCE + RETRY + SEND-BEACON) & FRIEND VISIT / CHEER
+12. CLOUD SYNC (12s DEBOUNCE + RETRY + SEND-BEACON) & FRIEND VISIT / CHEER
 ========================================================================= */
-function getCloudUrl() { return (localStorage.getItem(CLOUD_URL_KEY) || '').trim() || DEFAULT_CLOUD_API_URL; }
+function getCloudUrl() { try { return (localStorage.getItem(CLOUD_URL_KEY) || '').trim() || DEFAULT_CLOUD_API_URL; } catch(e){ return DEFAULT_CLOUD_API_URL; } }
 function buildSummary() { return { stage: state.stage, crowns: state.crowns.length, solved: state.stats.totalSolved, gold: state.gold }; }
 
 async function callCloudPost(payload) {
@@ -2444,7 +3189,7 @@ async function submitCloudAuth() {
     }
     cloud.loggedIn = true; cloud.nickname = data.nickname || nickname; cloud.password = password;
     cloud.status = 'saved'; cloud.lastSavedAt = data.updatedAt || new Date().toLocaleTimeString('ko-KR'); cloud.dirty = false;
-    localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ nickname: cloud.nickname, password }));
+    try { localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({ nickname: cloud.nickname, password })); } catch(e){}
     SFX.correct(); updateCloudUI(); renderCloudPanel();
     showToast(`☁️ '${cloud.nickname}' 클라우드 연동 완료!`);
     closeModal('modal-cloud');
@@ -2511,15 +3256,17 @@ async function cloudReload() {
 function cloudLogout() {
   SFX.tap(); if (cloud.timer) clearTimeout(cloud.timer);
   cloud = { loggedIn:false, nickname:'', password:'', status:'idle', lastSavedAt:'', dirty:false, timer:null };
-  localStorage.removeItem(CLOUD_SESSION_KEY); updateCloudUI(); renderCloudPanel(); showToast('🚪 로그아웃했어요.');
+  try { localStorage.removeItem(CLOUD_SESSION_KEY); } catch(e){}
+  updateCloudUI(); renderCloudPanel(); showToast('🚪 로그아웃했어요.');
 }
 function saveCloudUrl() {
   const u = document.getElementById('inp-cl-url').value.trim();
-  if (u) localStorage.setItem(CLOUD_URL_KEY, u); else localStorage.removeItem(CLOUD_URL_KEY);
+  try { if (u) localStorage.setItem(CLOUD_URL_KEY, u); else localStorage.removeItem(CLOUD_URL_KEY); } catch(e){}
   SFX.tap(); showToast('💾 서버 주소 저장 완료!');
 }
 function resetCloudUrl() {
-  localStorage.removeItem(CLOUD_URL_KEY); document.getElementById('inp-cl-url').value = DEFAULT_CLOUD_API_URL;
+  try { localStorage.removeItem(CLOUD_URL_KEY); } catch(e){}
+  document.getElementById('inp-cl-url').value = DEFAULT_CLOUD_API_URL;
   SFX.tap(); showToast('🔄 기본 서버 주소로 복원했어요!');
 }
 
@@ -2555,7 +3302,6 @@ async function loadLeaderboard() {
   } catch(e) { box.innerHTML = '서버에 연결할 수 없어요.'; }
 }
 
-/* NEW v6: Visit Friend's Kingdom & Cheer */
 function buildPreviewKingdom(r) {
   const tiles = createTiles();
   const seed = Array.from(String(r.nickname || 'a')).reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -2609,18 +3355,23 @@ async function visitFriend(rankIdx) {
   const eqId = friendData.equippedPet;
   const eqOwn = eqId && friendData.pets && friendData.pets[eqId];
   document.getElementById('visit-pet-line').textContent = (eqId && PETS[eqId])
-    ? `🐾 수호 펫: ${PETS[eqId].stages[(eqOwn?.level||1)-1].ico} ${PETS[eqId].stages[(eqOwn?.level||1)-1].name} Lv.${eqOwn?.level||1}`
+    ? `🐾 수호 펫: ${eqOwn?.shiny ? '✨ ' : ''}${PETS[eqId].stages[(eqOwn?.level||1)-1].ico} ${PETS[eqId].stages[(eqOwn?.level||1)-1].name} Lv.${eqOwn?.level||1}`
     : `💰 보유 골드: ${Number(friendData.gold||0).toLocaleString()}G`;
 
+  const fSkin = CASTLE_SKINS.find(x => x.id === friendData.equippedCastleSkin) || CASTLE_SKINS[0];
+  const fCastleIco = fSkin.icon || stInfo.castleIcon;
+  const fCastleName = fSkin.id === 'default' ? stInfo.castleName : fSkin.name;
+
   const grid = document.getElementById('visit-grid'); grid.innerHTML = '';
-  friendData.tiles.forEach((t, idx) => {
+  friendData.tiles.forEach((t) => {
     const cell = document.createElement('button');
     cell.className = 'tile';
     if (t.conquered) {
       if (t.kind === 'castle') {
         cell.classList.add('castle');
-        cell.innerHTML = `<span class="tile-emoji" style="font-size:19px;">${stInfo.castleIcon}</span>`;
-        cell.onclick = () => { document.getElementById('visit-tile-info').textContent = `${stInfo.castleIcon} ${r.nickname}의 ${stInfo.castleName}`; };
+        if (fSkin.cls) cell.classList.add(fSkin.cls);
+        cell.innerHTML = `<span class="tile-emoji" style="font-size:19px;">${fCastleIco}</span>`;
+        cell.onclick = () => { document.getElementById('visit-tile-info').textContent = `${fCastleIco} ${r.nickname}의 ${fCastleName}`; };
       } else if (t.building && BUILDINGS[t.building.id]) {
         const b = BUILDINGS[t.building.id];
         cell.classList.add('built');
@@ -2659,7 +3410,6 @@ function cheerVisitedFriend() {
   const cBtn = document.getElementById('btn-cheer-friend');
   cBtn.disabled = true; cBtn.textContent = '❤️ 오늘 응원 완료!';
 
-  // Floating hearts animation
   const modal = document.getElementById('modal-visit');
   for (let i = 0; i < 6; i++) {
     const h = document.createElement('span');
@@ -2701,7 +3451,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pagehide', sendBeaconSave);
 
 /* =========================================================================
-   13. COIN WATERFALL & CONFETTI FX
+13. COIN WATERFALL & CONFETTI FX
 ========================================================================= */
 function startCoinWaterfall() {
   const cv = document.getElementById('fx-canvas');
