@@ -404,6 +404,22 @@
   .pull-card.opened.card-rare { background: #eff6ff; border-color: #3b82f6; }
   .pull-card.opened.card-legend { background: linear-gradient(135deg, #fef9c3, #fde68a); border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.55); }
   .pull-card.opened.card-shiny { background: linear-gradient(135deg, #fef08a, #fbcfe8, #bae6fd); border-color: #ec4899; box-shadow: 0 0 14px rgba(236,72,153,0.65); }
+  .pull-card.bonus-wide { grid-column: 1 / -1; aspect-ratio: auto; min-height: 76px; flex-direction: row; gap: 10px; padding: 10px 14px; }
+  .r-mythic { background: linear-gradient(90deg, #ec4899, #8b5cf6, #0ea5e9); color: #fff; }
+  .royal-banner {
+    background: linear-gradient(135deg, #1e1b4b 0%, #581c87 55%, #be185d 100%);
+    color: #fff; border-radius: 18px; padding: 12px; margin-bottom: 10px;
+    border: 2px solid #fbbf24; text-align: center;
+    box-shadow: 0 8px 20px rgba(88,28,135,0.28);
+  }
+  .cosmetic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+  .cosmetic-card {
+    border-radius: 14px; border: 2px solid #e2e8f0; background: #fff;
+    padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .cosmetic-card.owned-eq { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 2px rgba(245,158,11,0.25); }
+  .cosmetic-card.locked { opacity: 0.58; background: #f8fafc; }
+  .theme-swatch { width: 100%; height: 22px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); }
 
   /* Lists & Inputs */
   .row-card {
@@ -739,8 +755,8 @@
         <div id="pet-gacha-panel">
           <div class="pity-box">
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;">
-              <span>🌟 전설 확정 천장 게이지</span>
-              <span id="ui-pity-txt" style="color:#fde047;">0 / 10</span>
+              <span>🌟 전설 천장 (일반+1 · 황금+3)</span>
+              <span id="ui-pity-txt" style="color:#fde047;">0 / 30pt</span>
             </div>
             <div class="pity-bar-bg"><div id="ui-pity-bar" class="pity-bar-fill" style="width:0%;"></div></div>
             <div style="font-size:10px;color:#cbd5e1;font-weight:700;margin-top:4px;display:flex;justify-content:space-between;">
@@ -815,7 +831,7 @@
         <div id="hatch-sub-txt" style="font-size:13px;color:#cbd5e1;font-weight:700;">남은 탭: 3회</div>
       </div>
       <div id="hatch-actions" class="hidden" style="display:flex;gap:8px;width:100%;">
-        <button class="btn btn-amber" style="flex:1;padding:12px;font-size:14px;" onclick="retrySingleHatch()">🥚 한 번 더!</button>
+        <button id="btn-hatch-retry" class="btn btn-amber" style="flex:1;padding:12px;font-size:13px;" onclick="retrySingleHatch()">🥚 한 번 더!</button>
         <button class="btn btn-emerald" style="flex:1;padding:12px;font-size:14px;" onclick="closeHatchModal()">확인</button>
       </div>
     </div>
@@ -887,15 +903,17 @@
         <span>🎒 왕국 상점 & 골드 투자</span>
         <button class="modal-close" onclick="closeModal('modal-shop')">✕</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:6px;background:#f1f5f9;">
-        <button id="tab-sh-items" class="seg-btn active-unit" onclick="switchShopTab('items')">🎒 아이템·버프</button>
-        <button id="tab-sh-research" class="seg-btn" onclick="switchShopTab('research')">🔬 왕국 연구</button>
-        <button id="tab-sh-skins" class="seg-btn" onclick="switchShopTab('skins')">🏰 성 스킨</button>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:#f1f5f9;">
+        <button id="tab-sh-items" class="seg-btn active-unit" onclick="switchShopTab('items')">🎒 아이템</button>
+        <button id="tab-sh-research" class="seg-btn" onclick="switchShopTab('research')">🔬 연구</button>
+        <button id="tab-sh-skins" class="seg-btn" onclick="switchShopTab('skins')">🏰 성스킨</button>
+        <button id="tab-sh-royal" class="seg-btn" onclick="switchShopTab('royal')">👑 왕실뽑기</button>
       </div>
       <div class="modal-body">
         <div id="shop-items-panel"></div>
         <div id="shop-research-panel" class="hidden"></div>
         <div id="shop-skins-panel" class="hidden"></div>
+        <div id="shop-royal-panel" class="hidden"></div>
       </div>
     </div>
   </div>
@@ -1098,7 +1116,33 @@ const PET_SETS = [
   { id:'wisdom', name:'🔮 지혜의 수호자', req:['fox','owl','turtle'], desc:'정답 골드 영구 +20%', type:'answer', val:0.20 },
   { id:'mythic', name:'👑 전설의 쌍벽', req:['dragon','unicorn'], desc:'모든 수익 영구 +30%', type:'all', val:0.30 }
 ];
-const PITY_LIMIT = 10;
+const PITY_LIMIT = 30;
+const ROYAL_PULL_COST = 1000000;
+const ROYAL_PULL5_COST = 4500000;
+
+/* NEW: Ultra-Luxury Royal Background Themes & Hero Characters (1,000,000G Gacha) */
+const BG_THEMES = [
+  { id:'default', name:'기본 대륙 테마', icon:'🌿', rarity:'common', rLabel:'기본', bg:null, hdr:null, map:null },
+  { id:'sakura',  name:'벚꽃 낭만 왕국', icon:'🌸', rarity:'rare',   rLabel:'희귀',
+    bg:'linear-gradient(135deg,#fbcfe8,#f472b6)', hdr:'linear-gradient(180deg,#ec4899,#be185d)', map:'linear-gradient(135deg,#fce7f3,#f9a8d4)' },
+  { id:'ocean',   name:'심해 산호 궁전', icon:'🌊', rarity:'rare',   rLabel:'희귀',
+    bg:'linear-gradient(135deg,#06b6d4,#1e3a8a)', hdr:'linear-gradient(180deg,#0284c7,#172554)', map:'linear-gradient(135deg,#67e8f9,#3b82f6)' },
+  { id:'sunset',  name:'황금빛 태양 신전', icon:'🌅', rarity:'legend', rLabel:'전설',
+    bg:'linear-gradient(135deg,#f59e0b,#9f1239)', hdr:'linear-gradient(180deg,#d97706,#881337)', map:'linear-gradient(135deg,#fde68a,#fb7185)' },
+  { id:'aurora',  name:'오로라 은하수', icon:'🌌', rarity:'legend', rLabel:'전설',
+    bg:'linear-gradient(135deg,#0f172a,#4c1d95,#0d9488)', hdr:'linear-gradient(180deg,#312e81,#115e59)', map:'linear-gradient(135deg,#818cf8,#2dd4bf)' },
+  { id:'candy',   name:'무지개 캔디 킹덤', icon:'🌈', rarity:'mythic', rLabel:'신화',
+    bg:'linear-gradient(135deg,#fde047,#f472b6,#38bdf8)', hdr:'linear-gradient(180deg,#ec4899,#8b5cf6)', map:'linear-gradient(135deg,#fef08a,#fbcfe8,#bae6fd)' }
+];
+
+const HERO_CHARACTERS = [
+  { id:'default',   name:'기본 탐험가',   icon:null,  rarity:'common', rLabel:'기본' },
+  { id:'wizard',    name:'별빛 대마법사', icon:'🧙‍♂️', rarity:'rare',   rLabel:'희귀' },
+  { id:'ninja',     name:'그림자 닌자',   icon:'🥷',  rarity:'rare',   rLabel:'희귀' },
+  { id:'astronaut', name:'은하 우주영웅', icon:'👩‍🚀', rarity:'legend', rLabel:'전설' },
+  { id:'catking',   name:'왕관 고양이',   icon:'🐱',  rarity:'legend', rLabel:'전설' },
+  { id:'emperor',   name:'황금 수학대제', icon:'🤴',  rarity:'mythic', rLabel:'신화' }
+];
 
 /* NEW: Gold Sink Permanent Research & Castle Skins */
 const RESEARCH_LIST = [
@@ -1202,6 +1246,7 @@ let mathStep = 0, mathTotal = 1, currentProb = null, isAnswering = false;
 let feverSec = 0, stormSec = 0, invasion = null, invCool = 35, chest = null, chestCool = 28;
 let autoShieldReady = false, autoShieldCnt = 0;
 let comboProtectUsed = 0;
+let owlFreeHintUsed = false;
 let bossState = null;
 let visitedFriend = null;
 let authMode = 'login';
@@ -1249,6 +1294,8 @@ function createDefaultState() {
     pets: {}, equippedPet: null, petPity: 0, starDust: 0,
     upgrades: { finger: 0, engine: 0, fever: 0, radar: 0 },
     castleSkins: ['default'], equippedCastleSkin: 'default',
+    bgThemes: ['default'], equippedBgTheme: 'default',
+    heroes: ['default'], equippedHero: 'default',
     wanted: [], cheersReceived: 0, cheeredToday: {}
   };
 }
@@ -1271,6 +1318,10 @@ function normalizeState(raw) {
   s.starDust = Math.max(0, Number(s.starDust) || 0);
   if (!Array.isArray(s.castleSkins) || !s.castleSkins.includes('default')) s.castleSkins = ['default'];
   if (!s.castleSkins.includes(s.equippedCastleSkin)) s.equippedCastleSkin = 'default';
+  if (!Array.isArray(s.bgThemes) || !s.bgThemes.includes('default')) s.bgThemes = ['default'];
+  if (!s.bgThemes.includes(s.equippedBgTheme)) s.equippedBgTheme = 'default';
+  if (!Array.isArray(s.heroes) || !s.heroes.includes('default')) s.heroes = ['default'];
+  if (!s.heroes.includes(s.equippedHero)) s.equippedHero = 'default';
   if (!Array.isArray(s.wanted)) s.wanted = [];
   s.cheersReceived = Number(s.cheersReceived) || 0;
   if (!s.cheeredToday || typeof s.cheeredToday !== 'object') s.cheeredToday = {};
@@ -1327,6 +1378,9 @@ function getGlobalGoldMult() {
   // Every unique shiny pet permanently adds +5% gold; equipped shiny adds +25%
   const shinyCount = Object.values(state.pets || {}).filter(p => p && p.shiny).length;
   mult += shinyCount * 0.05;
+  // Every Royal Theme / Hero collected permanently adds +10% gold
+  const royalOwned = Math.max(0, (state.bgThemes||[]).length - 1) + Math.max(0, (state.heroes||[]).length - 1);
+  mult += royalOwned * 0.10;
   const eq = getEquippedPetInfo();
   if (eq && eq.shiny) mult *= 1.25;
   // Set bonus (type === 'all')
@@ -1679,11 +1733,24 @@ function isAnyModalOpen() {
 }
 function addGold(amt) { state.gold += Math.round(amt); updateHeader(); checkBadges(); saveGame(); }
 
+function getActiveTheme(st = getStageInfo(), themeId = (state && state.equippedBgTheme)) {
+  const th = BG_THEMES.find(x => x.id === themeId);
+  if (th && th.id !== 'default') return { bg: th.bg, hdr: th.hdr, map: th.map, name: th.name };
+  return { bg: st.bg, hdr: st.hdr, map: st.map, name: st.name };
+}
+
+function getActiveHero(st = getStageInfo(), heroId = (state && state.equippedHero)) {
+  const h = HERO_CHARACTERS.find(x => x.id === heroId);
+  if (h && h.id !== 'default' && h.icon) return { icon: h.icon, name: h.name, isCustom: true };
+  return { icon: st.icon, name: st.title, isCustom: false };
+}
+
 function renderAll() {
   const st = getStageInfo();
-  document.documentElement.style.setProperty('--bg-grad', st.bg);
-  document.documentElement.style.setProperty('--hdr-grad', st.hdr);
-  document.documentElement.style.setProperty('--map-grad', st.map);
+  const th = getActiveTheme(st);
+  document.documentElement.style.setProperty('--bg-grad', th.bg);
+  document.documentElement.style.setProperty('--hdr-grad', th.hdr);
+  document.documentElement.style.setProperty('--map-grad', th.map);
   updateHeader();
   renderGradeUnitBars();
   renderBanners();
@@ -1694,10 +1761,11 @@ function renderAll() {
 function updateHeader() {
   const st = getStageInfo();
   const cDisp = getCastleDisplay(st);
-  document.getElementById('ui-stage-icon').textContent = st.icon;
+  const hero = getActiveHero(st);
+  document.getElementById('ui-stage-icon').textContent = hero.icon;
   document.getElementById('ui-stage-name').textContent = `Stage ${st.id}. ${st.name}`;
   document.getElementById('ui-castle-name').textContent = `${cDisp.icon} ${cDisp.name}`;
-  document.getElementById('ui-title').textContent = st.title;
+  document.getElementById('ui-title').textContent = hero.name;
   document.getElementById('ui-gold').textContent = `${state.gold.toLocaleString()}G`;
   document.getElementById('ui-income').textContent = `+${getTotalIncome().toLocaleString()}G`;
   document.getElementById('ui-land').textContent = `${getConqueredCount()}/25`;
@@ -1993,9 +2061,29 @@ function startWantedRevenge(wantedId) {
   document.getElementById('modal-math').classList.remove('hidden');
 }
 
+function isOwlFreeHintAvailable() {
+  const p = getEquippedPetInfo();
+  return Boolean(p && p.id === 'owl' && !owlFreeHintUsed);
+}
+
+function updateHintButtonsUI() {
+  const freeOwl = isOwlFreeHintAvailable();
+  const mBtn = document.getElementById('btn-use-hint');
+  if (mBtn) {
+    mBtn.innerHTML = freeOwl ? '🦉 무료 힌트 (부엉이)' : `🔍 힌트 (<span id="math-hint-cnt">${state.items.hint}</span>)`;
+    mBtn.disabled = !freeOwl && state.items.hint <= 0;
+  }
+  const bBtn = document.getElementById('btn-bb-hint');
+  if (bBtn) {
+    bBtn.innerHTML = freeOwl ? '🦉 무료 힌트 (부엉이)' : `🔍 힌트 (<span id="bb-hint-cnt">${state.items.hint}</span>)`;
+    bBtn.disabled = !freeOwl && state.items.hint <= 0;
+  }
+}
+
 function loadMathProblem(fixedProb = null) {
   currentProb = fixedProb || generateProblem();
   isAnswering = false;
+  owlFreeHintUsed = false;
   const prog = document.getElementById('math-prog');
   prog.innerHTML = '';
   for (let i = 0; i < mathTotal; i++) {
@@ -2008,8 +2096,7 @@ function loadMathProblem(fixedProb = null) {
   document.getElementById('math-tag').textContent = currentProb.tag;
   document.getElementById('math-q').innerHTML = formatMathHTML(currentProb.q);
   document.getElementById('math-fb').classList.add('hidden');
-  document.getElementById('math-hint-cnt').textContent = state.items.hint;
-  document.getElementById('btn-use-hint').disabled = state.items.hint <= 0;
+  updateHintButtonsUI();
 
   const box = document.getElementById('math-choices');
   box.innerHTML = '';
@@ -2135,16 +2222,18 @@ function finishMathSuccess() {
 }
 
 function useHintInMath() {
-  if (state.items.hint <= 0 || isAnswering) return;
+  const freeOwl = isOwlFreeHintAvailable();
+  if ((!freeOwl && state.items.hint <= 0) || isAnswering) return;
   const btns = Array.from(document.querySelectorAll('#math-choices button')).filter(b => b.dataset.val !== String(currentProb.a) && !b.disabled);
   if (!btns.length) return;
-  state.items.hint--; SFX.tap();
+  if (freeOwl) owlFreeHintUsed = true;
+  else state.items.hint--;
+  SFX.tap();
   shuffle(btns).slice(0, 2).forEach(b => b.disabled = true);
   const fb = document.getElementById('math-fb');
   fb.className = 'feedback-box fb-hint';
-  fb.innerHTML = `🔍 힌트: ${formatMathHTML(currentProb.hint)}`;
+  fb.innerHTML = `${freeOwl ? '🦉 부엉이 무료 힌트: ' : '🔍 힌트: '}${formatMathHTML(currentProb.hint)}`;
   fb.classList.remove('hidden');
-  document.getElementById('math-hint-cnt').textContent = state.items.hint;
   document.getElementById('btn-use-hint').disabled = true;
   updateHeader(); saveGame();
 }
@@ -2221,14 +2310,13 @@ function updateBossUI() {
   document.getElementById('bb-hp-bar').style.width = `${(bossState.hp / bossState.maxHp) * 100}%`;
   document.getElementById('bb-atk').textContent = `기본 ${getBossBaseDmg()} (3콤보 🔥2배!)`;
   document.getElementById('bb-gold').textContent = `누적 +${bossState.earned.toLocaleString()}G`;
-  document.getElementById('bb-hint-cnt').textContent = state.items.hint;
   document.getElementById('bb-shield-cnt').textContent = state.items.shield;
-  document.getElementById('btn-bb-hint').disabled = state.items.hint <= 0;
   document.getElementById('btn-bb-shield').disabled = state.items.shield <= 0;
+  updateHintButtonsUI();
 }
 
 function loadBossProb() {
-  bossState.prob = generateProblem(); bossState.answering = false;
+  bossState.prob = generateProblem(); bossState.answering = false; owlFreeHintUsed = false;
   document.getElementById('bb-tag').textContent = bossState.prob.tag;
   document.getElementById('bb-q').innerHTML = formatMathHTML(bossState.prob.q);
   document.getElementById('bb-fb').classList.add('hidden');
@@ -2271,10 +2359,18 @@ function submitBossAns(val) {
     hitBoss(dmg);
   } else {
     SFX.wrong(); captureWantedMonster(bossState.prob);
-    bossState.combo = 0; state.combo = 0; bossState.hearts--;
+    const maxProt = getPetComboProtectMax();
+    let protMsg = '';
+    if (bossState.combo > 0 && comboProtectUsed < maxProt) {
+      comboProtectUsed++;
+      protMsg = ' (🛡️ 펫이 콤보를 지켜줬어요!)';
+    } else {
+      bossState.combo = 0; state.combo = 0;
+    }
+    bossState.hearts--;
     saveGame(); updateBossUI();
     fb.className = 'feedback-box fb-err';
-    fb.innerHTML = `보스의 반격! 정답은 <b>${formatMathHTML(bossState.prob.a)}</b>!<br>💡 ${formatMathHTML(bossState.prob.hint)}`;
+    fb.innerHTML = `보스의 반격! 정답은 <b>${formatMathHTML(bossState.prob.a)}</b>!${protMsg}<br>💡 ${formatMathHTML(bossState.prob.hint)}`;
     fb.classList.remove('hidden');
     if (bossState.hearts <= 0) {
       setTimeout(() => {
@@ -2287,16 +2383,20 @@ function submitBossAns(val) {
 }
 
 function useHintInBoss() {
-  if (state.items.hint <= 0 || bossState.answering) return;
+  const freeOwl = isOwlFreeHintAvailable();
+  if ((!freeOwl && state.items.hint <= 0) || bossState.answering) return;
   const btns = Array.from(document.querySelectorAll('#bb-choices button')).filter(b => b.dataset.val !== String(bossState.prob.a) && !b.disabled);
   if (!btns.length) return;
-  state.items.hint--; SFX.tap();
+  if (freeOwl) owlFreeHintUsed = true;
+  else state.items.hint--;
+  SFX.tap();
   shuffle(btns).slice(0,2).forEach(b => b.disabled = true);
   const fb = document.getElementById('bb-fb');
   fb.className = 'feedback-box fb-hint';
-  fb.innerHTML = `🔍 힌트: ${formatMathHTML(bossState.prob.hint)}`;
+  fb.innerHTML = `${freeOwl ? '🦉 부엉이 무료 힌트: ' : '🔍 힌트: '}${formatMathHTML(bossState.prob.hint)}`;
   fb.classList.remove('hidden');
-  updateBossUI(); updateHeader(); saveGame();
+  document.getElementById('btn-bb-hint').disabled = true;
+  updateHeader(); saveGame();
 }
 
 function useShieldInBoss() {
@@ -2347,7 +2447,7 @@ function updatePityUI() {
   const p = state.petPity || 0;
   const txt = document.getElementById('ui-pity-txt');
   const bar = document.getElementById('ui-pity-bar');
-  if (txt) txt.textContent = p >= PITY_LIMIT - 1 ? `🔥 ${p} / ${PITY_LIMIT} (다음 전설 확정!)` : `${p} / ${PITY_LIMIT}`;
+  if (txt) txt.textContent = p >= PITY_LIMIT - 3 ? `🔥 ${p} / ${PITY_LIMIT}pt (곧 전설 확정!)` : `${p} / ${PITY_LIMIT}pt`;
   if (bar) bar.style.width = `${Math.min(100, (p / PITY_LIMIT) * 100)}%`;
   const dm = document.getElementById('ui-dust-mini');
   if (dm) dm.textContent = `✨ ${state.starDust.toLocaleString()}가루`;
@@ -2368,7 +2468,8 @@ function switchPetTab(tab) {
 }
 
 function rollSinglePet(eggType, forceRarePlus = false) {
-  state.petPity = (state.petPity || 0) + 1;
+  const pityGain = eggType === 'gold' ? 3 : 1;
+  state.petPity = (state.petPity || 0) + pityGain;
   let rarity = 'common';
   let fakeout = false;
   let fakeRarity = 'common';
@@ -2467,6 +2568,8 @@ function openHatchModal(eggType, res) {
   document.getElementById('hatch-main-txt').textContent = '알을 탭해서 깨뜨려 보세요!';
   document.getElementById('hatch-sub-txt').textContent = '남은 탭: 3회 (톡! 톡! 톡!)';
   document.getElementById('hatch-actions').classList.add('hidden');
+  const rBtn = document.getElementById('btn-hatch-retry');
+  if (rBtn) rBtn.textContent = `🥚 한 번 더! (${getEggCost(eggType, 1).toLocaleString()}G)`;
   SFX.tap();
 }
 
@@ -2576,13 +2679,15 @@ function renderMultiGrid() {
   grid.innerHTML = '';
   multiPullSession.results.forEach((r, idx) => {
     const isOpen = multiPullSession.opened[idx];
+    const isBonus11 = (multiPullSession.results.length === 11 && idx === 10);
     const card = document.createElement('button');
     if (!isOpen) {
-      card.className = `pull-card unopened peek-${r.def.rarity}`;
-      card.innerHTML = `<span style="font-size:28px;">${multiPullSession.eggType === 'gold' ? '🌟' : '🥚'}</span><span style="font-size:10px;font-weight:900;opacity:0.85;">${idx === 10 ? '🎁 +1 보너스' : '탭해서 열기'}</span>`;
+      const peekR = r.fakeout ? r.fakeRarity : r.def.rarity;
+      card.className = `pull-card unopened peek-${peekR} ${isBonus11 ? 'bonus-wide' : ''}`;
+      card.innerHTML = `<span style="font-size:${isBonus11 ? '32px' : '28px'};">${multiPullSession.eggType === 'gold' ? '🌟' : '🥚'}</span><span style="font-size:${isBonus11 ? '12px' : '10px'};font-weight:900;opacity:0.92;">${isBonus11 ? '🎁 +1 스페셜 보너스 (희귀↑ 확정!)' : '탭해서 열기'}</span>`;
       card.onclick = () => flipMultiCard(idx);
     } else {
-      card.className = `pull-card opened card-${r.def.rarity} ${r.isShiny ? 'card-shiny' : ''}`;
+      card.className = `pull-card opened card-${r.def.rarity} ${r.isShiny ? 'card-shiny' : ''} ${isBonus11 ? 'bonus-wide' : ''}`;
       const sub = r.isNew ? 'NEW!' : r.dustGained > 0 ? `✨+${r.dustGained}가루` : '+1조각';
       card.innerHTML = `
         ${r.isShiny ? '<span style="position:absolute;top:2px;right:4px;font-size:11px;">✨</span>' : ''}
@@ -2610,7 +2715,15 @@ function flipMultiCard(idx) {
   if (!multiPullSession || multiPullSession.opened[idx]) return;
   multiPullSession.opened[idx] = true;
   const r = multiPullSession.results[idx];
-  if (r.def.rarity === 'legend' || r.isShiny) { SFX.legendFanfare(); startCoinWaterfall(); }
+  if (r.fakeout) {
+    SFX.fakeoutZap();
+    const flash = document.createElement('div');
+    flash.className = 'fakeout-flash';
+    document.getElementById('app').appendChild(flash);
+    setTimeout(() => flash.remove(), 550);
+    showToast('⚡ 대역전 승급!! 전설 펫이 등장했어요!');
+    startCoinWaterfall();
+  } else if (r.def.rarity === 'legend' || r.isShiny) { SFX.legendFanfare(); startCoinWaterfall(); }
   else if (r.def.rarity === 'rare') SFX.correct();
   else SFX.tap();
   renderMultiGrid();
@@ -2833,12 +2946,133 @@ function switchShopTab(tab) {
   document.getElementById('shop-items-panel').classList.toggle('hidden', tab !== 'items');
   document.getElementById('shop-research-panel').classList.toggle('hidden', tab !== 'research');
   document.getElementById('shop-skins-panel').classList.toggle('hidden', tab !== 'skins');
+  document.getElementById('shop-royal-panel').classList.toggle('hidden', tab !== 'royal');
   document.getElementById('tab-sh-items').className = `seg-btn ${tab === 'items' ? 'active-unit' : ''}`;
   document.getElementById('tab-sh-research').className = `seg-btn ${tab === 'research' ? 'active-unit' : ''}`;
   document.getElementById('tab-sh-skins').className = `seg-btn ${tab === 'skins' ? 'active-unit' : ''}`;
+  document.getElementById('tab-sh-royal').className = `seg-btn ${tab === 'royal' ? 'active-grade' : ''}`;
   if (tab === 'items') renderShopItems();
   if (tab === 'research') renderShopResearch();
   if (tab === 'skins') renderShopSkins();
+  if (tab === 'royal') renderShopRoyal();
+}
+
+function renderShopRoyal() {
+  const box = document.getElementById('shop-royal-panel');
+  const royalOwned = Math.max(0, state.bgThemes.length - 1) + Math.max(0, state.heroes.length - 1);
+  const totalCollect = (BG_THEMES.length - 1) + (HERO_CHARACTERS.length - 1);
+
+  let html = `
+    <div class="royal-banner">
+      <div style="font-size:15px;font-weight:900;color:#fde047;">👑 초호화 왕실 코스튬 뽑기</div>
+      <div style="font-size:11px;opacity:0.92;margin:4px 0 8px;">왕국 전체 배경 스킨 & 대표 캐릭터 획득!<br>수집 1종당 모든 골드 영구 +10% (현재 ${royalOwned}/${totalCollect} · +${royalOwned*10}%)</div>
+      <div id="royal-pull-result" style="background:rgba(255,255,255,0.14);border-radius:12px;padding:8px;font-size:12px;font-weight:800;margin-bottom:8px;min-height:38px;display:flex;align-items:center;justify-content:center;">
+        희귀 55% · 전설 35% · 신화 10% (중복 시 ✨별빛 가루 대량 환급!)
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button class="btn btn-gold-grad" style="padding:10px 6px;font-size:12px;" onclick="pullRoyalGacha(1)">👑 1회 (100만G)</button>
+        <button class="btn btn-rose" style="padding:10px 6px;font-size:12px;" onclick="pullRoyalGacha(5)">🔥 5연차 (450만G)</button>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:900;color:#334155;margin:8px 0 6px;">🎨 왕국 배경 테마 (${state.bgThemes.length}/${BG_THEMES.length})</div>
+    <div class="cosmetic-grid">`;
+
+  BG_THEMES.forEach(th => {
+    const owned = state.bgThemes.includes(th.id);
+    const eq = state.equippedBgTheme === th.id;
+    const swBg = th.bg || getStageInfo().bg;
+    html += `<div class="cosmetic-card ${eq ? 'owned-eq' : ''} ${!owned ? 'locked' : ''}">
+      <div class="theme-swatch" style="background:${swBg};"></div>
+      <div style="font-size:11px;font-weight:900;">${th.icon} ${th.name}</div>
+      <span class="rarity-badge r-${th.rarity}">${th.rLabel}</span>
+      ${owned
+        ? `<button class="btn ${eq ? 'btn-soft' : 'btn-emerald'}" style="width:100%;padding:5px;font-size:10px;" ${eq ? 'disabled' : ''} onclick="equipBgTheme('${th.id}')">${eq ? '✅ 적용 중' : '배경 적용'}</button>`
+        : `<span style="font-size:10px;color:#94a3b8;font-weight:800;">🔒 뽑기로 획득</span>`}
+    </div>`;
+  });
+
+  html += `</div><div style="font-size:12px;font-weight:900;color:#334155;margin:8px 0 6px;">🧙‍♂️ 왕국 대표 캐릭터 (${state.heroes.length}/${HERO_CHARACTERS.length})</div><div class="cosmetic-grid">`;
+
+  HERO_CHARACTERS.forEach(h => {
+    const owned = state.heroes.includes(h.id);
+    const eq = state.equippedHero === h.id;
+    const ico = h.icon || getStageInfo().icon;
+    html += `<div class="cosmetic-card ${eq ? 'owned-eq' : ''} ${!owned ? 'locked' : ''}">
+      <div style="font-size:26px;line-height:1.1;">${ico}</div>
+      <div style="font-size:11px;font-weight:900;">${h.name}</div>
+      <span class="rarity-badge r-${h.rarity}">${h.rLabel}</span>
+      ${owned
+        ? `<button class="btn ${eq ? 'btn-soft' : 'btn-primary'}" style="width:100%;padding:5px;font-size:10px;" ${eq ? 'disabled' : ''} onclick="equipHero('${h.id}')">${eq ? '✅ 장착 중' : '캐릭터 장착'}</button>`
+        : `<span style="font-size:10px;color:#94a3b8;font-weight:800;">🔒 뽑기로 획득</span>`}
+    </div>`;
+  });
+
+  html += '</div>';
+  box.innerHTML = html;
+}
+
+function rollOneRoyalItem() {
+  const r = Math.random() * 100;
+  const rarity = r < 55 ? 'rare' : r < 90 ? 'legend' : 'mythic';
+  const pool = [
+    ...BG_THEMES.filter(x => x.id !== 'default' && x.rarity === rarity).map(x => ({ kind:'bg', item:x })),
+    ...HERO_CHARACTERS.filter(x => x.id !== 'default' && x.rarity === rarity).map(x => ({ kind:'hero', item:x }))
+  ];
+  const chosen = pick(pool);
+  let isNew = false, dust = 0;
+  if (chosen.kind === 'bg') {
+    if (!state.bgThemes.includes(chosen.item.id)) {
+      state.bgThemes.push(chosen.item.id);
+      state.equippedBgTheme = chosen.item.id;
+      isNew = true;
+    } else {
+      dust = rarity === 'mythic' ? 400 : rarity === 'legend' ? 200 : 100;
+      state.starDust += dust;
+    }
+  } else {
+    if (!state.heroes.includes(chosen.item.id)) {
+      state.heroes.push(chosen.item.id);
+      state.equippedHero = chosen.item.id;
+      isNew = true;
+    } else {
+      dust = rarity === 'mythic' ? 400 : rarity === 'legend' ? 200 : 100;
+      state.starDust += dust;
+    }
+  }
+  return { ...chosen, isNew, dust };
+}
+
+function pullRoyalGacha(count) {
+  const cost = count === 5 ? ROYAL_PULL5_COST : ROYAL_PULL_COST;
+  if (state.gold < cost) { SFX.wrong(); showToast(`골드가 부족해요! (${cost.toLocaleString()}G 필요)`); return; }
+  state.gold -= cost;
+  const results = [];
+  for (let i = 0; i < count; i++) results.push(rollOneRoyalItem());
+
+  const hasMythicOrLegend = results.some(x => x.item.rarity === 'mythic' || x.item.rarity === 'legend');
+  if (hasMythicOrLegend) { SFX.legendFanfare(); startCoinWaterfall(); }
+  else SFX.victory();
+
+  saveGame(); renderAll(); renderShopRoyal(); scheduleCloudSave();
+  const resEl = document.getElementById('royal-pull-result');
+  if (resEl) {
+    resEl.innerHTML = results.map(x => `${x.item.icon} <b>${x.item.name}</b> ${x.isNew ? '<span style="color:#fda4af;">NEW!</span>' : `<span style="color:#fde047;">✨+${x.dust}가루</span>`}`).join(' · ');
+  }
+  showToast(`👑 왕실 코스튬 ${count}회 뽑기 완료!`);
+}
+
+function equipBgTheme(id) {
+  if (!state.bgThemes.includes(id)) return;
+  state.equippedBgTheme = id;
+  SFX.tap(); saveGame(); renderAll(); renderShopRoyal();
+  showToast('🎨 왕국 배경 테마를 변경했어요!'); scheduleCloudSave();
+}
+
+function equipHero(id) {
+  if (!state.heroes.includes(id)) return;
+  state.equippedHero = id;
+  SFX.tap(); saveGame(); renderAll(); renderShopRoyal();
+  showToast('🧙‍♂️ 대표 캐릭터를 변경했어요!'); scheduleCloudSave();
 }
 
 function renderShopItems() {
@@ -3018,7 +3252,7 @@ function spinRoulette() {
   const rewards = isGold ? [
     { ico:'💰', lbl:`초대박 잭팟 +${Math.round(35000*m).toLocaleString()}G!`, fn:()=>{ addGold(35000*m); startCoinWaterfall(); } },
     { ico:'✨', lbl:'별빛 가루 +45개!', fn:()=>{ state.starDust += 45; } },
-    { ico:'🌟', lbl:'무료 황금 전설 알 1회!', fn:()=>{ const res = rollSinglePet('gold', false); setTimeout(()=>openHatchModal('gold', res), 350); } },
+    { ico:'🌟', lbl:'무료 황금 전설 알 1회!', fn:()=>{ const res = rollSinglePet('gold', false); setTimeout(()=>{ document.getElementById('modal-roulette').classList.add('hidden'); openHatchModal('gold', res); }, 450); } },
     { ico:'🔥', lbl:'슈퍼 피버 45초 발동!', fn:()=>{ feverSec += 45; } },
     { ico:'🛡️', lbl:'만능 방패 +5 & 힌트 +5!', fn:()=>{ state.items.shield += 5; state.items.hint += 5; } }
   ] : [
@@ -3340,10 +3574,12 @@ async function visitFriend(rankIdx) {
 
   visitedFriend = { nickname: r.nickname, data: friendData };
   const stInfo = getStageInfo(friendData.stage || 1);
-  document.getElementById('visit-hdr').style.background = stInfo.hdr;
-  document.getElementById('visit-title').textContent = `🏡 ${r.nickname}의 ${stInfo.name}`;
+  const fTh = getActiveTheme(stInfo, friendData.equippedBgTheme);
+  const fHero = getActiveHero(stInfo, friendData.equippedHero);
+  document.getElementById('visit-hdr').style.background = fTh.hdr;
+  document.getElementById('visit-title').textContent = `${fHero.icon} ${r.nickname}의 ${stInfo.name}`;
   document.getElementById('visit-preview-note').classList.toggle('hidden', !isPreview);
-  document.getElementById('visit-map-frame').style.background = stInfo.map;
+  document.getElementById('visit-map-frame').style.background = fTh.map;
 
   const solvedN = friendData.stats ? friendData.stats.totalSolved : (friendData.solved || 0);
   const crownsN = Array.isArray(friendData.crowns) ? friendData.crowns.length : (friendData.crowns || 0);
